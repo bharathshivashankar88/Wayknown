@@ -43,13 +43,13 @@ export default function Home() {
 
 
       {dig && (
-        <Pressable accessibilityRole="button" accessibilityLabel={`Today's Dig: ${dig.prompt}`} onPress={() => router.push('/dig')}>
+        <Pressable accessibilityRole="button" accessibilityLabel={`Light up ${dig.country_name}: ${dig.prompt}`} onPress={() => router.push('/light')}>
           <View style={styles.digCard}>
             <View style={{ flex: 1, gap: 4 }}>
-              <Body size={13} weight="semibold" color={colors.amberSoft}>TODAY'S DIG · {dig.country_name.toUpperCase()}</Body>
+              <Body size={13} weight="semibold" color={colors.amberSoft}>TODAY · LIGHT UP {dig.country_name.toUpperCase()}</Body>
               <Display size={22} style={{ color: colors.paper }}>{dig.prompt}</Display>
               <Body size={13} color={colors.paperMuted}>
-                {dig.status === 'finished' ? 'Played today · see your dig' : dig.status === 'in_progress' ? 'In progress · tap to continue' : `${dig.seconds} seconds · rare answers dig deeper`}
+                {dig.status === 'finished' ? 'Played today · see your scene' : dig.status === 'in_progress' ? 'In progress · tap to continue' : `${dig.seconds} seconds · rare answers shine brightest`}
               </Body>
             </View>
             <View style={[styles.play, { backgroundColor: colors.amber }]}><PlayIcon color={colors.ink} /></View>

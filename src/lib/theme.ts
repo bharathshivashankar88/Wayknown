@@ -17,6 +17,7 @@ export const colors = {
   white: '#FFFFFF',
   inkSoftOnDark: '#C9CFDA',
   paperMuted: '#E8E2D4',
+  night: '#0A1224',      // night sky behind the country scenes
   wrongBg: '#F6DCCB',
   wrongText: '#7A3410',
 };
