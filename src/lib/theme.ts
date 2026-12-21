@@ -15,6 +15,8 @@ export const colors = {
   tealTint: '#D3E5E0',
   dot: '#D3C5A8',        // unexplored land
   white: '#FFFFFF',
+  inkSoftOnDark: '#C9CFDA',
+  paperMuted: '#E8E2D4',
   wrongBg: '#F6DCCB',
   wrongText: '#7A3410',
 };

@@ -7,6 +7,7 @@ import { DotMap } from '@/components/DotMap';
 import { CompassRose, LogoMark, PlayIcon } from '@/components/icons';
 import { Body, Button, Card, Display, ErrorText, Screen, SectionHeader } from '@/components/ui';
 import { getMyScores } from '@/lib/data';
+import { getTodayDig, type DigToday } from '@/lib/dig';
 import { supabase } from '@/lib/supabase';
 import { colors, fonts, radius } from '@/lib/theme';
 import type { ChallengeCountry, CountryScore, WorldScore } from '@/lib/types';
@@ -16,6 +17,7 @@ export default function Home() {
   const [world, setWorld] = useState<WorldScore | null>(null);
   const [journey, setJourney] = useState<ChallengeCountry | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [dig, setDig] = useState<DigToday | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -23,6 +25,7 @@ export default function Home() {
       getMyScores()
         .then((s) => { if (active) { setScores(s.countries); setWorld(s.world); setError(null); } })
         .catch((e) => active && setError(e.message));
+      getTodayDig().then((d) => active && setDig(d)).catch(() => {});
       supabase.rpc('challenge_countries').then(({ data }) => active && setJourney(((data ?? []) as ChallengeCountry[])[0] ?? null));
       return () => { active = false; };
     }, []),
@@ -37,6 +40,22 @@ export default function Home() {
         <LogoMark />
         <Display size={28}>Wayknown</Display>
       </View>
+
+
+      {dig && (
+        <Pressable accessibilityRole="button" accessibilityLabel={`Today's Dig: ${dig.prompt}`} onPress={() => router.push('/dig')}>
+          <View style={styles.digCard}>
+            <View style={{ flex: 1, gap: 4 }}>
+              <Body size={13} weight="semibold" color={colors.amberSoft}>TODAY'S DIG · {dig.country_name.toUpperCase()}</Body>
+              <Display size={22} style={{ color: colors.paper }}>{dig.prompt}</Display>
+              <Body size={13} color={colors.paperMuted}>
+                {dig.status === 'finished' ? 'Played today · see your dig' : dig.status === 'in_progress' ? 'In progress · tap to continue' : `${dig.seconds} seconds · rare answers dig deeper`}
+              </Body>
+            </View>
+            <View style={[styles.play, { backgroundColor: colors.amber }]}><PlayIcon color={colors.ink} /></View>
+          </View>
+        </Pressable>
+      )}
 
       <Display size={30}>How well do you{'\n'}know the world?</Display>
       <ErrorText>{error}</ErrorText>
@@ -101,5 +120,6 @@ const styles = StyleSheet.create({
   swatch: { width: 12, height: 12, borderRadius: 3 },
   journey: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 10 },
   journeyArt: { width: 84, height: 72, borderRadius: radius.md, backgroundColor: colors.teal, alignItems: 'center', justifyContent: 'center' },
+  digCard: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.ink, borderRadius: radius.lg, padding: 18 },
   play: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
 });

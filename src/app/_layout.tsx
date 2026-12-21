@@ -72,6 +72,7 @@ function RootNavigator() {
         options={{ presentation: 'modal', headerShown: true, title: 'Add a trip', headerTintColor: colors.ink,
           headerStyle: { backgroundColor: colors.paper }, headerTitleStyle: { fontFamily: fonts.display } }}
       />
+      <Stack.Screen name="dig" options={{ presentation: 'fullScreenModal', headerShown: false }} />
       <Stack.Screen
         name="trips"
         options={{ headerShown: true, title: 'Where have you been?', headerTintColor: colors.ink,
