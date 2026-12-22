@@ -6,8 +6,8 @@ import { Stamp } from '../components/Stamp';
 import { Wordmark } from '../components/Wordmark';
 import { FALLBACK_TODAY, getToday, todayLabel, type Today } from '../lib/today';
 
-/** Where the game lives until the gameplay screen is rebuilt in this app. */
-const GAME_URL = `${import.meta.env.BASE_URL}v0/light`;
+/** The game screen. */
+const GAME_URL = '#/play';
 
 export function Home() {
   const [today, setToday] = useState<Today>(FALLBACK_TODAY);

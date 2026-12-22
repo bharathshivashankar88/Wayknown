@@ -1,0 +1,46 @@
+/** Server calls for the daily game. The server owns timing, matching and scoring. */
+export type Find = {
+  answer_id: number;
+  answer: string;
+  layer: number;
+  layer_name: string;
+  share: number;
+  points: number;
+};
+
+export type Play = {
+  play_id: number;
+  prompt: string;
+  category: string;
+  country_iso: string;
+  country_name: string;
+  seconds: number;
+  started_at: string;
+  finished: boolean;
+  answer_count: number;
+  finds: Find[];
+};
+
+export type Guess = ({ status: 'found' | 'duplicate' } & Find) | { status: 'not_found' | 'time_up' | 'finished' };
+
+export type Summary = {
+  finds: Find[];
+  find_count: number;
+  answer_count: number;
+  points: number;
+  country_iso: string;
+  prompt: string;
+  play_date: string;
+};
+
+async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
+  const { ensureSession, supabase } = await import('./supabase');
+  await ensureSession();
+  const { data, error } = await supabase.rpc(fn, args);
+  if (error) throw error;
+  return data as T;
+}
+
+export const startPlay = () => rpc<Play>('start_dig');
+export const submitGuess = (playId: number, guess: string) => rpc<Guess>('submit_dig_guess', { p_play: playId, p_guess: guess });
+export const finishPlay = (playId: number) => rpc<Summary>('finish_dig', { p_play: playId });
