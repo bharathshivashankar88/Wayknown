@@ -3,8 +3,8 @@ export function Wordmark() {
   return (
     <a href={import.meta.env.BASE_URL} aria-label="Wayknown home" className="flex items-center gap-1.5">
       <span
-        className="text-[26px] leading-none text-coral italic"
-        style={{ fontFamily: 'var(--font-display)', fontWeight: 900, fontVariationSettings: "'SOFT' 100, 'WONK' 1, 'opsz' 48" }}
+        className="text-[22px] leading-none text-coral italic"
+        style={{ fontFamily: 'var(--font-display)', fontWeight: 800 }}
       >
         Wayknown
       </span>

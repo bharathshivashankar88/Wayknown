@@ -1,24 +1,29 @@
-@import '@fontsource-variable/fraunces/full.css';
+@import '@fontsource-variable/fraunces/opsz.css';
 @import '@fontsource-variable/inter';
 @import 'tailwindcss';
 
-/* Wayknown day style, from Bharath's mockups */
+/* Wayknown design tokens: a travel journal crossed with a collectible game */
 @theme {
-  --color-paper: #fff4e2;
-  --color-paper-deep: #f7e6c8;
-  --color-coral: #e4473a;
-  --color-coral-deep: #c23a2f;
-  --color-teal: #0e6b63;
-  --color-teal-deep: #0a4f49;
-  --color-sun: #f6c443;
-  --color-ink: #1d2a2c;
-  --color-ink-soft: #4a5557;
-  --color-mint: #dcefe6;
-  --color-night: #0a1224;
-  --color-glow: #5ed3c4;
+  /* surfaces */
+  --color-paper: #fff5e3; /* passport cream */
+  --color-paper-deep: #f6e5c6;
+  --color-stamp: #fffcf5; /* stamp paper */
+  /* accents */
+  --color-coral: #e94f37;
+  --color-coral-deep: #c23a24;
+  --color-lagoon: #087e83;
+  --color-lagoon-deep: #06595d;
+  --color-sun: #ffc547;
+  /* text */
+  --color-ink: #172e3c;
+  --color-ink-soft: #4b5d68; /* 6.4:1 on paper */
+  /* night scenes */
+  --color-dusk: #1a2540;
 
   --font-display: 'Fraunces Variable', Georgia, serif;
   --font-sans: 'Inter Variable', system-ui, sans-serif;
+
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html,
@@ -35,35 +40,61 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Chunky, soft display serif like the mockups */
+/* Editorial serif for headings and stamp names */
 .display {
   font-family: var(--font-display);
-  font-variation-settings: 'SOFT' 100, 'WONK' 0, 'opsz' 72;
-  font-weight: 800;
-  letter-spacing: -0.01em;
+  font-optical-sizing: auto;
+  font-weight: 700;
+  letter-spacing: -0.015em;
 }
 
 /* Perforated stamp edge: holes cut along all four sides */
 .perforated {
-  --hole: 6px;
-  --gap: 16px;
+  --hole: 5px;
+  --gap: 14px;
+  --edge: radial-gradient(circle var(--hole) at center, #0000 97%, #000);
   -webkit-mask:
-    radial-gradient(circle var(--hole) at center, #0000 98%, #000) 50% 0 / var(--gap) calc(var(--hole) * 2) repeat-x,
-    radial-gradient(circle var(--hole) at center, #0000 98%, #000) 50% 100% / var(--gap) calc(var(--hole) * 2) repeat-x,
-    radial-gradient(circle var(--hole) at center, #0000 98%, #000) 0 50% / calc(var(--hole) * 2) var(--gap) repeat-y,
-    radial-gradient(circle var(--hole) at center, #0000 98%, #000) 100% 50% / calc(var(--hole) * 2) var(--gap) repeat-y,
+    var(--edge) 50% 0 / var(--gap) calc(var(--hole) * 2) repeat-x,
+    var(--edge) 50% 100% / var(--gap) calc(var(--hole) * 2) repeat-x,
+    var(--edge) 0 50% / calc(var(--hole) * 2) var(--gap) repeat-y,
+    var(--edge) 100% 50% / calc(var(--hole) * 2) var(--gap) repeat-y,
     linear-gradient(#000 0 0) center / calc(100% - var(--hole) * 2) calc(100% - var(--hole) * 2) no-repeat;
-  -webkit-mask-composite: source-over;
   mask:
-    radial-gradient(circle var(--hole) at center, #0000 98%, #000) 50% 0 / var(--gap) calc(var(--hole) * 2) repeat-x,
-    radial-gradient(circle var(--hole) at center, #0000 98%, #000) 50% 100% / var(--gap) calc(var(--hole) * 2) repeat-x,
-    radial-gradient(circle var(--hole) at center, #0000 98%, #000) 0 50% / calc(var(--hole) * 2) var(--gap) repeat-y,
-    radial-gradient(circle var(--hole) at center, #0000 98%, #000) 100% 50% / calc(var(--hole) * 2) var(--gap) repeat-y,
+    var(--edge) 50% 0 / var(--gap) calc(var(--hole) * 2) repeat-x,
+    var(--edge) 50% 100% / var(--gap) calc(var(--hole) * 2) repeat-x,
+    var(--edge) 0 50% / calc(var(--hole) * 2) var(--gap) repeat-y,
+    var(--edge) 100% 50% / calc(var(--hole) * 2) var(--gap) repeat-y,
     linear-gradient(#000 0 0) center / calc(100% - var(--hole) * 2) calc(100% - var(--hole) * 2) no-repeat;
 }
 
+/* Gentle float for the daily stamp */
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2.5deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(-1.5deg);
+  }
+}
+.float {
+  animation: float 6s ease-in-out infinite;
+  transform: rotate(-2.5deg);
+}
+
+/* Stars in a stamp's sky twinkle softly once they are lit */
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
 :focus-visible {
-  outline: 3px solid var(--color-teal);
+  outline: 3px solid var(--color-lagoon);
   outline-offset: 3px;
 }
 
@@ -72,6 +103,6 @@ body {
   *::before,
   *::after {
     animation: none !important;
-    transition: none !important;
+    transition-duration: 0.01ms !important;
   }
 }
