@@ -23,14 +23,26 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - name: Build web app
-        run: npx expo export --platform web --output-dir dist
+          cache-dependency-path: |
+            package-lock.json
+            web/package-lock.json
+      - name: Build the new web app (main link)
+        working-directory: web
+        run: npm ci && npm run build
         env:
-          EXPO_BASE_URL: /${{ github.event.repository.name }}
+          BASE_PATH: /${{ github.event.repository.name }}/
+      - name: Build the previous Expo app (kept at /v0 until its screens are rebuilt)
+        run: npm ci && npx expo export --platform web --output-dir expo-dist
+        env:
+          EXPO_BASE_URL: /${{ github.event.repository.name }}/v0
           CI: 1
-      - name: Single-page app fallback
-        run: cp dist/index.html dist/404.html && touch dist/.nojekyll
+      - name: Combine both into one site
+        run: |
+          mkdir -p dist
+          cp -r web/dist/. dist/
+          cp -r expo-dist dist/v0
+          cp dist/v0/index.html dist/404.html
+          touch dist/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
