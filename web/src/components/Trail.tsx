@@ -64,9 +64,10 @@ export function Trail({ trail, stage, toward, pulse }: Props) {
         </filter>
       </defs>
 
-      {/* the trail still to walk */}
-      <path ref={pathRef} d={d} fill="none" stroke="#efe2c4" strokeWidth="30" strokeLinecap="round" strokeLinejoin="round" />
-      <path d={d} fill="none" stroke="#ffffff" strokeWidth="8" strokeLinecap="round" strokeDasharray="0 24" opacity="0.9" />
+      {/* the trail still to walk: dotted along the painted path */}
+      <path ref={pathRef} d={d} fill="none" stroke="none" />
+      <path d={d} fill="none" stroke="#172e3c" strokeOpacity="0.25" strokeWidth="13" strokeLinecap="round" strokeDasharray="0 26" />
+      <path d={d} fill="none" stroke="#fffdf5" strokeWidth="9" strokeLinecap="round" strokeDasharray="0 26" />
 
       {geo && (
         <g>
@@ -111,10 +112,12 @@ export function Trail({ trail, stage, toward, pulse }: Props) {
       {trail.flags.map(([x, y, w, h], i) => {
         const reached = stage >= i + 1;
         const isNext = stage === i;
-        const fill = reached ? 'var(--color-sun)' : isNext ? 'var(--color-lagoon-deep)' : 'var(--color-paper)';
+        const fill = reached ? 'var(--color-sun)' : isNext ? 'var(--color-lagoon-deep)' : '#fffdf5';
         const ink = reached ? 'var(--color-ink)' : isNext ? '#ffffff' : 'var(--color-ink)';
         return (
           <g key={i} className="transition-opacity duration-500">
+            <line x1={x + 18} y1={y + h} x2={trail.gates[i][0]} y2={trail.gates[i][1]} stroke="#172e3c" strokeOpacity="0.55" strokeWidth="4" strokeLinecap="round" />
+            <circle cx={trail.gates[i][0]} cy={trail.gates[i][1]} r="7" fill={reached ? 'var(--color-sun)' : '#fffdf5'} stroke="#172e3c" strokeOpacity="0.5" strokeWidth="3" />
             <rect x={x - 6} y={y - 6} width={w + 12} height={h + 12} rx={(h + 12) / 2} fill="#00000022" />
             <rect x={x - 4} y={y - 4} width={w + 8} height={h + 8} rx={(h + 8) / 2} fill={fill} stroke="#172e3c" strokeOpacity="0.15" strokeWidth="2" />
             <path
@@ -127,7 +130,7 @@ export function Trail({ trail, stage, toward, pulse }: Props) {
             <text
               x={x + 48}
               y={y + h / 2 + 9}
-              fontSize="27"
+              fontSize={Math.round(h * 0.56)}
               fontWeight="700"
               fill={ink}
               fontFamily="Fraunces Variable, Georgia, serif"

@@ -44,3 +44,48 @@ async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
 export const startPlay = () => rpc<Play>('start_dig');
 export const submitGuess = (playId: number, guess: string) => rpc<Guess>('submit_dig_guess', { p_play: playId, p_guess: guess });
 export const finishPlay = (playId: number) => rpc<Summary>('finish_dig', { p_play: playId });
+
+/* ---------- Journeys: a day's game is 6 short rounds through one country ---------- */
+
+export type Round = {
+  round: number;
+  prompt: string;
+  category: string;
+  seconds: number;
+  answer_count: number;
+  play_id: number | null;
+  started_at: string | null;
+  finished: boolean;
+};
+
+export type Journey = {
+  journey_play_id: number;
+  title: string;
+  country_iso: string;
+  country_name: string;
+  play_date: string;
+  finished: boolean;
+  rounds: Round[];
+  finds: (Find & { round: number })[];
+};
+
+export type RoundStart = { play_id: number; round: number; started_at: string; seconds: number; finished: boolean };
+
+export type JourneySummary = Journey & { find_count: number; answer_count: number; points: number };
+
+export type TodayJourney = {
+  journey_id: number;
+  title: string;
+  country_iso: string;
+  country_name: string;
+  rounds: number;
+  seconds: number;
+  first_prompt: string;
+  status: 'new' | 'in_progress' | 'finished';
+};
+
+export const todayJourney = () => rpc<TodayJourney>('today_journey');
+export const startJourney = () => rpc<Journey>('start_journey');
+export const startRound = (journeyPlayId: number, round: number) =>
+  rpc<RoundStart>('start_round', { p_journey_play: journeyPlayId, p_round: round });
+export const finishJourney = (journeyPlayId: number) => rpc<JourneySummary>('finish_journey', { p_journey_play: journeyPlayId });

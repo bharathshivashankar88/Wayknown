@@ -1,120 +1,168 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 
 import { Trail } from '../components/Trail';
-import { finishPlay, startPlay, submitGuess, type Find, type Play as PlayState, type Summary } from '../lib/game';
+import {
+  finishJourney,
+  startJourney,
+  startRound,
+  submitGuess,
+  type Find,
+  type Journey,
+  type JourneySummary,
+  type RoundStart,
+} from '../lib/game';
 import { lightOf, nextStep, STAGES, stageOf, towardNext } from '../lib/stages';
 import { trailFor } from '../lib/trails';
 
-type Feedback = { text: string; tone: 'good' | 'rare' | 'quiet' | 'miss' };
+type Feedback = { text: string; tone: 'good' | 'rare' | 'quiet' };
+type RoundFind = Find & { round: number };
+type Phase = 'loading' | 'playing' | 'between' | 'done' | 'error';
 
 const HOME = '#/';
+const CATEGORY: Record<string, string> = { food: 'Food', geography: 'Places', culture: 'Culture', language: 'Language', history: 'History' };
+const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function Play() {
-  const [play, setPlay] = useState<PlayState | null>(null);
-  const [finds, setFinds] = useState<Find[]>([]);
-  const [summary, setSummary] = useState<Summary | null>(null);
-  const [left, setLeft] = useState(60);
+  const [journey, setJourney] = useState<Journey | null>(null);
+  const [current, setCurrent] = useState<RoundStart | null>(null);
+  const [finds, setFinds] = useState<RoundFind[]>([]);
+  const [summary, setSummary] = useState<JourneySummary | null>(null);
+  const [phase, setPhase] = useState<Phase>('loading');
+  const [left, setLeft] = useState(15);
   const [guess, setGuess] = useState('');
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [pulse, setPulse] = useState(0);
-  const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const finishing = useRef(false);
+  const advancing = useRef<number | null>(null);
 
-  const finish = useCallback(async (id: number) => {
-    if (finishing.current) return;
-    finishing.current = true;
+  const done = useCallback(async (jp: number) => {
     try {
-      const s = await finishPlay(id);
+      const s = await finishJourney(jp);
       setSummary(s);
       setFinds(s.finds);
+      setPhase('done');
     } catch {
-      setError('Could not save your game. Check your connection and try again.');
-      finishing.current = false;
+      setPhase('error');
     }
   }, []);
 
-  // Start (or resume) today's game straight away, then put the cursor in the answer box.
+  // begin and advance call each other, so both live in refs to stay stable
+  const beginRef = useRef<(j: Journey, round: number) => Promise<void>>(async () => {});
+  const advanceRef = useRef<(j: Journey, round: number) => Promise<void>>(async () => {});
+
+  beginRef.current = async (j, round) => {
+    try {
+      const r = await startRound(j.journey_play_id, round);
+      const remaining = Math.floor((Date.parse(r.started_at) + r.seconds * 1000 - Date.now()) / 1000);
+      if (r.finished || remaining <= 0) return advanceRef.current(j, round);
+      advancing.current = null;
+      setCurrent(r);
+      setLeft(remaining);
+      setFeedback(null);
+      setPhase('playing');
+      setTimeout(() => inputRef.current?.focus(), 30);
+    } catch {
+      setPhase('error');
+    }
+  };
+
+  /** Move past a round: a short "next up" moment, then the next round, or the result after the last. */
+  advanceRef.current = async (j, round) => {
+    if (advancing.current === round) return;
+    advancing.current = round;
+    if (round >= j.rounds.length) return done(j.journey_play_id);
+    setPhase('between');
+    setCurrent((c) => (c ? { ...c, round: round + 1 } : c));
+    await new Promise((ok) => setTimeout(ok, reduceMotion() ? 500 : 1400));
+    return beginRef.current(j, round + 1);
+  };
+
+  // Start (or resume) today's journey at the first unfinished round.
   useEffect(() => {
-    startPlay()
-      .then((p) => {
-        setPlay(p);
-        setFinds(p.finds);
-        const remaining = Math.floor((Date.parse(p.started_at) + p.seconds * 1000 - Date.now()) / 1000);
-        if (p.finished || remaining <= 0) return finish(p.play_id);
-        setLeft(remaining);
-        setTimeout(() => inputRef.current?.focus(), 50);
+    startJourney()
+      .then((j) => {
+        setJourney(j);
+        setFinds(j.finds);
+        if (j.finished) return done(j.journey_play_id);
+        const next = j.rounds.find((r) => !r.finished);
+        if (!next) return done(j.journey_play_id);
+        return beginRef.current(j, next.round);
       })
-      .catch(() => setError('Could not start today’s game. Check your connection and try again.'));
-  }, [finish]);
+      .catch(() => setPhase('error'));
+  }, [done]);
 
   // Countdown from the server's start time, so a refresh never adds time.
   useEffect(() => {
-    if (!play || summary) return;
-    const end = Date.parse(play.started_at) + play.seconds * 1000;
+    if (phase !== 'playing' || !current || !journey) return;
+    const end = Date.parse(current.started_at) + current.seconds * 1000;
     const t = setInterval(() => {
       const s = Math.max(0, Math.ceil((end - Date.now()) / 1000));
       setLeft(s);
       if (s === 0) {
         clearInterval(t);
-        finish(play.play_id);
+        advanceRef.current(journey, current.round);
       }
-    }, 250);
+    }, 200);
     return () => clearInterval(t);
-  }, [play, summary, finish]);
+  }, [phase, current, journey]);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     const g = guess.trim();
-    if (!g || !play || summary) return;
+    if (!g || !current || phase !== 'playing' || !journey) return;
     setGuess('');
     inputRef.current?.focus();
     try {
-      const r = await submitGuess(play.play_id, g);
+      const r = await submitGuess(current.play_id, g);
       if (r.status === 'found') {
-        setFinds((f) => [...f, r]);
+        setFinds((f) => [...f, { ...r, round: current.round }]);
         setPulse((n) => n + 1);
         const rare = Number(r.share) <= 0.05;
         setFeedback({ text: `${r.answer}  +${r.points} light${rare ? ' · rare find' : ''}`, tone: rare ? 'rare' : 'good' });
       } else if (r.status === 'duplicate') {
         setFeedback({ text: `You already have ${r.answer}`, tone: 'quiet' });
       } else if (r.status === 'not_found') {
-        setFeedback({ text: `“${g}” isn’t on our list`, tone: 'miss' });
+        setFeedback({ text: `“${g}” isn’t on our list`, tone: 'quiet' });
       } else {
-        finish(play.play_id);
+        advanceRef.current(journey, current.round);
       }
     } catch {
-      setFeedback({ text: 'That answer didn’t send. Try again.', tone: 'miss' });
+      setFeedback({ text: 'That answer didn’t send. Try again.', tone: 'quiet' });
     }
   }
 
-  const trail = trailFor(play?.country_iso ?? 'JP');
+  const trail = trailFor(journey?.country_iso ?? 'JP');
   const stage = stageOf(finds);
   const toward = towardNext(finds);
   const light = lightOf(finds);
-  const country = play?.country_name ?? 'Japan';
-  const seconds = play?.seconds ?? 60;
-  const done = !!summary;
+  const country = journey?.country_name ?? 'Japan';
+  const rounds = journey?.rounds ?? [];
+  const roundNo = current?.round ?? 1;
+  const round = rounds[roundNo - 1];
+  const roundFinds = finds.filter((f) => f.round === roundNo);
 
   return (
     <main className="mx-auto flex h-dvh w-full max-w-[520px] flex-col bg-paper">
-      <header className="flex h-14 shrink-0 items-center justify-between px-3">
-        <a href={HOME} aria-label="Leave the game" className="flex size-11 items-center justify-center rounded-full text-lagoon-deep">
-          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-            <path d="M12.5 4 L6.5 10 L12.5 16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </a>
-        <h1 className="display text-[28px] leading-none text-ink italic">{country}</h1>
-        <Timer left={left} total={seconds} done={done} />
+      <header className="shrink-0 px-3 pt-1">
+        <div className="flex h-13 items-center justify-between">
+          <a href={HOME} aria-label="Leave the game" className="flex size-11 items-center justify-center rounded-full text-lagoon-deep">
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M12.5 4 L6.5 10 L12.5 16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </a>
+          <h1 className="display text-[28px] leading-none text-ink italic">{country}</h1>
+          <Timer left={phase === 'playing' ? left : 0} total={current?.seconds ?? 15} idle={phase !== 'playing'} />
+        </div>
+        {rounds.length > 0 && <RoundDots total={rounds.length} current={roundNo} done={phase === 'done'} />}
       </header>
 
       <div className="relative min-h-0 flex-1 [container-type:size]">
         {trail && (
           <div
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden"
-            style={{ width: `min(100cqw, calc(100cqh * ${trail.width} / ${trail.height}))`, aspectRatio: `${trail.width} / ${trail.height}` }}
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[18px]"
+            style={{ width: `min(100cqw - 16px, calc((100cqh - 8px) * ${trail.width} / ${trail.height}))`, aspectRatio: `${trail.width} / ${trail.height}` }}
           >
-            <img src={trail.image} alt={`Illustrated map of ${country}`} className="absolute inset-0 size-full object-cover" />
+            <img src={trail.image} alt={`Illustrated journey through ${country}`} className="absolute inset-0 size-full object-cover" />
             <Trail trail={trail} stage={stage} toward={toward} pulse={pulse} />
           </div>
         )}
@@ -123,18 +171,27 @@ export function Play() {
         </p>
       </div>
 
-      <section className="shrink-0 rounded-t-[28px] bg-paper px-5 pt-4 pb-[max(16px,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_rgba(23,46,60,0.12)]">
-        {done ? (
+      <section className="shrink-0 rounded-t-[28px] bg-paper px-5 pt-4 pb-[max(14px,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_rgba(23,46,60,0.12)]">
+        {phase === 'done' && summary ? (
           <Done summary={summary} stage={stage} light={light} country={country} />
+        ) : phase === 'error' ? (
+          <div className="flex flex-col gap-3 py-2">
+            <p className="text-[16px] text-ink">Today’s journey couldn’t load. Check your connection, then try again.</p>
+            <button type="button" onClick={() => location.reload()} className="min-h-12 rounded-full bg-coral text-[18px] font-bold text-white">
+              Try again
+            </button>
+          </div>
         ) : (
           <>
             <div className="flex items-baseline justify-between">
-              <p className="text-[14px] font-semibold text-lagoon-deep">{STAGES[stage].name} · {light} light</p>
-              <button type="button" onClick={() => play && finish(play.play_id)} className="-mr-2 min-h-11 px-2 text-[14px] text-ink-soft">
-                Finish
-              </button>
+              <p className="text-[14px] font-semibold text-lagoon-deep">
+                {phase === 'between' ? 'Next up' : round ? (CATEGORY[round.category] ?? 'Round') : 'Getting ready'}
+              </p>
+              <p className="text-[14px] text-ink-soft">
+                {STAGES[stage].name} · {light} light
+              </p>
             </div>
-            <h2 className="display -mt-1 text-[26px] leading-tight text-ink italic">{play?.prompt ?? 'Getting today’s country ready'}</h2>
+            <h2 className="display mt-0.5 min-h-[34px] text-[26px] leading-tight text-ink italic">{round?.prompt ?? ' '}</h2>
 
             <form onSubmit={submit} className="mt-3 flex gap-2">
               <label htmlFor="answer" className="sr-only">
@@ -150,23 +207,34 @@ export function Play() {
                 autoCapitalize="none"
                 spellCheck={false}
                 enterKeyHint="send"
-                placeholder="Type an answer"
-                disabled={!play}
-                className="min-h-13 min-w-0 flex-1 rounded-2xl border-2 border-lagoon/40 bg-white px-4 text-[18px] text-ink placeholder:text-ink-soft/70 focus:border-lagoon focus:outline-none"
+                placeholder={phase === 'between' ? 'Get ready…' : 'Type an answer'}
+                disabled={phase !== 'playing'}
+                className="min-h-13 min-w-0 flex-1 rounded-2xl border-2 border-lagoon/40 bg-white px-4 text-[18px] text-ink placeholder:text-ink-soft/70 focus:border-lagoon focus:outline-none disabled:bg-paper-deep/40"
               />
               <button
                 type="submit"
-                disabled={!play}
-                className="min-h-13 rounded-2xl bg-coral px-5 text-[18px] font-bold text-white shadow-[0_3px_0_var(--color-coral-deep)] active:translate-y-[2px] active:shadow-[0_1px_0_var(--color-coral-deep)] disabled:opacity-60"
+                disabled={phase !== 'playing'}
+                className="min-h-13 rounded-2xl bg-coral px-5 text-[18px] font-bold text-white shadow-[0_3px_0_var(--color-coral-deep)] active:translate-y-[2px] active:shadow-[0_1px_0_var(--color-coral-deep)] disabled:opacity-50"
               >
                 Add
               </button>
             </form>
 
-            <p role="status" className={`mt-2 min-h-6 text-[15px] font-medium ${TONE[feedback?.tone ?? 'quiet']}`}>
-              {error ?? feedback?.text ?? nextStep(finds)}
-            </p>
-            <Answers finds={finds} />
+            <div className="mt-2 flex min-h-6 items-center justify-between gap-3">
+              <p role="status" className={`truncate text-[15px] font-medium ${TONE[feedback?.tone ?? 'quiet']}`}>
+                {feedback?.text ?? nextStep(finds)}
+              </p>
+              {phase === 'playing' && journey && current && (
+                <button
+                  type="button"
+                  onClick={() => advanceRef.current(journey, current.round)}
+                  className="-mr-2 min-h-11 shrink-0 px-2 text-[14px] text-ink-soft"
+                >
+                  {current.round >= rounds.length ? 'Finish' : 'Next round'}
+                </button>
+              )}
+            </div>
+            <Answers finds={roundFinds} />
           </>
         )}
       </section>
@@ -178,35 +246,47 @@ const TONE: Record<Feedback['tone'], string> = {
   good: 'text-lagoon-deep',
   rare: 'text-coral-deep',
   quiet: 'text-ink-soft',
-  miss: 'text-ink-soft',
 };
+
+function RoundDots({ total, current, done }: { total: number; current: number; done: boolean }) {
+  return (
+    <div className="flex items-center justify-center gap-2 pb-2" role="img" aria-label={done ? `All ${total} rounds played` : `Round ${current} of ${total}`}>
+      {Array.from({ length: total }, (_, i) => {
+        const n = i + 1;
+        const past = done || n < current;
+        const now = !done && n === current;
+        return <span key={n} className={`h-2.5 rounded-full transition-all duration-300 ${now ? 'w-7 bg-coral' : past ? 'w-2.5 bg-sun' : 'w-2.5 bg-paper-deep'}`} />;
+      })}
+      <span className="ml-1 text-[13px] font-semibold text-ink-soft tabular-nums">
+        {done ? total : current}/{total}
+      </span>
+    </div>
+  );
+}
 
 function Answers({ finds }: { finds: Find[] }) {
   if (!finds.length) return <div className="h-9" />;
   return (
-    <ul className="mt-1 flex h-9 gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]" aria-label="Answers found so far">
-      {[...finds].reverse().map((f) => {
-        const rare = Number(f.share) <= 0.05;
-        return (
-          <li
-            key={f.answer_id}
-            className={`flex shrink-0 items-center rounded-full px-3 text-[14px] font-semibold ${rare ? 'bg-sun text-ink' : 'bg-paper-deep text-ink'}`}
-          >
-            {f.answer}
-          </li>
-        );
-      })}
+    <ul className="mt-1 flex h-9 gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]" aria-label="Answers found this round">
+      {[...finds].reverse().map((f) => (
+        <li
+          key={f.answer_id}
+          className={`flex shrink-0 items-center rounded-full px-3 text-[14px] font-semibold text-ink ${Number(f.share) <= 0.05 ? 'bg-sun' : 'bg-paper-deep'}`}
+        >
+          {f.answer}
+        </li>
+      ))}
     </ul>
   );
 }
 
-function Timer({ left, total, done }: { left: number; total: number; done: boolean }) {
+function Timer({ left, total, idle }: { left: number; total: number; idle: boolean }) {
   const r = 18;
   const c = 2 * Math.PI * r;
-  const frac = done ? 0 : Math.max(0, Math.min(1, left / total));
-  const low = left <= 10 && !done;
+  const frac = idle ? 0 : Math.max(0, Math.min(1, left / total));
+  const low = left <= 5 && !idle;
   return (
-    <div role="timer" aria-label={done ? 'Time is up' : `${left} seconds left`} className="relative flex size-12 items-center justify-center">
+    <div role="timer" aria-label={idle ? 'Timer paused' : `${left} seconds left`} className="relative flex size-12 items-center justify-center">
       <svg width="48" height="48" viewBox="0 0 48 48" className="absolute inset-0 -rotate-90" aria-hidden="true">
         <circle cx="24" cy="24" r={r} fill="none" stroke="var(--color-paper-deep)" strokeWidth="5" />
         <circle
@@ -219,18 +299,20 @@ function Timer({ left, total, done }: { left: number; total: number; done: boole
           strokeLinecap="round"
           strokeDasharray={c}
           strokeDashoffset={c * (1 - frac)}
-          className="transition-[stroke-dashoffset] duration-300 ease-linear"
+          className="transition-[stroke-dashoffset] duration-200 ease-linear"
         />
       </svg>
-      <span className={`relative text-[16px] font-bold tabular-nums ${low ? 'text-coral-deep' : 'text-ink'}`}>{done ? '0' : left}</span>
+      <span className={`relative text-[16px] font-bold tabular-nums ${low ? 'text-coral-deep' : 'text-ink'}`}>{idle ? '–' : left}</span>
     </div>
   );
 }
 
-function Done({ summary, stage, light, country }: { summary: Summary; stage: number; light: number; country: string }) {
+function Done({ summary, stage, light, country }: { summary: JourneySummary; stage: number; light: number; country: string }) {
   return (
     <div className="flex flex-col gap-3 pb-1">
-      <p className="text-[14px] font-semibold text-lagoon-deep">Time’s up · {summary.find_count} of {summary.answer_count} answers</p>
+      <p className="text-[14px] font-semibold text-lagoon-deep">
+        Journey complete · {summary.find_count} answers across {summary.rounds.length} rounds
+      </p>
       <h2 className="display text-[30px] leading-tight text-ink">
         You reached {STAGES[stage].name} in {country}
       </h2>

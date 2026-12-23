@@ -1,7 +1,8 @@
 export type Today = {
   country_iso: string;
   country_name: string;
-  prompt: string;
+  rounds: number;
+  /** Total seconds across all rounds. */
   seconds: number;
   status: 'new' | 'in_progress' | 'finished';
 };
@@ -10,18 +11,15 @@ export type Today = {
 export const FALLBACK_TODAY: Today = {
   country_iso: 'JP',
   country_name: 'Japan',
-  prompt: 'Name dishes from Japan',
-  seconds: 60,
+  rounds: 6,
+  seconds: 90,
   status: 'new',
 };
 
 /** Loads the database client only when needed, so the first screen paints fast. */
 export async function getToday(): Promise<Today> {
-  const { ensureSession, supabase } = await import('./supabase');
-  await ensureSession();
-  const { data, error } = await supabase.rpc('today_dig');
-  if (error) throw error;
-  return data as Today;
+  const { todayJourney } = await import('./game');
+  return todayJourney();
 }
 
 export function todayLabel(date = new Date()): string {

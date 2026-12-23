@@ -1,16 +1,16 @@
 import type { Find } from './game';
 
 /**
- * The exploration ladder. Same rules as the existing game: each stage needs enough
- * light (rarer answers give more) and enough rare answers, so common answers alone
- * stop at Explorer.
+ * The exploration ladder for a 6-round journey. Each stage needs enough light
+ * (rarer answers give more) and enough rare answers, so common answers alone stop
+ * at Explorer. Points per answer are the server's, unchanged.
  */
 export const STAGES = [
   { name: 'Newcomer', light: 0, deep: 0, maxShare: 1, minFinds: 0 },
-  { name: 'Tourist', light: 0, deep: 0, maxShare: 1, minFinds: 2 },
-  { name: 'Explorer', light: 10, deep: 2, maxShare: 0.2, minFinds: 0 },
-  { name: 'Insider', light: 20, deep: 2, maxShare: 0.05, minFinds: 0 },
-  { name: 'Wayfinder', light: 35, deep: 3, maxShare: 0.01, minFinds: 0 },
+  { name: 'Tourist', light: 0, deep: 0, maxShare: 1, minFinds: 3 },
+  { name: 'Explorer', light: 15, deep: 2, maxShare: 0.2, minFinds: 0 },
+  { name: 'Insider', light: 40, deep: 4, maxShare: 0.05, minFinds: 0 },
+  { name: 'Wayfinder', light: 75, deep: 4, maxShare: 0.01, minFinds: 0 },
 ] as const;
 
 export type StageIndex = 0 | 1 | 2 | 3 | 4;

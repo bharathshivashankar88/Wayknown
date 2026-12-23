@@ -51,14 +51,14 @@ export function Home() {
           <h1 className="display mx-auto max-w-[15.5ch] text-balance text-[clamp(30px,4.4dvh,38px)] leading-[1.08] text-ink">
             How much of {country} can you light up?
           </h1>
-          <p className="mx-auto mt-3 max-w-[32ch] text-[16px] leading-[1.5] text-ink-soft">
-            {today.prompt} in {today.seconds} seconds. Every right answer switches on a light.
+          <p className="mx-auto mt-3 max-w-[33ch] text-[16px] leading-[1.5] text-ink-soft">
+            {today.rounds} quick rounds of {Math.round(today.seconds / today.rounds)} seconds: food, cities, places and more. Every right answer moves you up the trail.
           </p>
         </div>
 
         <div className="flex w-full flex-col gap-2.5">
           <PrimaryLink href={GAME_URL} icon={<PlayIcon />}>
-            {played ? `See your ${country} stamp` : `Light up ${country}`}
+            {played ? `See your ${country} stamp` : today.status === 'in_progress' ? `Continue in ${country}` : `Light up ${country}`}
           </PrimaryLink>
           <p className="text-center text-[13px] text-ink-soft">No sign-up needed</p>
         </div>
