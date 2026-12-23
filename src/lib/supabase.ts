@@ -1,27 +1,24 @@
-import './storage-polyfill';
 import { createClient } from '@supabase/supabase-js';
-import { AppState, Platform } from 'react-native';
 
-const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
-const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+export const supabase = createClient(
+  import.meta.env.VITE_SUPABASE_URL,
+  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+);
 
-if (!url || !key) {
-  throw new Error('Missing EXPO_PUBLIC_SUPABASE_URL or EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY in .env');
-}
-
-export const supabase = createClient(url, key, {
-  auth: {
-    storage: localStorage,
-    autoRefreshToken: true,
-    persistSession: true,
-    detectSessionInUrl: false,
-  },
-});
-
-// Only refresh the session while the app is in the foreground.
-if (Platform.OS !== 'web') {
-  AppState.addEventListener('change', (state) => {
-    if (state === 'active') supabase.auth.startAutoRefresh();
-    else supabase.auth.stopAutoRefresh();
-  });
+/**
+ * Preview only: signs into the shared demo account so the game works without sign-up.
+ * Replaced by anonymous play before the public test.
+ */
+let ready: Promise<void> | null = null;
+export function ensureSession(): Promise<void> {
+  ready ??= (async () => {
+    const { data } = await supabase.auth.getSession();
+    if (data.session) return;
+    const { error } = await supabase.auth.signInWithPassword({
+      email: import.meta.env.VITE_DEMO_EMAIL,
+      password: import.meta.env.VITE_DEMO_PASSWORD,
+    });
+    if (error) throw error;
+  })();
+  return ready;
 }
