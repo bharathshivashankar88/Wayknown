@@ -1,48 +1,31 @@
-import type { Find } from './game';
-
 /**
- * The exploration ladder for a 6-round journey. Each stage needs enough light
- * (rarer answers give more) and enough rare answers, so common answers alone stop
- * at Explorer. Points per answer are the server's, unchanged.
+ * The six levels, set only by how many of the 24 map pieces are open.
+ * The server awards the final level by the same thresholds (private.stage_of).
  */
 export const STAGES = [
-  { name: 'Newcomer', light: 0, deep: 0, maxShare: 1, minFinds: 0 },
-  { name: 'Tourist', light: 0, deep: 0, maxShare: 1, minFinds: 3 },
-  { name: 'Explorer', light: 15, deep: 2, maxShare: 0.2, minFinds: 0 },
-  { name: 'Insider', light: 40, deep: 4, maxShare: 0.05, minFinds: 0 },
-  { name: 'Wayfinder', light: 75, deep: 4, maxShare: 0.01, minFinds: 0 },
+  { name: 'Newcomer', pieces: 1 },
+  { name: 'Tourist', pieces: 5 },
+  { name: 'Explorer', pieces: 9 },
+  { name: 'Insider', pieces: 13 },
+  { name: 'Local', pieces: 18 },
+  { name: 'Wayfinder', pieces: 24 },
 ] as const;
 
-export type StageIndex = 0 | 1 | 2 | 3 | 4;
+export const TOP = STAGES.length - 1;
 
-export const lightOf = (finds: Find[]) => Math.round(finds.reduce((s, f) => s + Number(f.points), 0) * 10) / 10;
-
-const deepCount = (finds: Find[], maxShare: number) => finds.filter((f) => Number(f.share) <= maxShare).length;
-
-function meets(finds: Find[], i: number): boolean {
-  const s = STAGES[i];
-  return finds.length >= s.minFinds && lightOf(finds) >= s.light && deepCount(finds, s.maxShare) >= s.deep;
-}
-
-export function stageOf(finds: Find[]): StageIndex {
-  let stage: StageIndex = 0;
-  for (let i = 1; i < STAGES.length; i++) if (meets(finds, i)) stage = i as StageIndex;
+export function stageOf(pieces: number): number {
+  let stage = 0;
+  STAGES.forEach((s, i) => {
+    if (pieces >= s.pieces) stage = i;
+  });
   return stage;
 }
 
-/** What the next stage still needs, in plain words. */
-export function nextStep(finds: Find[]): string | null {
-  const stage = stageOf(finds);
-  if (stage === 4) return null;
-  const next = STAGES[stage + 1];
-  if (next.minFinds) {
-    const n = Math.max(0, next.minFinds - finds.length);
-    return `${n} more answer${n === 1 ? '' : 's'} to reach ${next.name}`;
-  }
-  const parts: string[] = [];
-  const light = lightOf(finds);
-  if (light < next.light) parts.push(`${Math.ceil(next.light - light)} more points`);
-  const deep = next.deep - deepCount(finds, next.maxShare);
-  if (deep > 0) parts.push(`${deep} rarer answer${deep > 1 ? 's' : ''}`);
-  return `${parts.join(' and ')} to reach ${next.name}`;
+const plural = (n: number) => `${n} more piece${n === 1 ? '' : 's'}`;
+
+/** What the next level still needs, in plain words. */
+export function nextStep(pieces: number): string {
+  if (pieces === 0) return 'Name one to open the first piece';
+  const next = STAGES[stageOf(pieces) + 1];
+  return next ? `${plural(next.pieces - pieces)} to ${next.name}` : 'The whole map is open';
 }

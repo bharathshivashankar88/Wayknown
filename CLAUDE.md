@@ -1,6 +1,6 @@
 # Wayknown
 
-A daily travel trivia game. Each day the player takes a short journey through one country: 6 rounds of 15 seconds, each asking them to name things from that country (dishes, cities, places, festivals, words, arts and sports). Common answers count a little; rare answers count a lot. Every right answer folds open a piece of the country's map stamp (24 pieces; a rare answer opens two), and the open stamp is what they collect. Later, the game grows into a travel network (see `docs/ROADMAP.md`).
+A daily travel trivia game. Each day the player takes a short journey through one country: 6 rounds of 15 seconds, each asking them to name things from that country (dishes, cities, places, festivals, words, arts and sports). Common answers count a little; rare answers count a lot. Every right answer folds open a piece of the country's map (24 pieces; a rare answer opens two). How much they open decides which of the country's six stamps they earn that day. Later, the game grows into a travel network (see `docs/ROADMAP.md`).
 
 The bar for this project is high: it should feel like a premium, playful, hand-made product, not a generated app. Read `docs/DESIGN.md` before touching any screen.
 
@@ -30,14 +30,15 @@ npm run preview    # serve the production build
 src/
   App.tsx            hash router: #/ Home, #/play Play
   index.css          design tokens, fonts, shared keyframes
-  components/        UnfoldMap, Postmark, Button, Wordmark, TodayBoard
+  components/        Poster, Doors, UnfoldMap, Reward, StampSet, TodayBoard, Postmark, Button, Wordmark
   screens/           Home, Play (one file per screen)
   lib/
     supabase.ts      client + ensureSession()
     game.ts          typed RPC calls (journey and single-prompt)
     today.ts         today's journey for Home
-    stages.ts        Newcomer → Tourist → Explorer → Insider → Wayfinder
-    maps.ts          per-country map stamp: images, picture area, opening order
+    stages.ts        six levels by pieces open (mirrors private.stage_of)
+    share.ts         draws the 4:5 share card and opens the share sheet
+    maps.ts          per-country art: map, cover, opening order, six stamps
 public/scenes/<iso>/ art per country (webp)
 supabase/migrations/ every database change, in order
 docs/                DESIGN, GAME, CONTENT, ROADMAP
@@ -58,7 +59,8 @@ docs/                DESIGN, GAME, CONTENT, ROADMAP
 ## Art
 
 The owner makes all illustrations (in ChatGPT) and drops them in. Do not generate or redraw art; build around the supplied images. Each country needs:
-- `map.webp`: the open map as a perforated stamp (portrait, about 2:3), background cut out
+- `map.webp`: the open map (portrait, about 2:3), no perforations: those belong to stamps
+- `stamps/`: six stamps, plainest to richest, each 720×760 with a 216×228 `-small` copy
 - `cover.webp`: the closed cover in the flag's colours with a national motif (see `docs/CONTENT.md`)
 
 ## Tools to use
@@ -77,6 +79,6 @@ The owner makes all illustrations (in ChatGPT) and drops them in. Do not generat
 
 ## What to build next
 
-See `docs/ROADMAP.md`. In short: the Result screen with the shareable stamp, then Atlas (the passport of stamps), then You.
+See `docs/ROADMAP.md`. In short: more countries, then Atlas (the passport of stamps), then You.
 
 The original Expo prototype lives on the `archive/expo-mvp` branch for reference only. Do not merge from it.

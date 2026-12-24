@@ -77,7 +77,9 @@ export type JourneySummary = Journey & {
   find_count: number;
   answer_count: number;
   points: number;
-  /** Stage the server awarded, 0 (Newcomer) to 4 (Wayfinder). */
+  /** Pieces of the map opened, 0 to 24. */
+  pieces: number;
+  /** Level the server awarded, 0 (Newcomer) to 5 (Wayfinder). */
   stage: number;
 };
 
@@ -97,10 +99,9 @@ export type TodayJourney = {
 export type Board = {
   play_date: string;
   players: number;
-  top_points: number | null;
-  /** Players who reached each stage or higher, Newcomer to Wayfinder. */
+  /** Players who reached each level or higher, Newcomer to Wayfinder. */
   reached: number[];
-  me: { points: number; stage: number; find_count: number; rank: number; beat_pct: number | null } | null;
+  me: { points: number; pieces: number; stage: number; find_count: number; rank: number; beat_pct: number | null } | null;
   rarest: { answer: string; prompt: string; players: number } | null;
 };
 

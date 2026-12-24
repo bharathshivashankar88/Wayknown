@@ -20,17 +20,20 @@
 
 `share` is the fraction of players who give that answer. Until an answer list has 100 finished plays, `share` is the editor's estimate in `dig_answers.editor_share`. Sushi (share .9) is worth about 1; Rakugo (.003) is worth 6.
 
-## Stages (decided on the server when a journey finishes; `src/lib/stages.ts` mirrors them for live progress)
+## Levels and stamps
 
-| Stage | Needs |
+A right answer opens 1 of 24 pieces; an answer with share ≤ 0.05 opens 2. The server counts pieces and awards the level when the journey finishes (`private.pieces_of`, `private.stage_of`); `src/lib/maps.ts` and `src/lib/stages.ts` mirror it for live progress.
+
+| Level | Pieces |
 |---|---|
-| Newcomer | start |
-| Tourist | 3 answers |
-| Explorer | 15 light and 2 answers with share ≤ 0.2 |
-| Insider | 40 light and 4 answers with share ≤ 0.05 |
-| Wayfinder | 75 light and 4 answers with share ≤ 0.01 |
+| 0 Newcomer | 1–4 |
+| 1 Tourist | 5–8 |
+| 2 Explorer | 9–12 |
+| 3 Insider | 13–17 |
+| 4 Local | 18–23 |
+| 5 Wayfinder | 24 |
 
-Light = sum of points. Common answers alone stop at Explorer by design.
+No pieces, no stamp. Rank compares pieces first, then points.
 
 ## RPCs (all `security definer`, authenticated only)
 
@@ -61,7 +64,3 @@ Four test players: scores, stages, ranks and percentages correct; finishing twic
 ## Practice replays
 
 The first journey of the day is the ranked one. Once it is finished, `start_journey(p_practice => true)` starts a fresh practice run of the same journey, as often as the player likes. Practice runs (`practice = true` on `dig_journey_plays` and `dig_plays`) never count on the board, in Home's status, or towards how rare an answer is.
-
-## Opening the map
-
-Each right answer opens 1 of 24 pieces; an answer with share ≤ 0.05 opens 2 (`src/lib/maps.ts`). This is display only and derived from the server's finds. Stages and rank still come from points, so a fully open map does not guarantee Wayfinder.

@@ -32,8 +32,10 @@ One coral action per screen. Sun is reserved for light and reward, so it keeps m
 
 ## Signature elements
 
-- **The map stamp.** One object everywhere: Home hero, the game's progress, and the thing you share. A perforated stamp holding the country's living map, closed under a cover in the flag's colours (Japan: red sun on washi). `UnfoldMap` folds the cover back in 24 square pieces, with a flash of `sun` beneath. The famous places open first; the best detail opens last (Japan's rising sun).
-- **Before playing**, Home shows 7 pieces open as a taste. Afterwards it shows exactly what the player opened.
+- **The map is the game, the stamp is the prize.** They must never look alike: the map has a gold frame and folds; only stamps have perforations.
+- **The poster.** Home is the closed map filling the screen: washi paper, the sun, "Unfold {country}" inside it, one line and one button. Nothing else above the fold.
+- **One look.** The poster swings open on the whole map for a moment, then it folds shut and the player opens it back piece by piece (`UnfoldMap`). Famous places open first, the best detail last.
+- **The stamp lands.** `Reward`: the earned stamp thumps down, the dated postmark follows, the next stamp waits in shadow with exactly how many pieces it needs.
 - **Covers use a flag's colours and a national motif**, not the flag itself: some countries restrict commercial use of their flag.
 
 ## Motion
@@ -44,7 +46,7 @@ One coral action per screen. Sun is reserved for light and reward, so it keeps m
 
 ## Layout
 
-- Mobile first, single column, max width about 440 px. From 900 px wide, Home puts the stamp beside everything else.
+- Mobile first, single column, max width about 440 px..
 - On 375×667 the Home Start button and the whole Play screen must be visible without scrolling; the board may sit below the fold. Use `dvh` and clamp sizes to height.
 - Safe areas: `viewport-fit=cover`, pad with `env(safe-area-inset-*)`.
 - Keyboard open on Play: the input stays visible (`interactive-widget=resizes-content`).
@@ -53,17 +55,17 @@ One coral action per screen. Sun is reserved for light and reward, so it keeps m
 
 | Screen | Status | Notes |
 |---|---|---|
-| Home | built | "Thursday's travel quiz", "How well do you know Japan?", hero painting with postmark, the 6 round topics, Start button, then Today's travellers board (stage ladder, your rank, rarest answer) |
+| Home | built | the poster; ranking and the six stamps below the fold; after playing, today's stamp sits in the sun |
 | Play | built | the map stamp opens as you answer, 6 rounds × 15 s, timer, chips of found answers |
-| Result | next | stage reached, stamp inked with rarity tier, best rare answer, share card, challenge a friend |
+| Reward | built | end of Play: stamp, postmark, level, next stamp, share card (1080×1350) |
 | Atlas | later | the passport: every stamp collected, by continent, World Score |
 | You | later | World Score (Been × Know), streak, settings, sign-in |
 
 Navigation once Atlas and You exist: three tabs, Play, Atlas, You.
 
-## Stamp rarity tiers (for Result and Atlas)
+## Six stamps per country
 
-Common (paper border), Uncommon (lagoon ink), Rare (coral ink, light foil), Legendary (sun foil, animated shine once). Tier comes from the stage reached that day.
+Plainest to richest: Newcomer, Tourist, Explorer, Insider, Local, Wayfinder. Each has its own look, not a recolour. The top one is the richest.
 
 ## Done means
 

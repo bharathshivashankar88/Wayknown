@@ -26,16 +26,7 @@ export async function getToday(): Promise<{ today: Today; board: Board | null }>
   return { today, board };
 }
 
-/** "Name famous places in Japan" → "Famous places"; "Name Japanese words you know" → "Words" */
-export function topicLabel(prompt: string, country: string): string {
-  const t = prompt
-    .replace(/^name\s+/i, '')
-    .replace(new RegExp(`\\s+(from|in|of)\\s+${country}$`, 'i'), '')
-    .replace(/\s+you know$/i, '')
-    .replace(/^[A-Z]\w+\s+(?=[a-z])/, ''); // a leading adjective such as "Japanese"
-  return t.charAt(0).toUpperCase() + t.slice(1);
-}
-
-export function todayLabel(date = new Date()): string {
-  return date.toLocaleDateString('en-IN', { weekday: 'long', timeZone: 'Asia/Kolkata' });
+/** "2026-12-24" → "24 Dec", for the postmark */
+export function stampDate(day: string): string {
+  return new Date(`${day}T00:00:00Z`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 }

@@ -7,20 +7,22 @@ type Props = {
   country: string;
   /** Pieces of the map to show open, 0 to 24. */
   open: number;
+  /** Pieces open at first, before moving to `open`. */
+  from?: number;
   className?: string;
 };
 
 /**
- * The country's stamp, closed under its cover. Pieces fold open one after another
+ * The country's map, closed under its cover. Pieces fold open one after another
  * until `open` of them show the map beneath.
  */
-export function UnfoldMap({ art, country, open, className = '' }: Props) {
-  const [shown, setShown] = useState(0);
+export function UnfoldMap({ art, country, open, from = 0, className = '' }: Props) {
+  const [shown, setShown] = useState(from);
 
   // Open (or close) one piece at a time, so several at once ripple across the map
   useEffect(() => {
     if (shown === open) return;
-    const t = setTimeout(() => setShown((n) => n + Math.sign(open - n)), shown === 0 ? 250 : 120);
+    const t = setTimeout(() => setShown((n) => n + Math.sign(open - n)), shown > open ? 32 : shown === 0 ? 250 : 120);
     return () => clearTimeout(t);
   }, [shown, open]);
 
@@ -38,7 +40,7 @@ export function UnfoldMap({ art, country, open, className = '' }: Props) {
       className={`relative ${className}`}
       style={{ aspectRatio: `${art.width} / ${art.height}` }}
     >
-      <img src={art.map} alt="" fetchPriority="high" className="absolute inset-0 size-full drop-shadow-[0_14px_18px_rgba(23,46,60,0.32)]" />
+      <img src={art.map} alt="" fetchPriority="high" className="absolute inset-0 size-full rounded-[3px] drop-shadow-[0_14px_18px_rgba(23,46,60,0.32)]" />
       <div
         className="absolute grid"
         style={{

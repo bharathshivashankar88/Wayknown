@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 
-import { verdict } from '../components/TodayBoard';
+import { Reward } from '../components/Reward';
 import { UnfoldMap } from '../components/UnfoldMap';
 import {
   finishJourney,
@@ -15,15 +15,17 @@ import {
   type RoundStart,
 } from '../lib/game';
 import { isRare, mapFor, PIECES, piecesOpen } from '../lib/maps';
-import { lightOf, nextStep, STAGES, stageOf } from '../lib/stages';
-
+import { nextStep, STAGES, stageOf } from '../lib/stages';
 
 type Feedback = { text: string; tone: 'good' | 'rare' | 'quiet' };
 type RoundFind = Find & { round: number };
-type Phase = 'loading' | 'playing' | 'between' | 'done' | 'error';
+/** look: the whole map shown once; folding: it closes; closing: the last pieces settle before the stamp. */
+type Phase = 'loading' | 'look' | 'folding' | 'playing' | 'between' | 'closing' | 'done' | 'error';
 
 const HOME = '#/';
 const CATEGORY: Record<string, string> = { food: 'Food', geography: 'Places', culture: 'Culture', language: 'Language', history: 'History' };
+const LOOK_MS = 2600;
+const pause = (ms: number) => new Promise<void>((ok) => setTimeout(ok, ms));
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function Play({ practice = false }: { practice?: boolean }) {
@@ -39,9 +41,10 @@ export function Play({ practice = false }: { practice?: boolean }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const advancing = useRef<number | null>(null);
 
-  const done = useCallback(async (jp: number) => {
+  const done = useCallback(async (jp: number, wait = 0) => {
     try {
-      const s = await finishJourney(jp);
+      // After the last round, leave a moment for the final pieces to open
+      const [s] = await Promise.all([finishJourney(jp), pause(wait)]);
       setSummary(s);
       setFinds(s.finds);
       setPhase('done');
@@ -75,19 +78,30 @@ export function Play({ practice = false }: { practice?: boolean }) {
   advanceRef.current = async (j, round) => {
     if (advancing.current === round) return;
     advancing.current = round;
-    if (round >= j.rounds.length) return done(j.journey_play_id);
+    if (round >= j.rounds.length) {
+      setPhase('closing');
+      return done(j.journey_play_id, 1500);
+    }
     setPhase('between');
     setCurrent((c) => (c ? { ...c, round: round + 1 } : c));
-    await new Promise((ok) => setTimeout(ok, reduceMotion() ? 500 : 1400));
+    await pause(reduceMotion() ? 500 : 1400);
     return beginRef.current(j, round + 1);
   };
 
   // Start (or resume) today's journey at the first unfinished round.
   useEffect(() => {
+    const loaded = Date.now();
     startJourney(practice)
-      .then((j) => {
+      .then(async (j) => {
         setJourney(j);
         setFinds(j.finds);
+        if (!practice && !j.finished && !j.rounds.some((r) => r.play_id)) {
+          // A fresh journey: one look at the whole map, then it folds shut. No clock is running yet.
+          setPhase('look');
+          await pause(Math.max(700, LOOK_MS - (Date.now() - loaded)));
+          setPhase('folding');
+          await pause(reduceMotion() ? 300 : 1300);
+        }
         if (j.finished) return done(j.journey_play_id);
         const next = j.rounds.find((r) => !r.finished);
         if (!next) return done(j.journey_play_id);
@@ -136,25 +150,32 @@ export function Play({ practice = false }: { practice?: boolean }) {
   }
 
   const map = mapFor(journey?.country_iso ?? 'JP');
-  const open = piecesOpen(finds);
-  // Once finished, the stage is the one the server awarded
-  const stage = summary && typeof summary.stage === 'number' ? summary.stage : stageOf(finds);
-  const light = lightOf(finds);
+  const looking = phase === 'loading' || phase === 'look';
+  const open = looking ? PIECES : piecesOpen(finds);
+  const practiceUrl = `#/play?practice=${(journey?.journey_play_id ?? 0) + 1}`;
+  const stage = stageOf(open);
   const country = journey?.country_name ?? 'Japan';
   const rounds = journey?.rounds ?? [];
   const roundNo = current?.round ?? 1;
   const round = rounds[roundNo - 1];
   const roundFinds = finds.filter((f) => f.round === roundNo);
 
+  if (phase === 'done' && summary && map) {
+    return (
+      <main className="mx-auto flex min-h-dvh w-full max-w-[520px] flex-col">
+        <header className="flex h-14 shrink-0 items-center px-3">
+          <BackLink />
+        </header>
+        <Reward summary={summary} art={map} country={country} board={board} practiceUrl={practiceUrl} />
+      </main>
+    );
+  }
+
   return (
     <main className="mx-auto flex h-dvh w-full max-w-[520px] flex-col bg-paper">
       <header className="shrink-0 px-3 pt-1">
         <div className="flex h-13 items-center justify-between">
-          <a href={HOME} aria-label="Leave the game" className="flex size-11 items-center justify-center rounded-full text-lagoon-deep">
-            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-              <path d="M12.5 4 L6.5 10 L12.5 16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </a>
+          <BackLink />
           <h1 className="display text-[28px] leading-none text-ink italic">{country}</h1>
           <Timer left={phase === 'playing' ? left : 0} total={current?.seconds ?? 15} idle={phase !== 'playing'} />
         </div>
@@ -167,17 +188,22 @@ export function Play({ practice = false }: { practice?: boolean }) {
             className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
             style={{ width: `min(100cqw - 32px, calc((100cqh - 24px) * ${map.width} / ${map.height}))` }}
           >
-            <UnfoldMap art={map} country={country} open={open} className="w-full" />
+            <UnfoldMap art={map} country={country} open={open} from={PIECES} className="w-full" />
           </div>
         )}
         <p className="sr-only" aria-live="polite">
-          {STAGES[stage].name} reached. {nextStep(finds) ?? 'Journey complete.'}
+          {looking ? '' : `${open} of ${PIECES} pieces open. ${nextStep(open)}.`}
         </p>
       </div>
 
       <section className="shrink-0 rounded-t-[28px] bg-paper px-5 pt-4 pb-[max(14px,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_rgba(23,46,60,0.12)]">
-        {phase === 'done' && summary ? (
-          <Done summary={summary} stage={stage} light={light} open={open} country={country} board={board} />
+        {looking || phase === 'folding' ? (
+          <div className="flex min-h-[152px] flex-col justify-center text-center" aria-live="polite">
+            <p className="display text-[28px] leading-tight text-ink">{looking ? 'Take one look' : 'Now open it yourself'}</p>
+            <p className="mt-2 text-[16px] text-ink-soft">Each right answer opens a piece. Rare ones open two.</p>
+          </div>
+        ) : phase === 'closing' ? (
+          <p className="display flex min-h-[152px] items-center justify-center text-[28px] text-ink">Stamping your journey…</p>
         ) : phase === 'error' ? (
           <div className="flex flex-col gap-3 py-2">
             <p className="text-[16px] text-ink">Today’s journey couldn’t load. Check your connection, then try again.</p>
@@ -192,7 +218,7 @@ export function Play({ practice = false }: { practice?: boolean }) {
                 {phase === 'between' ? 'Next up' : round ? (CATEGORY[round.category] ?? 'Round') : 'Getting ready'}
               </p>
               <p className="text-[14px] text-ink-soft">
-                {STAGES[stage].name}, {open} of {PIECES} open
+                {open > 0 && `${STAGES[stage].name}, `}{open} of {PIECES} open
               </p>
             </div>
             <h2 className="display mt-0.5 min-h-[34px] text-[26px] leading-tight text-ink italic">{round?.prompt ?? ' '}</h2>
@@ -226,7 +252,7 @@ export function Play({ practice = false }: { practice?: boolean }) {
 
             <div className="mt-2 flex min-h-6 items-center justify-between gap-3">
               <p role="status" className={`truncate text-[15px] font-medium ${TONE[feedback?.tone ?? 'quiet']}`}>
-                {feedback?.text ?? nextStep(finds)}
+                {feedback?.text ?? nextStep(open)}
               </p>
               {phase === 'playing' && journey && current && (
                 <button
@@ -311,63 +337,12 @@ function Timer({ left, total, idle }: { left: number; total: number; idle: boole
   );
 }
 
-function Done({
-  summary,
-  stage,
-  light,
-  open,
-  country,
-  board,
-}: {
-  summary: JourneySummary;
-  stage: number;
-  light: number;
-  open: number;
-  country: string;
-  board: Board | null;
-}) {
-  const v = board ? verdict(board) : null;
-  const practiceAgain = `#/play?practice=${Date.now()}`;
-  if (summary.practice) {
-    return (
-      <div className="flex flex-col gap-3 pb-1">
-        <p className="text-[14px] font-semibold text-lagoon-deep">Practice run: {summary.find_count} answers, {open} of {PIECES} pieces open</p>
-        <h2 className="display text-[30px] leading-tight text-ink">
-          You reached {STAGES[stage].name} this time
-        </h2>
-        <p className="text-[15px] text-ink-soft">{light} points. Practice never changes your place on today’s board.</p>
-        <a
-          href={practiceAgain}
-          className="flex min-h-14 items-center justify-center rounded-full bg-coral text-[19px] font-bold text-white shadow-[0_4px_0_var(--color-coral-deep)]"
-        >
-          Practice again
-        </a>
-        <a href={HOME} className="flex min-h-11 items-center justify-center text-[16px] font-semibold text-lagoon-deep">
-          See today’s board
-        </a>
-      </div>
-    );
-  }
+function BackLink() {
   return (
-    <div className="flex flex-col gap-3 pb-1">
-      <p className="text-[14px] font-semibold text-lagoon-deep">
-        {summary.find_count} answers opened {open} of {PIECES} pieces
-      </p>
-      <h2 className="display text-[30px] leading-tight text-ink">
-        You reached {STAGES[stage].name} in {country}
-      </h2>
-      <p className="min-h-[22px] text-[15px] text-ink-soft" aria-live="polite">
-        {v ? v.title + '.' : `${light} points earned.`}
-      </p>
-      <a
-        href={HOME}
-        className="flex min-h-14 items-center justify-center rounded-full bg-coral text-[19px] font-bold text-white shadow-[0_4px_0_var(--color-coral-deep)]"
-      >
-        See today’s board
+      <a href={HOME} aria-label="Leave the game" className="flex size-11 items-center justify-center rounded-full text-lagoon-deep">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M12.5 4 L6.5 10 L12.5 16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
       </a>
-      <a href={practiceAgain} className="flex min-h-11 items-center justify-center text-[16px] font-semibold text-lagoon-deep">
-        Play again for practice
-      </a>
-    </div>
   );
 }

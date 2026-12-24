@@ -9,10 +9,10 @@ export function verdict(board: Board): { title: string; detail: string } | null 
   if (!me) return null;
   const stage = STAGES[me.stage]?.name ?? 'Newcomer';
   if (board.players <= 1 || me.beat_pct === null) {
-    return { title: 'You’re the first to finish today', detail: `You reached ${stage} with ${me.points} points. Everyone after you is chasing your score.` };
+    return { title: 'You’re the first to finish today', detail: `You’re ${stage} level with ${me.pieces} of 24 pieces open.` };
   }
   const title = me.rank === 1 ? 'You’re top of today’s board' : `You beat ${me.beat_pct}% of travellers today`;
-  return { title, detail: `Rank ${me.rank.toLocaleString('en-IN')} of ${board.players.toLocaleString('en-IN')}. You reached ${stage} with ${me.points} points.` };
+  return { title, detail: `Rank ${me.rank.toLocaleString('en-IN')} of ${board.players.toLocaleString('en-IN')}. ${stage} level, ${me.pieces} of 24 pieces open.` };
 }
 
 /** How far today's travellers got up the trail, with this player's place when they've finished. */
@@ -62,12 +62,12 @@ export function TodayBoard({ board, country }: { board: Board | null; country: s
                   <span className={`text-right text-[14px] tabular-nums ${you ? 'font-bold text-coral-deep' : 'text-ink-soft'}`}>
                     {share}%
                   </span>
-                  {you && <span className="sr-only">You reached this stage</span>}
+                  {you && <span className="sr-only">You reached this level</span>}
                 </li>
               );
             })}
           </ol>
-          <p className="mt-2 text-[13px] text-ink-soft">Share of today’s travellers who reached each stage or beyond.</p>
+          <p className="mt-2 text-[13px] text-ink-soft">Share of today’s travellers who reached each level or beyond.</p>
 
           {board?.rarest && (
             <p className="mt-4 flex items-start gap-2.5 text-[15px] leading-[1.45] text-ink">
