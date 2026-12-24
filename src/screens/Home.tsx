@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Atlas } from '../components/Atlas';
 import { MapGrid } from '../components/Board';
 import { Countdown } from '../components/Countdown';
+import { Globe } from '../components/Globe';
 import { Tales } from '../components/Tales';
 import { ButtonLink, Page } from '../components/ui';
 import { getDayResult, getPacks, getPassport, stampsOf, type Daily, type DayResult, type Pack } from '../lib/api';
@@ -62,7 +63,7 @@ export function Home({ daily }: { daily: Daily }) {
             )}
           </div>
         </div>
-        <Fan art={art} />
+        <World today={daily.country_iso} packs={packs} />
       </section>
 
       {last && <LastResult result={last} />}
@@ -74,18 +75,23 @@ export function Home({ daily }: { daily: Daily }) {
   );
 }
 
-/** Two on the left, two on the right, one behind. */
-const FAN = ['IT', 'IN', 'BR', 'EG', 'MX'];
+/** Around the globe: three on each side. */
+const RING = ['IT', 'EG', 'BR', 'JP', 'IN', 'MX'];
 
-/** Today's country in front, the others behind it like a hand of cards. */
-const Fan = ({ art }: { art: CountryArt }) => (
-  <div aria-hidden="true" className="fan">
-    {FAN.map((iso) => (
-      <img key={iso} src={countryArt(iso)!.cover} alt="" />
-    ))}
-    <a href="#/today" tabIndex={-1}>
-      <img src={art.cover} alt="" />
-    </a>
+/** The turning globe with its flags, and every country's stamp around it. */
+const World = ({ today, packs }: { today: string; packs: Pack[] }) => (
+  <div className="world">
+    <Globe />
+    <ul>
+      {RING.map((iso) => (
+        <li key={iso}>
+          <a href={iso === today ? '#/today' : `#/c/${iso}`} aria-label={`${countryArt(iso)!.name}${iso === today ? ', today’s country' : ''}`} tabIndex={iso === today || packs.some((p) => p.country_iso === iso) ? undefined : -1}>
+            <img src={countryArt(iso)!.cover} alt="" />
+            {iso === today && <span>Today</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
   </div>
 );
 
@@ -139,7 +145,7 @@ const Shelf = ({ packs }: { packs: Pack[] }) => (
       {packs.map((p) => (
         <li key={p.country_iso}>
           <a href={`#/c/${p.country_iso}`} className="group block">
-            <img src={countryArt(p.country_iso)!.cover} alt="" loading="lazy" className="aspect-[540/448] w-full object-contain drop-shadow-[0_5px_9px_rgba(70,45,10,0.28)] transition-transform duration-300 group-hover:-rotate-1" />
+            <img src={countryArt(p.country_iso)!.cover} alt="" loading="lazy" className="aspect-[560/500] w-full object-contain drop-shadow-[0_5px_9px_rgba(70,45,10,0.28)] transition-transform duration-300 group-hover:-rotate-1" />
             <span className="mt-3 flex items-baseline justify-between gap-3">
               <span className="font-serif text-[26px] leading-tight font-bold">{p.country}</span>
               <span className={`shrink-0 text-[16px] font-bold ${p.finished ? 'text-teal' : 'text-red-deep'}`}>{p.finished ? `${p.points} points` : p.started ? 'Carry on' : 'Explore'}</span>

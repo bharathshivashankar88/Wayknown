@@ -1,5 +1,5 @@
-"""Builds a whole country from one landscape stamp painting (art/<iso>/stamp.webp): the map in squares,
-five level stamps, the small ones, the row pictures and the "next time" stamp.
+"""Builds a country's map in squares and its row pictures from one landscape stamp painting (art/<iso>/stamp.webp).
+Run build_covers.py afterwards: it makes the stamps themselves, in the design all countries share.
 Used until a country has its own map and five paintings; then build_stamps.py takes over.
   python3 art/build_country.py in it eg br mx
 """

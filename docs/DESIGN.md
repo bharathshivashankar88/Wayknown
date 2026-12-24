@@ -24,3 +24,7 @@ The owner's mockups and stamp sheet (24 Dec 2026) are the reference. Match them;
 - From 860px up, a faint world map sits behind every page, the map grows to the height of the window, and the question sits on its own postcard with a place for the stamp.
 - **Ranking**: the top three stand on plinths cut from the country's picture; empty places say "Could be you". Beside or below it is the player's own stamp with its rank, the points needed to pass the next player, and the time left today.
 - **Passport** (`components/Book.tsx`): a booklet. The cover opens by itself, pages turn (buttons, arrow keys, swipe), and stamps land the first time a page is opened. Order: identity, one page per country played, places visited (nine to a page), then pages kept for coming countries. Two pages at a time on wide screens, one on phones.
+
+## One stamp design for every country
+
+`python3 art/build_covers.py` makes them all: the cover stamps on Home (`public/art/cover`), the five level stamps and the flags (`public/art/flags`). Same paper, frame, name scroll and flag plaque; only the painting, colour and names change. Never give one country its own stamp design. The globe (`components/Globe.tsx`) is drawn from `public/art/globe.json`, made from the same map as the passport, where India has its official border. Add a country to `PINS` and `RING` when it opens.

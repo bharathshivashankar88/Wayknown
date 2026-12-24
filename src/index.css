@@ -342,6 +342,7 @@ body:has(.flag, .wrapping) {
 .cover {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: space-between;
   gap: 14px;
   margin: calc(-1 * clamp(52px, 8dvh, 72px)) calc(50% - 50vw) 0;
@@ -350,15 +351,6 @@ body:has(.flag, .wrapping) {
   overflow: hidden;
   color: #fffdfa;
   background: radial-gradient(75% 48% at 50% 74%, #14607a, #0c3551 62%, #0b2540);
-}
-.cover::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: #bfe3e6;
-  opacity: 0.55;
-  -webkit-mask: var(--world) 50% 22% / 1100px auto no-repeat;
-  mask: var(--world) 50% 22% / 1100px auto no-repeat;
 }
 .cover > * {
   position: relative;
@@ -385,56 +377,86 @@ body:has(.flag, .wrapping) {
 .cover-go > p {
   margin-top: 10px;
 }
-.fan {
-  --h: clamp(230px, calc(100dvh - 420px), 470px);
-  height: calc(var(--h) * 0.94);
+/* The globe, with six equal stamps around it */
+.world {
+  --s: min(100vw - 6px, (100dvh - 372px) * 1.16, 520px);
+  position: relative;
+  width: var(--s);
+  height: calc(var(--s) * 0.86);
+  margin-inline: calc((100% - var(--s)) / 2);
 }
-.fan > * {
+.globe {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: calc(var(--s) * 0.8);
+  height: calc(var(--s) * 0.8);
+  translate: -50% 1%;
+}
+.world li {
   position: absolute;
   left: 50%;
-  bottom: 0;
-  height: var(--h);
-  margin-left: calc(var(--h) * -0.336);
-  transform-origin: 50% 100%;
-  filter: drop-shadow(0 10px 16px rgb(2 14 28 / 0.55));
+  top: 50%;
+  width: calc(var(--s) * 0.285);
+  margin: calc(var(--s) * -0.127) 0 0 calc(var(--s) * -0.1425);
+  transform: translate(calc(var(--x) * var(--s)), calc(var(--y) * var(--s))) rotate(var(--turn));
   animation: deal 0.8s var(--ease-soft) backwards;
 }
-.fan > a {
-  bottom: calc(var(--h) * -0.12);
+.world li a {
+  position: relative;
+  display: block;
+  filter: drop-shadow(0 6px 10px rgb(2 14 28 / 0.55));
+  transition: scale 0.25s;
 }
-.fan > a img {
-  height: 100%;
+.world li a:hover {
+  scale: 1.07;
 }
-.fan > img {
-  width: calc(var(--h) * 0.6);
-  height: auto;
-  margin-left: calc(var(--h) * -0.3);
-  transform: translate(calc(var(--x) * var(--h)), calc(var(--y) * var(--h))) rotate(var(--turn));
+.world li span {
+  position: absolute;
+  top: -21%;
+  left: 50%;
+  translate: -50% 0;
+  padding: 1px 11px 2px;
+  border-radius: 99px;
+  background: var(--color-red);
+  color: #fffdfa;
+  font-size: clamp(12px, calc(var(--s) * 0.031), 17px);
+  font-weight: 700;
 }
-.fan > img:nth-child(1) {
-  --x: -0.5;
-  --y: -0.42;
-  --turn: -13deg;
+.world li:nth-child(1) {
+  --x: -0.335;
+  --y: -0.27;
+  --turn: -8deg;
 }
-.fan > img:nth-child(2) {
-  --x: 0.48;
-  --y: -0.45;
-  --turn: 12deg;
-}
-.fan > img:nth-child(3) {
-  --x: -0.62;
-  --y: 0.03;
-  --turn: -7deg;
-}
-.fan > img:nth-child(4) {
-  --x: 0.62;
+.world li:nth-child(2) {
+  --x: -0.352;
   --y: 0.02;
-  --turn: 8deg;
+  --turn: 4deg;
+  animation-delay: 80ms;
 }
-.fan > img:nth-child(5) {
-  --x: 0.98;
-  --y: -0.24;
-  --turn: 17deg;
+.world li:nth-child(3) {
+  --x: -0.3;
+  --y: 0.29;
+  --turn: -6deg;
+  animation-delay: 160ms;
+}
+.world li:nth-child(4) {
+  --x: 0.335;
+  --y: -0.27;
+  --turn: 7deg;
+  animation-delay: 40ms;
+}
+.world li:nth-child(5) {
+  --x: 0.352;
+  --y: 0.02;
+  --turn: -5deg;
+  animation-delay: 120ms;
+}
+.world li:nth-child(6) {
+  --x: 0.3;
+  --y: 0.29;
+  --turn: 6deg;
+  animation-delay: 200ms;
 }
 @keyframes deal {
   0% {
@@ -503,10 +525,6 @@ body:has(.flag, .wrapping) {
     padding-inline: max(40px, calc(50vw - 580px));
     background: radial-gradient(48% 70% at 72% 58%, #17688a, #0c3551 66%, #0b2540);
   }
-  .cover::before {
-    -webkit-mask: var(--world) 50% 46% / max(1500px, 108vw) auto no-repeat;
-    mask: var(--world) 50% 46% / max(1500px, 108vw) auto no-repeat;
-  }
   .cover-words {
     text-align: left;
     padding-bottom: 5vh;
@@ -523,40 +541,41 @@ body:has(.flag, .wrapping) {
     margin: 0;
     max-width: 360px;
   }
-  .fan {
-    --h: min(calc(100dvh - 215px), 41vw, 700px);
-    align-self: end;
-    height: calc(var(--h) * 1.1);
+  .world {
+    --s: min(100dvh - 190px, 50vw, 800px);
+    height: var(--s);
+    margin: 0 -40px 0 auto;
   }
-  .fan > * {
-    left: 57%;
+  .globe {
+    translate: -50% 11%;
   }
-  .fan > img {
-    width: calc(var(--h) * 0.46);
-    margin-left: calc(var(--h) * -0.23);
+  .world li {
+    width: calc(var(--s) * 0.27);
+    margin: calc(var(--s) * -0.12) 0 0 calc(var(--s) * -0.135);
   }
-  .fan > img:nth-child(1) {
-    --x: -0.4;
-    --y: -0.56;
+  .world li:nth-child(1) {
+    --x: -0.33;
+    --y: -0.33;
   }
-  .fan > img:nth-child(2) {
-    --x: 0.42;
-    --y: -0.6;
+  .world li:nth-child(2) {
+    --x: -0.37;
+    --y: 0.01;
   }
-  .fan > img:nth-child(3) {
-    --x: -0.46;
-    --y: -0.12;
+  .world li:nth-child(3) {
+    --x: -0.3;
+    --y: 0.34;
   }
-  .fan > img:nth-child(4) {
-    --x: 0.5;
-    --y: -0.14;
+  .world li:nth-child(4) {
+    --x: 0.33;
+    --y: -0.33;
   }
-  .fan > img:nth-child(5) {
-    --x: 0.72;
-    --y: -0.4;
+  .world li:nth-child(5) {
+    --x: 0.37;
+    --y: 0.01;
   }
-  .fan > a {
-    bottom: calc(var(--h) * 0.04);
+  .world li:nth-child(6) {
+    --x: 0.3;
+    --y: 0.34;
   }
   .how {
     grid-template-columns: repeat(3, 1fr);

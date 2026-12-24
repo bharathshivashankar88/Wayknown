@@ -20,7 +20,7 @@ export type CountryArt = {
   /** The full picture, and the same picture faded for squares still closed. */
   colour: string;
   faded: string;
-  /** The large map stamp on Home. */
+  /** The country's stamp on Home, in the same design for all. */
   cover: string;
   /** The flag, on a square with its emblem in the middle third. */
   flag: string;
@@ -57,7 +57,7 @@ const fromPainting = ({ iso, name, place, height }: (typeof PACKS)[number]): [st
       height,
       colour: `${at}/colour.webp`,
       faded: `${at}/faded.webp`,
-      cover: `${base}/soon/${iso.toLowerCase()}.webp`,
+      cover: `${base}/cover/${iso.toLowerCase()}.webp`,
       flag: `${at}/flag.svg`,
       flagSize: 5.6,
       bold: true,
@@ -82,7 +82,7 @@ const COUNTRIES: Record<string, CountryArt> = {
     height: 1267,
     colour: `${base}/jp/colour.webp`,
     faded: `${base}/jp/faded.webp`,
-    cover: `${base}/jp/cover.webp`,
+    cover: `${base}/cover/jp.webp`,
     flag: `${base}/jp/flag.svg`,
     flagSize: 2.8,
     none: `${base}/jp/stamp-0.webp`,
@@ -100,6 +100,7 @@ const COUNTRIES: Record<string, CountryArt> = {
 };
 
 export const countryArt = (iso: string): CountryArt | null => COUNTRIES[iso.toUpperCase()] ?? null;
+export const flagOf = (iso: string) => `${base}/flags/${iso.toLowerCase()}.svg`;
 export const playable = Object.entries(COUNTRIES).map(([iso, art]) => ({ iso, art }));
 export const PACK_LINES = Object.fromEntries(PACKS.map((p) => [p.iso, p.line]));
 
