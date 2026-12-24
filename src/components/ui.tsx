@@ -1,6 +1,6 @@
 import type { AnchorHTMLAttributes, ComponentProps, ReactNode } from 'react';
 
-import { ACCOUNTS, BRAND, PROMISE } from '../lib/brand';
+import { ACCOUNTS, BRAND, DEMO, LINK, PROMISE } from '../lib/brand';
 
 const SHAPE = 'flex min-h-14 w-full items-center justify-center rounded-[18px] px-6 text-[22px] font-bold transition-[transform,background-color] duration-150 active:scale-[0.98]';
 const MAIN = `${SHAPE} bg-red text-page hover:bg-red-deep disabled:opacity-60`;
@@ -84,6 +84,11 @@ export function Page({ tab, children, right, className = '' }: { tab?: Tab; chil
     <div className={`mx-auto flex min-h-dvh w-full max-w-[460px] flex-col px-5 min-[860px]:max-w-[1240px] min-[860px]:px-10 ${className}`}>
       <header className="flex h-[clamp(52px,8dvh,72px)] shrink-0 items-center justify-between">
         <Logo />
+        {DEMO && (
+          <a href={LINK} title="Open the real game" className="sample rounded-full bg-amber px-3 py-1 text-[13px] font-bold text-navy">
+            Sample data
+          </a>
+        )}
         <div className="flex items-center gap-3.5">
           {right}
           {tab && (

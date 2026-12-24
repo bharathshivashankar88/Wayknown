@@ -1,5 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 
+import { DEMO } from './brand';
+
 const URL_ = import.meta.env.VITE_SUPABASE_URL as string;
 const KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
 
@@ -31,6 +33,7 @@ async function signIn() {
 
 /** Whether Google is switched on for this project. Without it the browser would land on an error page. */
 export async function googleReady(): Promise<boolean> {
+  if (DEMO) return false;
   const r = await fetch(`${URL_}/auth/v1/settings`, { headers: { apikey: KEY } });
   return r.ok && (await r.json()).external?.google === true;
 }
@@ -39,17 +42,20 @@ const back = () => ({ redirectTo: location.origin + location.pathname });
 
 /** Adds Google to the traveller on this device. Same player, same stamps, now on any device. */
 export async function saveWithGoogle() {
+  if (DEMO) return; // the visitor's real player stays as it is
   const { error } = await supabase.auth.linkIdentity({ provider: 'google', options: back() });
   if (error) throw error;
 }
 
 /** Opens a passport saved earlier. This device then shows that one. */
 export async function openWithGoogle() {
+  if (DEMO) return; // the visitor's real player stays as it is
   const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: back() });
   if (error) throw error;
 }
 
 /** Forgets the player on this device only. */
 export async function leave() {
+  if (DEMO) return; // the visitor's real player stays as it is
   await supabase.auth.signOut({ scope: 'local' });
 }

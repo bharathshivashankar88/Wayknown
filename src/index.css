@@ -272,7 +272,7 @@ body:has(.flag, .wrapping) {
   transition: background-color 0.4s;
 }
 .on-ink,
-.on-ink header a {
+.on-ink header a:not(.sample) {
   color: #fffdfa;
 }
 .share {
@@ -312,7 +312,7 @@ body:has(.flag, .wrapping) {
   position: relative;
   z-index: 1;
 }
-.front > header a {
+.front > header a:not(.sample) {
   color: #fffdfa;
   border-color: #fffdfa;
 }
@@ -615,6 +615,152 @@ body:has(.flag, .wrapping) {
   .tale-art {
     aspect-ratio: 4 / 5;
     max-height: 640px;
+  }
+}
+
+/* The atlas: a night map with a light on every city */
+.atlas {
+  position: relative;
+  margin: 0 calc(50% - 50vw);
+  padding: 44px 0 40px;
+  overflow: hidden;
+  color: #fffdfa;
+  background: #0b2540;
+}
+.tales + .atlas {
+  margin-top: 0;
+}
+.atlas-head,
+.atlas-chips {
+  padding-inline: max(20px, calc(50vw - 550px));
+}
+.atlas-map {
+  --w: 1000px; /* on phones the map is larger than the screen and glides to the city */
+  position: relative;
+  height: 300px;
+  margin-top: 18px;
+  overflow: hidden;
+}
+.atlas-world {
+  position: absolute;
+  width: var(--w);
+  height: calc(var(--w) * 0.436);
+  left: clamp(100vw - var(--w), 50vw - var(--x) * var(--w), 0px);
+  top: clamp(300px - var(--w) * 0.436, 150px - var(--y) * var(--w) * 0.436, 0px);
+  transition:
+    left 0.8s var(--ease-soft),
+    top 0.8s var(--ease-soft);
+}
+.atlas-world img {
+  width: 100%;
+  height: 100%;
+}
+.pin {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  translate: -50% -50%;
+}
+.pin::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ffd27a;
+  box-shadow: 0 0 9px 2px rgb(255 190 80 / 0.55);
+  transition: scale 0.25s;
+}
+.pin:hover::before {
+  scale: 1.5;
+}
+.pin.on::before {
+  width: 15px;
+  height: 15px;
+  background: var(--color-red);
+  border: 2.5px solid #fffdfa;
+}
+.pin-name {
+  position: absolute;
+  padding: 3px 10px;
+  translate: -50% calc(-100% - 15px);
+  border-radius: 6px;
+  background: #fffdfa;
+  color: var(--color-navy);
+  font: 700 16px/1.35 var(--font-serif);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.atlas-chips {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.atlas-chips button {
+  flex-shrink: 0;
+  min-height: 42px;
+  padding-inline: 15px;
+  border: 1.5px solid rgb(255 253 250 / 0.55);
+  border-radius: 99px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.atlas-chips button[aria-pressed='true'] {
+  background: #fffdfa;
+  color: var(--color-navy);
+}
+.atlas-rail {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  margin-top: 18px;
+  padding: 4px max(20px, calc(50vw - 550px)) 14px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-left: max(20px, calc(50vw - 550px));
+  scrollbar-width: none;
+}
+.atlas-rail > li {
+  flex: 0 0 270px;
+  scroll-snap-align: start;
+}
+.city {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 188px;
+  padding: 20px;
+  text-align: left;
+  color: var(--color-navy);
+  background: var(--color-stamp);
+  border-radius: 6px;
+  opacity: 0.82;
+  transition: opacity 0.3s;
+}
+.city[aria-pressed='true'] {
+  background: #fffdfa;
+  opacity: 1;
+}
+.atlas :focus-visible {
+  outline-color: #fffdfa;
+}
+@media (min-width: 860px) {
+  .atlas {
+    margin-top: 56px !important;
+    padding-block: 44px 40px;
+  }
+  .atlas-map {
+    --w: min(100vw, 145dvh, 1160px);
+    height: calc(var(--w) * 0.436);
+    margin-top: 26px;
+  }
+  .atlas-world {
+    left: calc(50vw - var(--w) / 2);
+    top: 0;
   }
 }
 

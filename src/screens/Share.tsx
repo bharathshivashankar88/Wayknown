@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { Page } from '../components/ui';
 import { exploredBy, getDayResult, stampsOf, type Daily, type DayResult } from '../lib/api';
-import { BRAND, LINK, TAGLINE } from '../lib/brand';
+import { BRAND, DEMO, LINK, TAGLINE } from '../lib/brand';
 import { countryArt, INKS, LEVELS } from '../lib/countries';
 import { drawPostcard, drawStamp } from '../lib/postcard';
 import { describe, markSeen } from '../lib/result';
@@ -43,9 +43,9 @@ export function Share({ daily, view }: { daily: Daily; view: ShareView }) {
   }, [view, key, daily.country_iso]);
 
   const said = result && describe(result);
-  const line = said
+  const line = `${DEMO ? 'Sample: ' : ''}${said
     ? `${result.stamp ? `I earned the ${LEVELS[result.stamp - 1].name} ${art.name} stamp. ` : `${art.name}: `}${said.big} ${said.small}, ${result.points} points.`
-    : `${art.name} ${run?.score}/${daily.questions}, ${run?.points} points.`;
+    : `${art.name} ${run?.score}/${daily.questions}, ${run?.points} points.`}`;
 
   async function share() {
     if (!card) return;

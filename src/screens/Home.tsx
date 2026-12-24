@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { Atlas } from '../components/Atlas';
 import { MapGrid } from '../components/Board';
 import { Countdown } from '../components/Countdown';
 import { Tales } from '../components/Tales';
@@ -62,6 +63,7 @@ export function Home({ daily }: { daily: Daily }) {
       {last && <LastResult result={last} />}
       <How art={art} />
       <Tales art={art} iso={daily.country_iso} today={today} open={open} played={!!run?.finished} />
+      <Atlas />
       <NextUp />
     </Page>
   );

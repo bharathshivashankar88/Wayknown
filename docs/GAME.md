@@ -32,6 +32,10 @@ Matching ignores accents, case and punctuation, accepts aliases, and forgives sm
 
 **The stories** (`lib/tales.ts`, `components/Tales.tsx`): every stamp has a short checked story on Home. One is open to everyone each day (`ORDER`, kept clear of that day's questions); the others open for good once their stamp is earned. A new country needs five stories and its own order.
 
+**Cities** (`lib/cities.ts`, `components/Atlas.tsx`): a world map on Home with one checked line per city. None is in a playable country, so none answers a question; remove a country's cities when it becomes playable.
+
+**The demo** (`?demo`, `lib/demo.ts`): the whole app with made-up players, for showing it around. It never calls the server, never touches the visitor's real player, and every page and shared picture says it is a sample. Never put made-up players in the live ranking.
+
 **What players share** (`day_result`, `lib/postcard.ts`): the day's rarest stamp, large, with its level name and a postmark for their rank. The map is only a small detail on it; a full map picture is the second choice on the Share page. Winner (red), top 10% (gold), 25% (silver), 50% (bronze), otherwise Explorer (navy). With fewer than 20 players it says "3rd of 8" instead. It can be shared at once as "so far"; the final one waits on Home the next day until it is opened.
 
 ## Calls players may make

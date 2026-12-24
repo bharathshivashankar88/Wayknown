@@ -1,3 +1,5 @@
+import { DEMO } from './brand';
+
 /** Server calls. The server owns the questions, the clock, the matching, the points and the stamps. */
 export type Question = {
   round: number;
@@ -63,6 +65,7 @@ export type Account = {
 };
 
 async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
+  if (DEMO) return (await import('./demo')).answer(fn, args) as T;
   const { ensureSession, supabase } = await import('./supabase');
   await ensureSession();
   const { data, error } = await supabase.rpc(fn, args);

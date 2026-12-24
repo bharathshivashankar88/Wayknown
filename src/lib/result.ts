@@ -1,4 +1,5 @@
 import type { DayResult } from './api';
+import { DEMO } from './brand';
 
 const ordinal = (n: number) => `${n}${n % 100 > 10 && n % 100 < 14 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th')}`;
 
@@ -19,7 +20,7 @@ export function describe(r: DayResult): { big: string; small: string; ink: strin
   return { big: TOP[r.mark], small: `of ${r.players} players`, ink };
 }
 
-const KEY = 'roamly-result-seen';
+const KEY = DEMO ? 'roamly-demo-seen' : 'roamly-result-seen';
 export const isNew = (r: DayResult) => {
   try {
     return localStorage.getItem(KEY) !== r.date;
