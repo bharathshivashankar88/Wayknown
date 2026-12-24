@@ -1,6 +1,6 @@
 import type { AnchorHTMLAttributes, ComponentProps, ReactNode } from 'react';
 
-import { BRAND } from '../lib/brand';
+import { BRAND, PROMISE } from '../lib/brand';
 
 const SHAPE = 'flex min-h-14 w-full items-center justify-center rounded-full px-6 text-[21px] font-bold transition-[transform,background-color] duration-150 active:scale-[0.98]';
 const MAIN = `${SHAPE} bg-red text-page hover:bg-red-deep disabled:opacity-60`;
@@ -23,6 +23,9 @@ export const Logo = () => (
     <span className="text-red">.</span>
   </a>
 );
+
+/** The brand's promise, above a country's name */
+export const BrandLine = () => <p className="mb-1 font-serif text-[18px] leading-snug text-teal italic min-[860px]:text-[21px]">{PROMISE}</p>;
 
 /** A title between two short lines, as on an old postcard */
 export const Rule = ({ children, as: Tag = 'p', className = '' }: { children: ReactNode; as?: 'p' | 'h1'; className?: string }) => (

@@ -1,5 +1,5 @@
 import { Board } from '../components/Board';
-import { ButtonLink, CalendarIcon, Page, Rule, TextLink } from '../components/ui';
+import { BrandLine, ButtonLink, CalendarIcon, Page, Rule, TextLink } from '../components/ui';
 import { exploredBy, stampsOf, type Daily, type PassportCountry } from '../lib/api';
 import { COMING_SOON, countryArt } from '../lib/countries';
 
@@ -27,6 +27,7 @@ export function Home({ daily, passport }: { daily: Daily; passport: PassportCoun
 
         <div className="flex flex-col gap-3 [grid-area:panel]">
           <div className="text-center">
+            <BrandLine />
             <h1 className="font-serif text-[30px] leading-tight font-bold min-[860px]:text-[44px]">{run?.finished ? `${daily.country} explored` : `Explore ${daily.country}`}</h1>
             <p className="mt-0.5 text-[17px] text-navy-soft">
               {run?.finished ? `${run.score} of ${daily.questions} right, ${run.points} points` : `${daily.questions} questions. Rarer answers earn rarer stamps.`}

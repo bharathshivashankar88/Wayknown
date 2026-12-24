@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/figtree/wght.css';
 @import '@fontsource-variable/source-serif-4/wght.css';
+@import '@fontsource-variable/source-serif-4/wght-italic.css';
 
 @theme {
   --color-page: #fdfbf7; /* warm white */

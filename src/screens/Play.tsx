@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { flushSync } from 'react-dom';
 
 import { Board } from '../components/Board';
-import { Button, ButtonLink, CalendarIcon, Page, Rule, TextLink } from '../components/ui';
+import { BrandLine, Button, ButtonLink, CalendarIcon, Page, Rule, TextLink } from '../components/ui';
 import { answerDaily, exploredBy, getRankings, openQuestion, stampsOf, startDaily, type Daily, type Reply, type Run } from '../lib/api';
 import { countryArt, LEVELS, type CountryArt } from '../lib/countries';
 
@@ -242,6 +242,7 @@ function Finished({ daily, run }: { daily: Daily; run: Run }) {
   return (
     <div className="flex flex-col gap-3 text-center">
       <div>
+        <BrandLine />
         <h2 className="font-serif text-[36px] leading-tight font-bold">{daily.country} explored</h2>
         <p className="mt-1 text-[19px] font-semibold">
           {run.score} of {daily.questions} right, {run.points} points
