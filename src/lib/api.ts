@@ -78,7 +78,10 @@ async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
 
 export const getDaily = () => rpc<Daily>('daily');
 export const startDaily = (practice = false) => rpc<Run>('start_daily', { p_practice: practice });
-export const getPacks = () => rpc<Pack[]>('packs');
+/** The order they are offered in; any other comes after. */
+const ROUTE = ['IN', 'IT', 'EG', 'BR', 'MX'];
+const stop = (p: Pack) => (ROUTE.includes(p.country_iso) ? ROUTE.indexOf(p.country_iso) : ROUTE.length);
+export const getPacks = async () => (await rpc<Pack[]>('packs')).sort((a, b) => stop(a) - stop(b));
 export const getPack = async (iso: string): Promise<Daily> => {
   const p = await rpc<Daily | null>('pack', { p_iso: iso });
   if (!p) throw new Error('country not open');
