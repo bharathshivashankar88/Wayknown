@@ -12,6 +12,7 @@ const useRoute = () => useSyncExternalStore(subscribe, () => window.location.has
 
 export default function App() {
   const route = useRoute();
-  if (route.startsWith('/play')) return <Play />;
+  // key: a new practice run (#/play?practice=…) starts a fresh game
+  if (route.startsWith('/play')) return <Play key={route} practice={route.includes('practice')} />;
   return <Home />;
 }

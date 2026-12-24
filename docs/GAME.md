@@ -57,3 +57,7 @@ Not yet tested: a guess arriving after the time limit.
 ## Daily board (tested 24 Dec 2026, rolled back)
 
 Four test players: scores, stages, ranks and percentages correct; finishing twice keeps the first score; the rarest answer is hidden until you finish. Journeys finished before scores were kept were backfilled.
+
+## Practice replays
+
+The first journey of the day is the ranked one. Once it is finished, `start_journey(p_practice => true)` starts a fresh practice run of the same journey, as often as the player likes. Practice runs (`practice = true` on `dig_journey_plays` and `dig_plays`) never count on the board, in Home's status, or towards how rare an answer is.

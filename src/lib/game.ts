@@ -64,6 +64,8 @@ export type Journey = {
   country_iso: string;
   country_name: string;
   play_date: string;
+  /** A practice run: never counts on today's board. */
+  practice?: boolean;
   finished: boolean;
   rounds: Round[];
   finds: (Find & { round: number })[];
@@ -103,7 +105,9 @@ export type Board = {
 };
 
 export const todayJourney = () => rpc<TodayJourney>('today_journey');
-export const startJourney = () => rpc<Journey>('start_journey');
+/** Today's ranked journey, or with practice a fresh practice run (only after the ranked one is finished). */
+export const startJourney = (practice = false) =>
+  rpc<Journey>('start_journey', practice ? { p_practice: true } : undefined);
 export const startRound = (journeyPlayId: number, round: number) =>
   rpc<RoundStart>('start_round', { p_journey_play: journeyPlayId, p_round: round });
 export const todayBoard = () => rpc<Board>('today_board');

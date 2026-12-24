@@ -86,6 +86,11 @@ export function Home() {
           <PrimaryLink href={GAME_URL} icon={finished ? undefined : <PlayIcon />}>
             {finished ? 'See your journey' : today.status === 'in_progress' ? 'Continue your journey' : 'Start today’s journey'}
           </PrimaryLink>
+          {finished && (
+            <a href={`#/play?practice=${Date.now()}`} className="-mt-1 flex min-h-11 items-center justify-center text-[16px] font-semibold text-lagoon-deep">
+              Play again for practice
+            </a>
+          )}
           <p className="text-center text-[14px] text-ink-soft">
             {finished && v
               ? v.title

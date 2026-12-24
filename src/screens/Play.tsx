@@ -25,7 +25,7 @@ const HOME = '#/';
 const CATEGORY: Record<string, string> = { food: 'Food', geography: 'Places', culture: 'Culture', language: 'Language', history: 'History' };
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export function Play() {
+export function Play({ practice = false }: { practice?: boolean }) {
   const [journey, setJourney] = useState<Journey | null>(null);
   const [current, setCurrent] = useState<RoundStart | null>(null);
   const [finds, setFinds] = useState<RoundFind[]>([]);
@@ -84,7 +84,7 @@ export function Play() {
 
   // Start (or resume) today's journey at the first unfinished round.
   useEffect(() => {
-    startJourney()
+    startJourney(practice)
       .then((j) => {
         setJourney(j);
         setFinds(j.finds);
@@ -94,7 +94,7 @@ export function Play() {
         return beginRef.current(j, next.round);
       })
       .catch(() => setPhase('error'));
-  }, [done]);
+  }, [done, practice]);
 
   // Countdown from the server's start time, so a refresh never adds time.
   useEffect(() => {
@@ -327,6 +327,27 @@ function Done({
   board: Board | null;
 }) {
   const v = board ? verdict(board) : null;
+  const practiceAgain = `#/play?practice=${Date.now()}`;
+  if (summary.practice) {
+    return (
+      <div className="flex flex-col gap-3 pb-1">
+        <p className="text-[14px] font-semibold text-lagoon-deep">Practice run: {summary.find_count} answers</p>
+        <h2 className="display text-[30px] leading-tight text-ink">
+          You reached {STAGES[stage].name} this time
+        </h2>
+        <p className="text-[15px] text-ink-soft">{light} light. Practice never changes your place on today’s board.</p>
+        <a
+          href={practiceAgain}
+          className="flex min-h-14 items-center justify-center rounded-full bg-coral text-[19px] font-bold text-white shadow-[0_4px_0_var(--color-coral-deep)]"
+        >
+          Practice again
+        </a>
+        <a href={HOME} className="flex min-h-11 items-center justify-center text-[16px] font-semibold text-lagoon-deep">
+          See today’s board
+        </a>
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-3 pb-1">
       <p className="text-[14px] font-semibold text-lagoon-deep">
@@ -343,6 +364,9 @@ function Done({
         className="flex min-h-14 items-center justify-center rounded-full bg-coral text-[19px] font-bold text-white shadow-[0_4px_0_var(--color-coral-deep)]"
       >
         See today’s board
+      </a>
+      <a href={practiceAgain} className="flex min-h-11 items-center justify-center text-[16px] font-semibold text-lagoon-deep">
+        Play again for practice
       </a>
     </div>
   );
