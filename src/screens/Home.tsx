@@ -62,7 +62,7 @@ export function Home({ onOpen }: { onOpen: (country: string) => void }) {
             {me ? 'See my stamp' : today.status === 'in_progress' ? 'Carry on' : 'Open the map'}
           </a>
           {me && (
-            <a href={practiceUrl} className="mt-2 flex min-h-11 items-center text-[17px] font-semibold text-lagoon-deep">
+            <a href={practiceUrl} onClick={() => onOpen(country)} className="mt-2 flex min-h-11 items-center text-[17px] font-semibold text-lagoon-deep">
               Play again for practice
             </a>
           )}

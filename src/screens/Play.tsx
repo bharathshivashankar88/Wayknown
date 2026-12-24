@@ -95,7 +95,7 @@ export function Play({ practice = false }: { practice?: boolean }) {
       .then(async (j) => {
         setJourney(j);
         setFinds(j.finds);
-        if (!practice && !j.finished && !j.rounds.some((r) => r.play_id)) {
+        if (!j.finished && !j.rounds.some((r) => r.play_id)) {
           // A fresh journey: one look at the whole map, then it folds shut. No clock is running yet.
           setPhase('look');
           await pause(Math.max(700, LOOK_MS - (Date.now() - loaded)));
