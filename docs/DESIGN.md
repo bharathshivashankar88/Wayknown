@@ -27,4 +27,4 @@ The owner's mockups and stamp sheet (24 Dec 2026) are the reference. Match them;
 
 ## One stamp design for every country
 
-`python3 art/build_covers.py` makes them all: the cover stamps on Home (`public/art/cover`), the five level stamps and the flags (`public/art/flags`). Same paper, frame, name scroll and flag plaque; only the painting, colour and names change. Never give one country its own stamp design. The globe (`components/Globe.tsx`) is drawn from `public/art/globe.json`, made from the same map as the passport, where India has its official border. Add a country to `PINS` and `RING` when it opens.
+`python3 art/build_covers.py` makes them all: the cover stamps on Home (`public/art/cover`), the five level stamps and the flags (`public/art/flags`). Same paper, frame, name scroll and flag plaque; only the painting, colour and names change. Never give one country its own stamp design. The globe (`components/Globe.tsx`) is drawn from `public/art/globe.json`, built by `art/build_globe.py` from Natural Earth's India-view file, so India has its official border. Add a country to `PINS` and `RING` when it opens.

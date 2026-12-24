@@ -542,9 +542,9 @@ body:has(.flag, .wrapping) {
     max-width: 360px;
   }
   .world {
-    --s: min(100dvh - 190px, 50vw, 800px);
+    --s: min(100dvh - 190px, 46vw, 800px);
     height: var(--s);
-    margin: 0 -40px 0 auto;
+    margin: 0 -16px 0 auto;
   }
   .globe {
     translate: -50% 11%;
