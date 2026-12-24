@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 
 import { Button, Page } from './components/ui';
-import { getDaily, getPassport, type Daily, type PassportStamp, type Run } from './lib/api';
+import { getDaily, getPassport, type Daily, type PassportCountry, type Run } from './lib/api';
 import { countryArt } from './lib/countries';
 import { Home } from './screens/Home';
 import { Passport } from './screens/Passport';
 import { Play } from './screens/Play';
+import { Ranking } from './screens/Ranking';
 import { Share } from './screens/Share';
 
-/** Hash routes keep every screen working on static hosting: #/, #/play, #/play/again, #/passport, #/share */
+/** Hash routes keep every screen working on static hosting: #/, #/play, #/play/again, #/ranking, #/ranking/world, #/passport, #/passport/been, #/share */
 const subscribe = (cb: () => void) => {
   window.addEventListener('hashchange', cb);
   return () => window.removeEventListener('hashchange', cb);
@@ -18,7 +19,7 @@ const useRoute = () => useSyncExternalStore(subscribe, () => window.location.has
 export default function App() {
   const route = useRoute();
   const [daily, setDaily] = useState<Daily | null>(null);
-  const [passport, setPassport] = useState<PassportStamp[]>([]);
+  const [passport, setPassport] = useState<PassportCountry[]>([]);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -55,7 +56,11 @@ export default function App() {
     );
   }
 
-  if (route.startsWith('/passport')) return <Passport passport={passport} />;
+  if (route.startsWith('/passport')) return <Passport passport={passport} been={route.endsWith('/been')} />;
+  if (route.startsWith('/ranking')) {
+    const board = route.endsWith('/world') ? 'world' : 'today';
+    return <Ranking key={board} board={board} country={daily.country} />;
+  }
   if (route.startsWith('/share') && daily.run?.finished) return <Share daily={daily} />;
   if (route.startsWith('/play')) {
     const again = route.startsWith('/play/again') && !!daily.run?.finished;

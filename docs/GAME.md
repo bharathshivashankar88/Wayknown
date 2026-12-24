@@ -1,18 +1,44 @@
 # Game rules and server API
 
-One country a day (India time), the same for everyone. Five questions, one answer each, two tries, no clock. Each right answer colours one part of the stamp. The score is right answers out of five. One counted game a day; after it, "play again for fun" never changes the passport.
+One country a day (India time), the same for everyone. Five questions, one answer each, two tries. One counted game a day; "play again for fun" never changes the passport or ranking.
 
-Matching ignores accents, case and punctuation, accepts aliases, and forgives small typos (trigram similarity ≥ 0.5 for 4+ letters). After two misses the most common answer is shown.
+## Points and stamps
+
+Every answer has a share: how many of all right answers it is.
+
+| Share | Stamp | Points |
+|---|---|---|
+| 10% or more | Common | 10 |
+| 4 to 10% | Uncommon | 20 |
+| 1.5 to 4% | Rare | 30 |
+| 0.5 to 1.5% | Epic | 40 |
+| under 0.5% | Legendary | 50 |
+
+- **Clock:** 20 seconds per question (22 on the server, for slow connections). After that a right answer earns a Common stamp. This makes searching the web pointless without punishing slow players.
+- **Second try:** the stamp stays, the points halve.
+- A perfect day is 250. The headline score stays "4 of 5".
+
+**Where shares come from** (`private.price_prompt`): `(100 x editor's share + real answers) / (100 + all real answers)`. The estimate counts as 100 players and fades as people play. Shares are set once a day per question, from earlier days only, so everyone playing the same day gets the same points. Practice games never count.
+
+Matching ignores accents, case and punctuation, accepts aliases, and forgives small typos (trigram similarity of 0.5 for 4+ letters).
+
+## Rankings
+
+`today`: points in today's country. `world`: best day in each country, added up. Ties share a rank. Names are drawn by the server ("Roaming Otter 62"): players can swap but never type one, so there is nothing to moderate and no personal detail to leak. Visited countries are shown beside a name but earn no points, because nobody can check them.
+
+## Calls players may make
 
 | Call | Does |
 |---|---|
-| `daily()` | today's country, number of questions, and this player's run if started |
-| `start_daily(p_practice)` | starts or resumes; practice only after today's game is finished |
-| `answer_daily(p_run, p_guess)` | answers the open question: `correct`, `again`, `missed` or `empty`; finishes the game after the last one |
-| `passport()` | best finished stamp per country |
+| `daily()` | today's country and this player's run |
+| `start_daily(p_practice)` | starts or resumes a game |
+| `open_question(p_run)` | reveals the next question and starts its clock; reopening never restarts it |
+| `answer_daily(p_run, p_guess)` | `correct`, `again`, `missed` or `empty`, with stamp, points and share |
+| `passport()` | per country: best score, best points, stamps held by level |
+| `rankings(p_board)` | top 20, own row, share of players beaten |
+| `new_name()` | draws another traveller name |
+| `visited()`, `set_visited(p_iso, p_on)` | countries the player says they've been to |
 
-These four are the only functions players may call. They sit on the older journey functions (`start_journey`, `start_round`, `submit_dig_guess`, `finish_journey`), which are closed to players because calling them directly would allow unlimited tries.
+Older functions (`start_journey`, `start_round`, `submit_dig_guess`, `finish_journey`) are for the server only: called directly they would allow unlimited tries.
 
-Tables: `dig_journeys` and `dig_journey_rounds` (a country and its five questions), `dig_prompts`, `dig_answers`, `dig_schedule`, `dig_journey_plays` (`score`), `dig_plays` (`tries`), `dig_finds`.
-
-Tested on the real database, 24 Dec 2026, then rolled back: right, wrong, second try, missed, aliases, blank answers, finishing, no answers after finishing, practice kept apart, one player unable to use another's game.
+Tested on the real database, 24 Dec 2026, then rolled back: all five levels, clock, second try, hidden questions, blocked shortcuts, rankings, names, visited countries, shares adding to 100% after real answers.

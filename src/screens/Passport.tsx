@@ -1,37 +1,72 @@
-import { Stamp } from '../components/Stamp';
-import { Page, Rule } from '../components/ui';
-import type { PassportStamp } from '../lib/api';
-import { COMING_SOON, countryArt } from '../lib/countries';
+import { Count } from '../components/Board';
+import { Page, Rule, Switch } from '../components/ui';
+import type { PassportCountry } from '../lib/api';
+import { COMING_SOON, LEVELS, playable } from '../lib/countries';
+import { Been } from './Been';
 
-/** Every stamp collected, then the countries on their way. */
-export function Passport({ passport }: { passport: PassportStamp[] }) {
+/** Two sides of a traveller: what you know (stamps) and where you've been. */
+export function Passport({ passport, been }: { passport: PassportCountry[]; been: boolean }) {
   return (
     <Page tab="Passport">
-      <Rule as="h1" className="mb-4 text-[25px]">
+      <Rule as="h1" className="mb-4 font-serif text-[27px]">
         Your passport
       </Rule>
-      <ul className="grid grid-cols-2 gap-x-4 gap-y-5 min-[860px]:grid-cols-3 min-[860px]:gap-8">
-        {passport.map((p) => {
-          const art = countryArt(p.country_iso);
-          return art ? (
-            <li key={p.country_iso} className="text-center">
-              <Stamp art={art} parts={p.parts} className="w-full" />
-              <p className="mt-1.5 text-[17px] font-bold">
-                {art.name} {p.score}/{art.parts.length}
+      <Switch
+        options={[
+          { href: '#/passport', name: 'Stamps earned', on: !been },
+          { href: '#/passport/been', name: 'Been there', on: been },
+        ]}
+      />
+      {been ? <Been /> : <Stamps passport={passport} />}
+    </Page>
+  );
+}
+
+function Stamps({ passport }: { passport: PassportCountry[] }) {
+  return (
+    <div className="mx-auto w-full max-w-[760px]">
+      {playable.map(({ iso, art }) => {
+        const p = passport.find((x) => x.country_iso === iso);
+        const held = p?.stamps ?? [0, 0, 0, 0, 0];
+        return (
+          <section key={iso} aria-labelledby={`c-${iso}`} className="mb-9">
+            <div className="mb-2.5 flex items-baseline justify-between">
+              <h2 id={`c-${iso}`} className="font-serif text-[24px] font-bold">
+                {art.name}
+              </h2>
+              <p className="text-[16px] text-navy-soft">
+                {held.filter(Boolean).length} of 5 stamps{p ? `, best ${p.points} points` : ''}
               </p>
-            </li>
-          ) : null;
-        })}
-        {COMING_SOON.map((c) => (
-          <li key={c.name} className="text-center">
-            <div className="flex aspect-[516/492] items-center">
-              <img src={c.src} alt="" loading="lazy" className="w-full faded" />
             </div>
-            <p className="mt-1.5 text-[17px] font-semibold text-navy-soft">{c.name}, coming soon</p>
+            <ul className="grid grid-cols-5 gap-2 min-[860px]:gap-5">
+              {art.stamps.map((s, i) => (
+                <li key={s.name} className="text-center">
+                  <div className="relative">
+                    <img
+                      src={s.src}
+                      alt={`${s.name}, ${held[i] ? `you have ${held[i]}` : 'not earned yet'}`}
+                      className={`w-full ${held[i] ? 'drop-shadow-[0_3px_4px_rgba(70,45,10,0.3)]' : 'unearned'}`}
+                      style={{ aspectRatio: '560 / 1130' }}
+                    />
+                    <Count n={held[i]} />
+                  </div>
+                  <p className="mt-1.5 text-[12px] font-bold min-[860px]:text-[16px]" style={{ color: LEVELS[i].colour }}>
+                    {LEVELS[i].name}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+      <h2 className="mb-2.5 font-serif text-[24px] font-bold">Coming soon</h2>
+      <ul className="grid grid-cols-2 items-center gap-3 min-[860px]:grid-cols-3 min-[860px]:gap-6">
+        {COMING_SOON.map((c) => (
+          <li key={c.name}>
+            <img src={c.src} alt={c.name} loading="lazy" className="faded w-full" />
           </li>
         ))}
       </ul>
-      {passport.length === 0 && <p className="mt-6 text-center text-[17px] text-navy-soft">Finish today’s five questions to earn your first stamp.</p>}
-    </Page>
+    </div>
   );
 }

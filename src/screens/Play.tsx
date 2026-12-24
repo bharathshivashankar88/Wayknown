@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { flushSync } from 'react-dom';
 
-import { Minis, Stamp } from '../components/Stamp';
+import { Board } from '../components/Board';
 import { Button, ButtonLink, CalendarIcon, Page, Rule, TextLink } from '../components/ui';
-import { answerDaily, partsOf, startDaily, type Daily, type Reply, type Run } from '../lib/api';
-import { countryArt } from '../lib/countries';
+import { answerDaily, exploredBy, getRankings, openQuestion, stampsOf, startDaily, type Daily, type Reply, type Run } from '../lib/api';
+import { countryArt, LEVELS, type CountryArt } from '../lib/countries';
 
 type Props = { daily: Daily; practice: boolean; onRun: (run: Run) => void };
 
@@ -12,44 +13,58 @@ export function Play({ daily, practice, onRun }: Props) {
   const [reply, setReply] = useState<Reply | null>(null);
   const [guess, setGuess] = useState('');
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState<'start' | 'send' | null>(null);
+  const [failed, setFailed] = useState<'open' | 'send' | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const next = useRef<HTMLButtonElement>(null);
   const started = useRef(false);
 
+  const keep = useCallback(
+    (r: Run) => {
+      setRun(r);
+      if (!r.practice) onRun(r);
+    },
+    [onRun],
+  );
+
+  /** Opening a question shows its words and starts its clock on the server. */
+  const open = useCallback(
+    async (id?: number) => {
+      setFailed(null);
+      try {
+        keep(await openQuestion(id ?? (await startDaily(practice)).id));
+      } catch {
+        setFailed('open');
+      }
+    },
+    [keep, practice],
+  );
+
   useEffect(() => {
-    if (run || started.current) return;
+    if (started.current || run?.finished) return;
     started.current = true;
-    startDaily(practice)
-      .then((r) => {
-        setRun(r);
-        if (!r.practice) onRun(r);
-      })
-      .catch(() => setFailed('start'));
-  }, [run, practice, onRun]);
+    void open(run?.id);
+  }, [run, open]);
 
   const settled = reply?.status === 'correct' || reply?.status === 'missed';
-  const open = run?.questions.find((q) => !q.done);
-  // While a result is showing, stay on the question it belongs to
-  const round = settled ? reply!.round! : (open?.round ?? daily.questions);
+  const round = settled ? reply!.round! : (run?.questions.find((q) => !q.done)?.round ?? 1);
   const question = run?.questions[round - 1];
   const finished = !!run?.finished && !settled;
+  const words = question?.question ?? null;
 
   useEffect(() => {
     if (settled) next.current?.focus({ preventScroll: true });
-    else if (question && matchMedia('(pointer: fine)').matches) input.current?.focus();
-  }, [settled, question]);
+    else if (words && matchMedia('(pointer: fine)').matches) input.current?.focus();
+  }, [settled, words]);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!run || busy || !guess.trim()) return;
+    if (!run || !words || busy || !guess.trim()) return;
     setBusy(true);
     setFailed(null);
     try {
       const r = await answerDaily(run.id, guess.trim());
       setReply(r);
-      setRun(r.run);
-      if (!r.run.practice) onRun(r.run);
+      keep(r.run);
       setGuess('');
       if (r.status === 'again') input.current?.focus();
     } catch {
@@ -59,8 +74,14 @@ export function Play({ daily, practice, onRun }: Props) {
     }
   }
 
+  function carryOn() {
+    // Focus inside the tap itself: phones only bring up the keyboard then, and the clock is about to start
+    flushSync(() => setReply(null));
+    input.current?.focus();
+    if (!run!.finished) void open(run!.id);
+  }
+
   const art = countryArt(daily.country_iso)!;
-  const parts = partsOf(run);
 
   return (
     <Page
@@ -70,67 +91,38 @@ export function Play({ daily, practice, onRun }: Props) {
         </a>
       }
     >
-      <div className="screen flex-1" style={{ ['--stamp-h' as string]: '39dvh' }}>
-        <div className="flex flex-col items-center gap-2 [grid-area:stamp]">
+      <div className="screen flex-1">
+        <div className="flex flex-col items-center gap-2 [grid-area:map]">
           <Rule className="text-[18px]" as="h1">
-            {practice ? `${daily.country}, for fun` : 'Today’s country'}
+            {finished ? daily.country : `${daily.country}, ${round} of ${daily.questions}`}
           </Rule>
-          <Stamp art={art} parts={parts} started={!!run} here={!finished} className="stamp-size" />
+          <Board art={art} explored={exploredBy(run)} counts={stampsOf(run)} current={run && !finished ? round : undefined} />
         </div>
 
-        <div className="flex flex-col gap-[clamp(10px,2dvh,20px)] [grid-area:panel]">
-          <div className="flex items-center gap-3">
-            <Minis art={art} parts={parts} current={finished ? undefined : round} />
-            <p className="shrink-0 text-[16px] font-bold tabular-nums">
-              {finished ? run!.score : round} of {daily.questions}
-            </p>
-          </div>
-
-          {failed === 'start' ? (
+        <div className="flex flex-col [grid-area:panel]">
+          {failed === 'open' ? (
             <div className="text-center">
-              <p className="mb-4 text-[18px]">Today’s questions didn’t load. Check your connection.</p>
-              <Button onClick={() => location.reload()}>Try again</Button>
+              <p className="mb-4 text-[18px]">The question didn’t load. Check your connection.</p>
+              <Button onClick={() => void open(run?.id)}>Try again</Button>
             </div>
-          ) : !run ? (
-            <p className="py-8 text-center text-[18px] text-navy-soft">Packing your bags…</p>
           ) : finished ? (
-            <div className="flex flex-col gap-3 text-center">
-              <h2 className="text-[34px] leading-tight font-bold">{daily.country} explored</h2>
-              {run.practice ? (
-                <>
-                  <ButtonLink href="#/">Back to home</ButtonLink>
-                  <p className="text-[15px] text-navy-soft">Games for fun don’t change your passport.</p>
-                </>
-              ) : (
-                <>
-                  <ButtonLink href="#/share">Share postcard</ButtonLink>
-                  <ButtonLink href="#/" outline>
-                    Back to home
-                  </ButtonLink>
-                  <TextLink href="#/play/again">Play again for fun</TextLink>
-                </>
-              )}
-            </div>
+            <Finished daily={daily} run={run!} />
           ) : settled ? (
-            <div className="text-center" aria-live="polite">
-              <h2 className="text-[34px] leading-tight font-bold">{reply!.status === 'correct' ? reply!.answer : 'Not this time'}</h2>
-              <p className="mt-1 mb-[clamp(14px,2.6dvh,26px)] text-[19px] font-semibold">
-                {reply!.status === 'correct' ? 'Correct! Destination unlocked.' : `You could have said ${reply!.answer}.`}
-              </p>
-              <Button ref={next} onClick={() => setReply(null)}>
+            <Result reply={reply!} art={art}>
+              <Button ref={next} onClick={carryOn}>
                 Continue
               </Button>
-            </div>
+            </Result>
           ) : (
-            <form onSubmit={submit} className="flex flex-col gap-[clamp(10px,1.8dvh,18px)]">
-              <label htmlFor="answer" className="text-[20px] leading-snug font-bold">
-                {question?.question}
+            <form onSubmit={submit} className="flex flex-col gap-[clamp(8px,1.5dvh,16px)]">
+              <label htmlFor="answer" className="min-h-[27px] text-[21px] leading-snug font-bold">
+                {words ?? <span className="text-navy-soft">Next stop…</span>}
               </label>
+              <Clock key={`${round}-${!!words}`} from={words ? (question!.seconds_left ?? 0) : null} />
               <div>
                 <input
                   id="answer"
                   ref={input}
-                  key={question!.tries}
                   value={guess}
                   onChange={(e) => setGuess(e.target.value)}
                   maxLength={80}
@@ -140,13 +132,13 @@ export function Play({ daily, practice, onRun }: Props) {
                   spellCheck={false}
                   enterKeyHint="send"
                   aria-describedby="hint"
-                  className={`min-h-14 w-full rounded-xl border-2 border-navy/45 bg-white px-4 text-[19px] placeholder:text-navy-soft focus:border-navy focus:outline-none ${question!.tries ? 'nudge' : ''}`}
+                  className={`min-h-14 w-full rounded-xl border-2 border-navy/45 bg-white px-4 text-[19px] placeholder:text-navy-soft focus:border-navy focus:outline-none ${question?.tries ? 'nudge' : ''}`}
                 />
-                <p id="hint" role="status" className={`mt-1.5 min-h-6 text-[16px] font-semibold ${failed || question!.tries ? 'text-red-deep' : 'text-navy-soft'}`}>
-                  {failed === 'send' ? 'That didn’t send. Try again.' : question!.tries ? 'Not on our list. One more try.' : 'Two tries. Small spelling slips are fine.'}
+                <p id="hint" role="status" className="mt-1 min-h-6 text-[16px] font-semibold text-red-deep">
+                  {failed === 'send' ? 'That didn’t send. Try again.' : question?.tries ? 'Not on our list. One more try, for half points.' : ''}
                 </p>
               </div>
-              <Button type="submit" disabled={busy}>
+              <Button type="submit" disabled={busy || !words}>
                 {busy ? 'Checking…' : 'Submit'}
               </Button>
             </form>
@@ -154,5 +146,121 @@ export function Play({ daily, practice, onRun }: Props) {
         </div>
       </div>
     </Page>
+  );
+}
+
+/** Twenty seconds for rare stamps. The server keeps the real time; this only shows it. */
+function Clock({ from }: { from: number | null }) {
+  const [left, setLeft] = useState(from ?? 20);
+  useEffect(() => {
+    if (from === null) return;
+    const end = Date.now() + from * 1000;
+    const t = setInterval(() => {
+      const s = Math.max(0, (end - Date.now()) / 1000);
+      setLeft(s);
+      if (s === 0) clearInterval(t);
+    }, 250);
+    return () => clearInterval(t);
+  }, [from]);
+  return (
+    <div>
+      <div className="h-2.5 overflow-hidden rounded-full bg-line" aria-hidden="true">
+        <div className="h-full rounded-full bg-amber transition-[width] duration-300 ease-linear" style={{ width: `${(left / 20) * 100}%` }} />
+      </div>
+      <p className="mt-1 text-[15px] text-navy-soft">
+        {left > 0 ? (
+          <>
+            Rare stamps for <span className="tabular-nums">{Math.ceil(left)}</span> more seconds
+          </>
+        ) : (
+          'No rush now. A right answer earns a Common stamp.'
+        )}
+      </p>
+    </div>
+  );
+}
+
+/** "12% of travellers say this", honest about whether that is counted or our estimate */
+function said(r: Reply): string {
+  const p = (r.share ?? 0) * 100;
+  const many = p >= 1 ? `${Math.round(p)}%` : 'Fewer than 1%';
+  return r.estimated ? `We expect ${many.charAt(0).toLowerCase() + many.slice(1)} of travellers to say this.` : `${many} of travellers say this.`;
+}
+
+function Result({ reply, art, children }: { reply: Reply; art: CountryArt; children: React.ReactNode }) {
+  if (reply.status === 'missed') {
+    return (
+      <div className="text-center" aria-live="polite">
+        <h2 className="font-serif text-[34px] leading-tight font-bold">Not this time</h2>
+        <p className="mt-1 mb-6 text-[19px]">
+          You could have said <strong>{reply.answer}</strong>.
+        </p>
+        {children}
+      </div>
+    );
+  }
+  const level = LEVELS[reply.stamp! - 1];
+  const stamp = art.stamps[reply.stamp! - 1];
+  return (
+    <div>
+      <div className="mb-[clamp(10px,2dvh,20px)] flex items-center gap-5" aria-live="polite">
+        <img
+          src={stamp.src}
+          alt={`${stamp.name} stamp`}
+          className="lands h-[clamp(130px,23dvh,240px)] w-auto shrink-0 -rotate-2 drop-shadow-[0_6px_8px_rgba(70,45,10,0.35)]"
+          style={{ aspectRatio: '560 / 1130' }}
+        />
+        <div className="min-w-0">
+          <p className="text-[17px] font-bold" style={{ color: level.colour }}>
+            {level.name} stamp, +{reply.points}
+          </p>
+          <h2 className="font-serif text-[clamp(28px,8vw,36px)] leading-[1.1] font-bold break-words">{reply.answer}</h2>
+          <p className="mt-1.5 text-[17px] leading-snug">{said(reply)}</p>
+          {(reply.slow || reply.second_try) && (
+            <p className="mt-1 text-[15px] text-navy-soft">
+              {reply.slow ? 'After 20 seconds every stamp is Common.' : ''} {reply.second_try ? 'Second try, half points.' : ''}
+            </p>
+          )}
+        </div>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function Finished({ daily, run }: { daily: Daily; run: Run }) {
+  const [place, setPlace] = useState('');
+  useEffect(() => {
+    if (run.practice) return;
+    getRankings('today')
+      .then((r) => {
+        if (!r.me) return;
+        setPlace(r.beat_pct === null ? 'You’re the first to finish today.' : r.me.rank === 1 ? 'Top of today’s ranking!' : `You beat ${r.beat_pct}% of today’s travellers.`);
+      })
+      .catch(() => {});
+  }, [run.practice]);
+  return (
+    <div className="flex flex-col gap-3 text-center">
+      <div>
+        <h2 className="font-serif text-[36px] leading-tight font-bold">{daily.country} explored</h2>
+        <p className="mt-1 text-[19px] font-semibold">
+          {run.score} of {daily.questions} right, {run.points} points
+        </p>
+        <p className="min-h-7 text-[17px] text-navy-soft" aria-live="polite">
+          {run.practice ? 'Games for fun don’t count towards your passport.' : place}
+        </p>
+      </div>
+      {run.practice ? (
+        <ButtonLink href="#/">Back to home</ButtonLink>
+      ) : (
+        <>
+          <ButtonLink href="#/share">Share postcard</ButtonLink>
+          <ButtonLink href="#/ranking" outline>
+            See the ranking
+          </ButtonLink>
+          <TextLink href="#/">Back to home</TextLink>
+        </>
+      )}
+    </div>
   );
 }

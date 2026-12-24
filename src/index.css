@@ -1,7 +1,6 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/figtree/wght.css';
-@import '@fontsource-variable/outfit/wght.css';
-@import '@fontsource-variable/bitter/wght.css';
+@import '@fontsource-variable/source-serif-4/wght.css';
 
 @theme {
   --color-page: #fdfbf7; /* warm white */
@@ -13,10 +12,15 @@
   --color-teal: #0c5a56;
   --color-amber: #f59c12; /* where you are now */
   --color-line: #d9d3c7;
+  /* the five stamp levels */
+  --color-common: #5c5a55;
+  --color-uncommon: #0c6a5c;
+  --color-rare: #14438f;
+  --color-epic: #55237f;
+  --color-legendary: #8a5a06;
 
   --font-sans: 'Figtree Variable', system-ui, sans-serif;
-  --font-logo: 'Outfit Variable', system-ui, sans-serif;
-  --font-serif: 'Bitter Variable', Georgia, serif;
+  --font-serif: 'Source Serif 4 Variable', Georgia, serif;
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -33,49 +37,73 @@
   }
 }
 
-/* The screen: one column on phones; on wide screens the stamp stands beside the questions */
+/* The screen: one column on phones; on wide screens the map stands beside the questions */
 .screen {
   display: grid;
-  grid-template: 'stamp' auto 'panel' 1fr / 1fr;
+  grid-template: 'map' auto 'panel' 1fr / 1fr;
   gap: clamp(10px, 1.9dvh, 20px);
-}
-.stamp-size {
-  --w: min(100%, 440px, calc(var(--stamp-h, 42dvh) * 1.049));
-  width: var(--w);
 }
 @media (min-width: 860px) {
   .screen {
-    grid-template: 'stamp panel' 1fr / minmax(0, 1fr) minmax(0, 420px);
+    grid-template: 'map panel' 1fr / minmax(0, 1fr) minmax(0, 420px);
     align-items: center;
-    gap: 64px;
-  }
-  .stamp-size {
-    --w: min(100%, 600px, calc(74dvh * 1.049));
+    gap: 56px;
   }
 }
 
-/* A part of the picture taking on its colour */
+/* The map and its column of stamps share one height, as large as the screen allows */
+.board-box {
+  container-type: inline-size;
+  width: 100%;
+}
+.board {
+  --h: min(var(--map-h, 41dvh), calc((100cqw - 14px) / 0.93));
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  height: var(--h);
+}
+@media (min-width: 860px) {
+  .board {
+    --h: min(76dvh, calc((100cqw - 14px) / 0.93));
+  }
+}
+
+/* A folded travel map: cream margin, double rule */
+.map-frame {
+  background: #f6e7c6;
+  border: 1.5px solid var(--color-teal);
+  padding: 4px;
+  border-radius: 5px;
+  box-shadow: 0 2px 5px rgb(70 45 10 / 0.28);
+}
+
+/* A region of the map taking on its colour */
 .part {
   opacity: 0;
-  transition: opacity 1.1s var(--ease-soft);
+  transition: opacity 1.2s var(--ease-soft);
 }
 .part[data-on='true'] {
   opacity: 1;
 }
 
-/* Small perforated stamps */
-.mini {
+/* Perforated paper for boards and small country stamps */
+.perforated {
   --r: 2.6px;
   --g: 8px;
-  padding: 11%;
-  background: var(--frame, var(--color-stamp));
-  /* holes along the edge only: the second layer covers the middle */
+  background: var(--color-stamp);
   -webkit-mask:
     radial-gradient(circle var(--r), #0000 96%, #000) calc(var(--g) / -2) calc(var(--g) / -2) / var(--g) var(--g),
     linear-gradient(#000 0 0) center / calc(100% - var(--r) * 2) calc(100% - var(--r) * 2) no-repeat;
   mask:
     radial-gradient(circle var(--r), #0000 96%, #000) calc(var(--g) / -2) calc(var(--g) / -2) / var(--g) var(--g),
     linear-gradient(#000 0 0) center / calc(100% - var(--r) * 2) calc(100% - var(--r) * 2) no-repeat;
+}
+
+/* A stamp not earned yet */
+.unearned {
+  filter: sepia(0.7) saturate(0.35) contrast(0.7) brightness(1.15);
+  opacity: 0.42;
 }
 
 /* Countries not open yet: a faded old print */
@@ -93,6 +121,20 @@
   }
   55% {
     transform: scale(1.1);
+  }
+}
+/* An earned stamp comes down onto the page */
+.lands {
+  animation: lands 0.45s cubic-bezier(0.5, 0, 0.75, 0);
+}
+@keyframes lands {
+  0% {
+    transform: scale(1.9) rotate(8deg);
+    opacity: 0;
+  }
+  75% {
+    transform: scale(0.96) rotate(-2deg);
+    opacity: 1;
   }
 }
 .nudge {

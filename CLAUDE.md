@@ -1,6 +1,6 @@
 # roamly (working name; the repository is still called Wayknown)
 
-A daily travel game. One country a day, five questions, two tries each. Every right answer brings one part of the country's stamp into colour; finished stamps fill the player's passport. The owner's mockups are the reference, see `docs/DESIGN.md`.
+A daily travel game. One country a day, five questions. You explore a map: each right answer brings one region into colour and earns a stamp, and the rarer the answer, the rarer the stamp (Common to Legendary). Rankings and a passport keep score. See `docs/DESIGN.md` and `docs/GAME.md`.
 
 The name lives in `src/lib/brand.ts` and `index.html` only. "Roamly" is a registered US trademark of a travel insurance company, so expect it to change before launch.
 
@@ -10,7 +10,7 @@ The bar for this project is high: it should feel like a premium, playful, hand-m
 
 - Vite 8, React 19, TypeScript, Tailwind CSS v4 (tokens in `src/index.css` under `@theme`)
 - Supabase (Postgres + auth + RPCs). The client is lazy-loaded so first paint stays fast.
-- Fonts: Figtree (text), Outfit (logo), Bitter (postcard), self-hosted via `@fontsource-variable`
+- Fonts: Figtree (text), Source Serif 4 (logo, titles), self-hosted via `@fontsource-variable`
 - No animation library: CSS keyframes and SVG. Add one only if CSS genuinely cannot do it.
 - Hosted on GitHub Pages: https://bharathshivashankar88.github.io/Wayknown/ (every push to `main` deploys)
 
@@ -30,17 +30,18 @@ npm run preview    # serve the production build
 
 ```
 src/
-  App.tsx            loads today and the passport; hash routes #/ #/play #/play/again #/passport #/share
-  index.css          design tokens, layout, small-stamp perforations
-  components/        Stamp (and Minis), ui (buttons, header, tabs, icons)
-  screens/           Home, Play, Passport, Share
+  App.tsx            loads today and the passport; hash routes #/ #/play #/play/again #/ranking(/world) #/passport(/been) #/share
+  index.css          design tokens, layout, perforated paper
+  components/        Board (map and stamp column), ui (buttons, header, tabs, icons)
+  screens/           Home, Play, Ranking, Passport, Been, Share
   lib/
     brand.ts         name, tagline, link
     api.ts           typed server calls
-    countries.ts     art, destinations and route per country
+    countries.ts     map, regions and five stamps per country; the levels
     postcard.ts      draws the 1080x1350 share picture
     supabase.ts      client + ensureSession()
 public/art/<iso>/    art per country (webp)
+public/art/world.json  world map and country shapes, built by scripts/world
 supabase/migrations/ every database change, in order
 docs/                DESIGN, GAME, CONTENT, ROADMAP, PRODUCTION (path to a public launch)
 ```

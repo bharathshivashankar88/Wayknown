@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { Button, Page, Rule, TextLink } from '../components/ui';
-import { partsOf, type Daily } from '../lib/api';
+import { exploredBy, stampsOf, type Daily } from '../lib/api';
 import { BRAND, LINK, TAGLINE } from '../lib/brand';
 import { countryArt } from '../lib/countries';
 import { drawPostcard } from '../lib/postcard';
@@ -11,12 +11,12 @@ export function Share({ daily }: { daily: Daily }) {
   const [note, setNote] = useState('');
   const art = countryArt(daily.country_iso)!;
   const run = daily.run!;
-  const key = partsOf(run).join(',');
+  const key = JSON.stringify({ explored: exploredBy(run), counts: stampsOf(run), points: run.points });
 
   useEffect(() => {
     let url = '';
     let gone = false;
-    drawPostcard(art, key ? key.split(',').map(Number) : [])
+    drawPostcard(art, JSON.parse(key))
       .then((blob) => {
         if (gone) return;
         url = URL.createObjectURL(blob);
@@ -32,7 +32,7 @@ export function Share({ daily }: { daily: Daily }) {
   async function share() {
     if (!card) return;
     const file = new File([card.blob], `${BRAND}-${art.name.toLowerCase()}.png`, { type: 'image/png' });
-    const text = `${art.name} ${run.score}/${daily.questions}. ${TAGLINE} ${LINK}`;
+    const text = `${art.name} ${run.score}/${daily.questions}, ${run.points} points. ${TAGLINE} ${LINK}`;
     if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
       try {
         await navigator.share({ files: [file], text });
@@ -60,11 +60,11 @@ export function Share({ daily }: { daily: Daily }) {
   return (
     <Page>
       <div className="mx-auto flex w-full max-w-[460px] flex-1 flex-col gap-3">
-        <Rule as="h1" className="text-[21px] italic">
+        <Rule as="h1" className="font-serif text-[23px] italic">
           Share your journey
         </Rule>
         <div className="mx-auto aspect-[4/5] w-[min(100%,calc(56dvh*0.8))]">
-          {card && <img src={card.url} alt={`Postcard: ${art.name} ${run.score} of ${daily.questions}. ${TAGLINE}`} className="size-full" />}
+          {card && <img src={card.url} alt={`Postcard: ${art.name} ${run.score} of ${daily.questions}, ${run.points} points. ${TAGLINE}`} className="size-full" />}
         </div>
         <Button onClick={share} disabled={!card}>
           Share postcard

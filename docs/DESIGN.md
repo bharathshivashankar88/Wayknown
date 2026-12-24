@@ -1,18 +1,20 @@
 # Design
 
-The owner's six mockups (24 Dec 2026) are the reference: home, question, correct, explored, passport, share. Match them; don't reinvent them.
+The owner's mockups and stamp sheet (24 Dec 2026) are the reference. Match them; don't reinvent them.
 
 **The feeling:** a warm, well-printed postage stamp on clean white paper. Calm, generous, one thing to do per screen.
 
-- **The stamp is the hero.** It starts as an engraving and takes on colour, one part per right answer (`components/Stamp.tsx`). It never shrinks below the largest size the screen allows.
-- **Small stamps** show the five destinations: colour when unlocked, outline when not, amber frame for where you are.
-- **The route** starts at the first stop; each right answer moves one stop on.
+- **You explore a map, you earn stamps.** They must never look alike: maps have a ruled frame and no perforations; only stamps are perforated.
+- **The map** (`components/Board.tsx`) starts as parchment. Each right answer brings one region into colour, south to north. The red sun arrives with the last one.
+- **The stamp column** beside the map shows the country's five levels: in colour when held, faded when not, with a count for more than one.
+- **The reward moment:** the stamp lands large, with its level, points and how many travellers say the same.
+- **Been there** is a second, separate board: a world map printed as one big stamp, plus one small stamp per visited country in its continent's ink. Its shapes come from map data, never drawn by hand.
 - **One red button per screen.** Second choices are outlined; third choices are teal text links.
 - **Colours** are tokens in `src/index.css`. Navy text on warm white, red for action, amber for "now", teal for links.
-- **Type:** Figtree for everything, Outfit for the logo, Bitter for the country on the postcard. No all-caps labels except the country name on the postcard.
+- **Type:** Figtree for everything, Source Serif 4 for the logo and titles. No all-caps labels.
 - **Motion** only answers the player: a part gains colour, a small stamp pops, a wrong answer nudges the box. All of it respects reduced motion.
 - **Words:** short and warm. "Correct! Destination unlocked." "Not on our list. One more try."
 
-**Sizes:** play must fit without scrolling at 390×844, 375×667 and 360×740. From 860 px wide the stamp stands beside the questions.
+**Sizes:** play must fit without scrolling at 390×844, 375×667 and 360×740. From 860 px wide the map stands beside the questions.
 
-**Honesty:** never show a stamp in colour that the player hasn't earned. Countries without questions are faded and say "coming soon".
+**Honesty:** never show a stamp in colour that the player hasn't earned. Say "we expect" until an answer's share comes from at least 100 real answers. Countries without questions are faded and say "coming soon".

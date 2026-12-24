@@ -18,7 +18,7 @@ export const TextLink = ({ className = '', ...p }: AnchorHTMLAttributes<HTMLAnch
 );
 
 export const Logo = () => (
-  <a href="#/" aria-label={`${BRAND}, home`} className="font-logo text-[33px] leading-none font-bold tracking-[-0.03em] text-navy">
+  <a href="#/" aria-label={`${BRAND}, home`} className="font-serif text-[34px] leading-none font-bold tracking-[-0.02em] text-navy">
     {BRAND}
     <span className="text-red">.</span>
   </a>
@@ -48,13 +48,21 @@ export const PassportIcon = () => (
   </svg>
 );
 
-const TABS = [
+export const RankingIcon = () => (
+  <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
+    <path d="M3 20.5h18M4 20.5v-6h5v6M9.5 20.5V8h5v12.5M15 20.5v-9h5v9" />
+  </svg>
+);
+
+export type Tab = 'Today' | 'Ranking' | 'Passport';
+const TABS: { href: string; name: Tab; icon: ReactNode }[] = [
   { href: '#/', name: 'Today', icon: <CalendarIcon /> },
+  { href: '#/ranking', name: 'Ranking', icon: <RankingIcon /> },
   { href: '#/passport', name: 'Passport', icon: <PassportIcon /> },
 ];
 
-/** Header, content and, away from the game, the two tabs */
-export function Page({ tab, children, right }: { tab?: 'Today' | 'Passport'; children: ReactNode; right?: ReactNode }) {
+/** Header, content and, away from the game, the three tabs */
+export function Page({ tab, children, right }: { tab?: Tab; children: ReactNode; right?: ReactNode }) {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-[460px] flex-col px-5 min-[860px]:max-w-[1080px] min-[860px]:px-10">
       <header className="flex h-[clamp(52px,8dvh,72px)] shrink-0 items-center justify-between">
@@ -63,17 +71,17 @@ export function Page({ tab, children, right }: { tab?: 'Today' | 'Passport'; chi
       </header>
       <main className="flex flex-1 flex-col pb-4">{children}</main>
       {tab && (
-        <nav aria-label="Main" className="sticky bottom-0 -mx-5 grid grid-cols-2 border-t border-line bg-page px-5 pb-[env(safe-area-inset-bottom)] min-[860px]:mx-0">
+        <nav aria-label="Main" className="sticky bottom-0 -mx-5 z-10 grid grid-cols-3 border-t border-line bg-page px-5 pb-[env(safe-area-inset-bottom)] min-[860px]:mx-0">
           {TABS.map((t) => (
             <a
               key={t.name}
               href={t.href}
               aria-current={tab === t.name ? 'page' : undefined}
-              className={`relative flex min-h-15 items-center justify-center gap-2.5 text-[17px] font-semibold ${tab === t.name ? 'text-navy' : 'text-navy-soft'}`}
+              className={`relative flex min-h-15 items-center justify-center gap-2 text-[16px] font-semibold ${tab === t.name ? 'text-navy' : 'text-navy-soft'}`}
             >
               {t.icon}
               {t.name}
-              {tab === t.name && <span className="absolute inset-x-6 bottom-1.5 mx-auto h-1 max-w-[170px] rounded-full bg-red" />}
+              {tab === t.name && <span className="absolute inset-x-3 bottom-1.5 mx-auto h-1 max-w-[170px] rounded-full bg-red" />}
             </a>
           ))}
         </nav>
@@ -81,3 +89,14 @@ export function Page({ tab, children, right }: { tab?: 'Today' | 'Passport'; chi
     </div>
   );
 }
+
+/** Two views of the same page */
+export const Switch = ({ options }: { options: { href: string; name: string; on: boolean }[] }) => (
+  <div className="mx-auto mb-5 grid w-full max-w-[400px] grid-cols-2 rounded-full border-2 border-navy p-[3px]">
+    {options.map((o) => (
+      <a key={o.name} href={o.href} aria-current={o.on ? 'page' : undefined} className={`flex min-h-10 items-center justify-center rounded-full text-[16px] font-bold ${o.on ? 'bg-navy text-page' : 'text-navy'}`}>
+        {o.name}
+      </a>
+    ))}
+  </div>
+);
