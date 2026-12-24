@@ -14,7 +14,9 @@ export type Question = {
   answer: string | null;
 };
 export type Run = { id: number; practice: boolean; finished: boolean; score: number; points: number; questions: Question[] };
-export type Daily = { country_iso: string; country: string; questions: number; run: Run | null };
+/** `pack`: an open country beside today's, played once on any day. */
+export type Daily = { country_iso: string; country: string; questions: number; run: Run | null; pack?: boolean };
+export type Pack = { country_iso: string; country: string; started: boolean; finished: boolean; score: number | null; points: number | null };
 export type Reply = {
   status: 'correct' | 'again' | 'missed' | 'empty';
   round?: number;
@@ -48,6 +50,7 @@ export type DayResult = {
   beat_pct: number | null;
   /** The rarest stamp earned that day, 1 to 5; empty if none. */
   stamp: number | null;
+  pack?: boolean;
   mark: 'winner' | 'gold' | 'silver' | 'bronze' | 'explorer' | 'place';
 };
 
@@ -75,6 +78,19 @@ async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
 
 export const getDaily = () => rpc<Daily>('daily');
 export const startDaily = (practice = false) => rpc<Run>('start_daily', { p_practice: practice });
+export const getPacks = () => rpc<Pack[]>('packs');
+export const getPack = async (iso: string): Promise<Daily> => {
+  const p = await rpc<Daily | null>('pack', { p_iso: iso });
+  if (!p) throw new Error('country not open');
+  return { ...p, pack: true };
+};
+export const startPack = (iso: string) => rpc<Run>('start_pack', { p_iso: iso });
+export const getPackResult = async (iso: string) => {
+  const r = await rpc<DayResult | null>('pack_result', { p_iso: iso });
+  return r && { ...r, pack: true };
+};
+/** Pages of today's game, or of an open country's. */
+export const at = (d: Daily, page: 'intro' | 'play' | 'share') => (d.pack ? `#/c/${d.country_iso}${page === 'intro' ? '' : `/${page}`}` : page === 'intro' ? '#/today' : `#/${page}`);
 export const openQuestion = (run: number) => rpc<Run>('open_question', { p_run: run });
 export const answerDaily = (run: number, guess: string) => rpc<Reply>('answer_daily', { p_run: run, p_guess: guess });
 export const getPassport = () => rpc<PassportCountry[]>('passport');

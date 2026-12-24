@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { Page } from '../components/ui';
-import { exploredBy, getDayResult, stampsOf, type Daily, type DayResult } from '../lib/api';
+import { at, exploredBy, getDayResult, getPackResult, stampsOf, type Daily, type DayResult } from '../lib/api';
 import { BRAND, DEMO, LINK, TAGLINE } from '../lib/brand';
 import { countryArt, INKS, LEVELS } from '../lib/countries';
 import { drawPostcard, drawStamp } from '../lib/postcard';
@@ -14,16 +14,16 @@ export function Share({ daily, view }: { daily: Daily; view: ShareView }) {
   const [card, setCard] = useState<{ blob: Blob; url: string } | null>(null);
   const [result, setResult] = useState<DayResult | null>(null);
   const [note, setNote] = useState('');
-  const run = daily.run;
-  const art = countryArt(result?.country_iso ?? daily.country_iso)!;
+  const { run, pack, country_iso: iso } = daily;
+  const art = countryArt(result?.country_iso ?? iso)!;
   const key = run ? JSON.stringify({ explored: exploredBy(run), counts: stampsOf(run), points: run.points }) : '';
 
   useEffect(() => {
     let url = '';
     let gone = false;
     const draw = async () => {
-      if (view === 'map') return drawPostcard(countryArt(daily.country_iso)!, JSON.parse(key));
-      const r = await getDayResult(view === 'stamp');
+      if (view === 'map') return drawPostcard(countryArt(iso)!, JSON.parse(key));
+      const r = pack ? await getPackResult(iso) : await getDayResult(view === 'stamp');
       if (!r) throw new Error('no result');
       if (r.final) markSeen(r);
       if (!gone) setResult(r);
@@ -40,7 +40,7 @@ export function Share({ daily, view }: { daily: Daily; view: ShareView }) {
       gone = true;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [view, key, daily.country_iso]);
+  }, [view, key, iso, pack]);
 
   const said = result && describe(result);
   const line = `${DEMO ? 'Sample: ' : ''}${said
@@ -92,7 +92,7 @@ export function Share({ daily, view }: { daily: Daily; view: ShareView }) {
         <div className="share-card">{card && <img key={card.url} src={card.url} alt={`${view === 'map' ? 'Map' : 'Stamp'}: ${line}`} className="lands size-full" />}</div>
         <div className="flex w-full max-w-[400px] flex-col gap-3 text-center">
           <h1 className="font-serif text-[clamp(25px,7vw,40px)] leading-tight font-bold text-balance">{title}</h1>
-          {view === 'stamp' && <p className="-mt-1 text-[15px] min-[860px]:mb-3 min-[860px]:text-[17px]">Your rank can still move. The final postmark comes tomorrow.</p>}
+          {view === 'stamp' && <p className="-mt-1 text-[15px] min-[860px]:mb-3 min-[860px]:text-[17px]">{pack ? 'Your rank can still move as more people play.' : 'Your rank can still move. The final postmark comes tomorrow.'}</p>}
           <button type="button" onClick={share} disabled={!card} className="min-h-14 rounded-xl bg-page text-[19px] font-bold text-navy hover:bg-stamp disabled:opacity-60">
             {view === 'map' ? 'Share my map' : 'Share my stamp'}
           </button>
@@ -101,7 +101,7 @@ export function Share({ daily, view }: { daily: Daily; view: ShareView }) {
               Copy link
             </button>
             {view !== 'last' && (
-              <a href={view === 'map' ? '#/share' : '#/share/map'} className="flex min-h-11 items-center underline underline-offset-4">
+              <a href={view === 'map' ? at(daily, 'share') : `${at(daily, 'share')}/map`} className="flex min-h-11 items-center underline underline-offset-4">
                 {view === 'map' ? 'See my stamp' : 'See my map'}
               </a>
             )}

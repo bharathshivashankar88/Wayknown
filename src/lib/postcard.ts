@@ -83,18 +83,20 @@ export async function drawPostcard(art: CountryArt, day: { explored: number[]; c
   ]);
 
   // the map on the left, the five stamps in a column on the right
-  const mh = 890;
-  const mw = (mh * art.width) / art.height;
+  // (a wide map fills the card, with the stamps in a row under it)
+  const wide = art.width > art.height;
+  const mw = wide ? 850 : (890 * art.width) / art.height;
+  const mh = (mw * art.height) / art.width;
   const gap = 12;
-  const sh = (mh - gap * 4) / 5;
+  const sh = wide ? 890 - mh - 22 : (mh - gap * 4) / 5;
   const sw = (sh * 560) / 1130;
-  const mx = (W - mw - 22 - sw) / 2;
+  const mx = wide ? (W - mw) / 2 : (W - mw - 22 - sw) / 2;
   const my = 160;
   drawGrid(x, colour, faded, day.explored, mx, my, mw, mh, 7);
 
   stamps.forEach((img, i) => {
-    const y = my + i * (sh + gap);
-    const px = mx + mw + 22;
+    const y = wide ? my + mh + 22 : my + i * (sh + gap);
+    const px = wide ? (W - sw * 5 - 60 * 4) / 2 + i * (sw + 60) : mx + mw + 22;
     if (!day.counts[i]) x.globalAlpha = 0.2;
     shadow(day.counts[i] > 0);
     x.drawImage(img, px, y, sw, sh);
@@ -136,11 +138,20 @@ export async function drawStamp(art: CountryArt, r: DayResult, explored?: number
 
   // the flag, its emblem behind the stamp
   const [cx, cy] = [W / 2, 604];
-  const size = 2760;
+  const size = 986 * art.flagSize;
   x.drawImage(flag, cx - size / 2, cy - size / 2, size, size);
   x.globalCompositeOperation = 'multiply';
   x.drawImage(cloth, 0, 0, W, H);
   x.globalCompositeOperation = 'source-over';
+
+  // strong flags get paper behind the words
+  if (art.bold) {
+    x.fillStyle = '#fffdfa';
+    x.fillRect(0, 1146, W, H - 1146);
+    x.beginPath();
+    x.roundRect(26, 32, 246, 86, 12);
+    x.fill();
+  }
 
   // the stamp
   const h = 1010;

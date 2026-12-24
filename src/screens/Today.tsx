@@ -1,15 +1,15 @@
 import { MapGrid } from '../components/Board';
 import { BrandLine, ButtonLink, Page, TextLink } from '../components/ui';
-import { exploredBy, type Daily } from '../lib/api';
+import { at, exploredBy, type Daily } from '../lib/api';
 import { countryArt } from '../lib/countries';
 
-/** Today's country: the whole map, and the way into the questions. */
+/** A country before its questions: today's, or one of the open ones. */
 export function Today({ daily }: { daily: Daily }) {
   const art = countryArt(daily.country_iso)!;
   const { run } = daily;
 
   return (
-    <Page tab="Today">
+    <Page tab={daily.pack ? 'Home' : 'Today'}>
       <div className="screen" style={{ ['--rest' as string]: run?.finished ? '392px' : '346px' }}>
         <div className="map-box">
           <MapGrid art={art} explored={exploredBy(run)} teaser={run ? [] : art.teaser} />
@@ -24,16 +24,23 @@ export function Today({ daily }: { daily: Daily }) {
           </div>
           {run?.finished ? (
             <>
-              <ButtonLink href="#/share">Share your stamp</ButtonLink>
-              <TextLink href="#/play/again" className="-my-1.5">
-                Play again for fun
-              </TextLink>
+              <ButtonLink href={at(daily, 'share')}>Share your stamp</ButtonLink>
+              {daily.pack ? (
+                <TextLink href="#/ranking/world" className="-my-1.5">
+                  See the World ranking
+                </TextLink>
+              ) : (
+                <TextLink href="#/play/again" className="-my-1.5">
+                  Play again for fun
+                </TextLink>
+              )}
             </>
           ) : (
-            <ButtonLink href="#/play" className="text-[25px]">
-              {run ? 'Carry on' : 'Play today'}
+            <ButtonLink href={at(daily, 'play')} className="text-[25px]">
+              {run ? 'Carry on' : daily.pack ? 'Start' : 'Play today'}
             </ButtonLink>
           )}
+          {daily.pack && !run && <p className="text-center text-[16px] text-navy-soft">You can play each open country once. It counts for your passport and the World ranking.</p>}
         </div>
       </div>
     </Page>

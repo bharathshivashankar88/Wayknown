@@ -150,4 +150,5 @@ def main(iso):
             (out / f'pattern-{i+1}.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="{pw:.3f}" height="{ph:.3f}" viewBox="0 0 {pw:.3f} {ph:.3f}"><g opacity="{.26 if i == 4 else .16}">{tile.replace("FILL", LEVELS[i][1])}</g></svg>')
 
 
-main(sys.argv[1])
+if __name__ == "__main__":
+    main(sys.argv[1])

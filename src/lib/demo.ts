@@ -2,7 +2,7 @@
  * The demo, at ?demo: the whole app filled with made-up players, for showing roamly to people.
  * It never talks to the server, nothing here reaches the real ranking, and every page says "Sample data".
  */
-import type { Account, Daily, DayResult, PassportCountry, Question, RankBoard, RankRow, Rankings, Reply, Run } from './api';
+import type { Account, Daily, Pack, DayResult, PassportCountry, Question, RankBoard, RankRow, Rankings, Reply, Run } from './api';
 
 const NAME = 'Amber Kestrel 27';
 const PLAYERS = 1248;
@@ -16,12 +16,14 @@ type Row = [name: string, points: number, countries: number, visited: number];
 const BOARDS: Record<RankBoard, Row[]> = {
   today: [['Golden Kingfisher 89', 210, 1, 41], ['Quiet Heron 57', 200, 1, 18], ['Lucky Camel 73', 190, 1, 27], ['Windy Puffin 18', 180, 1, 9], ['Roaming Otter 62', 180, 1, 33], ['Silver Lynx 04', 170, 1, 12], ['Sunny Ibex 31', 170, 1, 22], ['Coral Turtle 95', 160, 1, 7], ['Brave Yak 40', 160, 1, 15], ['Midnight Crane 12', 150, 1, 52]],
   week: [['Quiet Heron 57', 420, 1, 18], ['Midnight Crane 12', 410, 1, 52], ['Golden Kingfisher 89', 400, 1, 41], ['Coral Turtle 95', 380, 1, 7], ['Lucky Camel 73', 370, 1, 27], ['Misty Fox 66', 360, 1, 30], ['Roaming Otter 62', 350, 1, 33], ['Brave Yak 40', 330, 1, 15], ['Velvet Gecko 21', 320, 1, 11], ['Windy Puffin 18', 310, 1, 9]],
-  world: [['Midnight Crane 12', 250, 1, 52], ['Golden Kingfisher 89', 240, 1, 41], ['Quiet Heron 57', 230, 1, 18], ['Misty Fox 66', 230, 1, 30], ['Lucky Camel 73', 220, 1, 27], ['Coral Turtle 95', 210, 1, 7], ['Roaming Otter 62', 210, 1, 33], ['Velvet Gecko 21', 200, 1, 11], ['Brave Yak 40', 200, 1, 15], ['Silver Lynx 04', 190, 1, 12]],
+  world: [['Midnight Crane 12', 930, 6, 52], ['Golden Kingfisher 89', 890, 6, 41], ['Quiet Heron 57', 810, 6, 18], ['Misty Fox 66', 740, 5, 30], ['Lucky Camel 73', 620, 4, 27], ['Coral Turtle 95', 540, 4, 7], ['Roaming Otter 62', 510, 3, 33], ['Velvet Gecko 21', 430, 3, 11], ['Brave Yak 40', 380, 2, 15], ['Silver Lynx 04', 190, 1, 12]],
 };
 
 let name = NAME;
 let home: string | null = 'IN';
 let run: Run | null = null;
+let live: Run | null = null; // the game being played, today's or an open country's
+let asked = 'Japan';
 let games = 0;
 let opened = 0;
 let visited = ['IN', 'JP', 'LK', 'NP', 'TH', 'VN', 'SG', 'ID', 'AE', 'TR', 'EG', 'KE', 'IT', 'FR', 'ES', 'PT', 'GB', 'IS', 'US', 'MX', 'PE', 'BR', 'AU', 'NZ'];
@@ -34,15 +36,18 @@ const fresh = (practice: boolean): Run => ({
   points: 0,
   questions: QUESTIONS.map((_, i): Question => ({ round: i + 1, question: null, tries: 0, done: false, points: 0, stamp: null, seconds_left: null, answer: null })),
 });
+const PACKS = { IN: 'India', IT: 'Italy', EG: 'Egypt', BR: 'Brazil', MX: 'Mexico' } as Record<string, string>;
+const done = (points: number[]): Run => ({ ...fresh(false), finished: true, score: 5, points: points.reduce((a, b) => a + b), questions: points.map((p, i): Question => ({ round: i + 1, question: 'Sample question', tries: 1, done: true, points: p, stamp: p / 10, seconds_left: null, answer: 'Sample answer' })) });
+const trips: Record<string, Run> = { IN: done([20, 30, 50, 10, 40]), EG: done([10, 20, 30, 40, 20]) };
 const copy = <T,>(x: T): T => structuredClone(x);
 const mine = () => (run?.finished && !run.practice ? run : null);
 
 function board(which: RankBoard): Rankings {
-  const points = which === 'week' ? 340 + (mine()?.points ?? 0) / 10 : which === 'world' ? 210 : mine()?.points;
+  const points = which === 'week' ? 340 + (mine()?.points ?? 0) / 10 : which === 'world' ? 210 + Object.values(trips).reduce((a, r) => a + (r.finished ? r.points : 0), 0) : mine()?.points;
   const rows: RankRow[] = BOARDS[which].map(([n, p, c, v]) => ({ rank: 0, name: n, points: p, countries: c, visited: v }));
   let me: RankRow | null = null;
   if (points !== undefined) {
-    me = { rank: 0, name, points, countries: 1, visited: visited.length, me: true };
+    me = { rank: 0, name, points, countries: which === 'world' ? 1 + Object.values(trips).filter((r) => r.finished).length : 1, visited: visited.length, me: true };
     rows.push(me);
   }
   rows.sort((a, b) => b.points - a.points || Number(!!b.me) - Number(!!a.me));
@@ -60,15 +65,16 @@ function result(today: boolean): DayResult | null {
 }
 
 function reply(guess: string): Reply {
-  const q = run!.questions.find((x) => !x.done)!;
-  if (!guess.trim()) return { status: 'empty', run: copy(run!) };
+  const run = live!;
+  const q = run.questions.find((x) => !x.done)!;
+  if (!guess.trim()) return { status: 'empty', run: copy(run) };
   const slow = Date.now() - opened > 22_000;
   const stamp = slow ? 1 : LEVELS[q.round - 1];
   Object.assign(q, { done: true, tries: 1, answer: guess.trim().replace(/^./, (c) => c.toUpperCase()), stamp, points: stamp * 10, seconds_left: null });
-  run!.score += 1;
-  run!.points += q.points;
-  run!.finished = run!.questions.every((x) => x.done);
-  return { status: 'correct', round: q.round, answer: q.answer, points: q.points, stamp, share: SHARES[stamp - 1], estimated: false, slow, second_try: false, run: copy(run!) };
+  run.score += 1;
+  run.points += q.points;
+  run.finished = run.questions.every((x) => x.done);
+  return { status: 'correct', round: q.round, answer: q.answer, points: q.points, stamp, share: SHARES[stamp - 1], estimated: false, slow, second_try: false, run: copy(run) };
 }
 
 export function answer(fn: string, args: Record<string, unknown> = {}): unknown {
@@ -77,21 +83,42 @@ export function answer(fn: string, args: Record<string, unknown> = {}): unknown 
       return { country_iso: 'JP', country: 'Japan', questions: 5, run: mine() && copy(mine()) } satisfies Daily;
     case 'start_daily':
       run = fresh(!!args.p_practice);
+      live = run;
+      asked = 'Japan';
       return copy(run);
     case 'open_question': {
-      const q = run!.questions.find((x) => !x.done);
+      live = [run, ...Object.values(trips)].find((r) => r?.id === args.p_run)!;
+      asked = PACKS[Object.keys(trips).find((k) => trips[k] === live) ?? ''] ?? 'Japan';
+      const q = live.questions.find((x) => !x.done);
       if (q && !q.question) {
-        q.question = QUESTIONS[q.round - 1];
+        q.question = QUESTIONS[q.round - 1].replace('Japan', asked).replace('Tokyo', asked);
         opened = Date.now();
       }
-      const out = copy(run!);
+      const out = copy(live);
       for (const x of out.questions) if (x.question && !x.done) x.seconds_left = Math.max(0, 20 - (Date.now() - opened) / 1000);
       return out;
     }
     case 'answer_daily':
       return reply(String(args.p_guess ?? ''));
     case 'passport':
-      return [{ country_iso: 'JP', score: 5, points: 210, stamps: [48, 37, 21, 9, 4], date: day(mine() ? 0 : 1) }] satisfies PassportCountry[];
+      return [
+        { country_iso: 'JP', score: 5, points: 210, stamps: [48, 37, 21, 9, 4], date: day(mine() ? 0 : 1) },
+        ...Object.entries(trips).filter(([, r]) => r.finished).map(([iso, r]) => ({ country_iso: iso, score: r.score, points: r.points, stamps: [1, 2, 3, 4, 5].map((n) => r.questions.filter((q) => q.stamp === n).length), date: day(3) })),
+      ] satisfies PassportCountry[];
+    case 'packs':
+      return Object.entries(PACKS).map(([iso, country]) => ({ country_iso: iso, country, started: !!trips[iso], finished: !!trips[iso]?.finished, score: trips[iso]?.score ?? null, points: trips[iso]?.finished ? trips[iso].points : null })) satisfies Pack[];
+    case 'pack': {
+      const iso = String(args.p_iso);
+      return PACKS[iso] ? ({ country_iso: iso, country: PACKS[iso], questions: 5, run: trips[iso] ? copy(trips[iso]) : null } satisfies Daily) : null;
+    }
+    case 'start_pack': {
+      const iso = String(args.p_iso);
+      return copy((trips[iso] ??= fresh(false)));
+    }
+    case 'pack_result': {
+      const r = trips[String(args.p_iso)];
+      return r?.finished ? ({ country_iso: String(args.p_iso), name, players: 412, date: day(0), final: false, points: r.points, score: r.score, rank: 9, beat_pct: 98, stamp: Math.max(...r.questions.map((q) => q.stamp ?? 0)), mark: 'place' } satisfies DayResult) : null;
+    }
     case 'rankings':
       return board(args.p_board as RankBoard);
     case 'day_result':

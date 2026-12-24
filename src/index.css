@@ -238,6 +238,29 @@ body:has(.flag, .wrapping) {
   }
 }
 
+/* Flags with strong colours: words sit on paper */
+.on-flag.bold > header {
+  margin-inline: calc(50% - 50vw);
+  padding-inline: calc(50vw - 50% + 0px);
+  background: #fffdfa;
+}
+.on-flag.bold .desk-card {
+  padding: 16px 16px 6px;
+  border-radius: 14px;
+  background: #fffdfa;
+  box-shadow: 0 8px 26px rgb(20 12 4 / 0.3);
+}
+.on-flag.bold .stamp-row {
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: #fffdfa;
+}
+@media (min-width: 860px) {
+  .on-flag.bold .desk-card {
+    padding: 36px 36px 20px;
+  }
+}
+
 /* A light passes over the gold of a Legendary stamp */
 .foil {
   position: relative;

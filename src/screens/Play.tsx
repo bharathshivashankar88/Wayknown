@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom';
 
 import { MapGrid, StampRow } from '../components/Board';
 import { BrandLine, Button, ButtonLink, Page, TextLink } from '../components/ui';
-import { answerDaily, exploredBy, getRankings, openQuestion, overLimit, stampsOf, startDaily, type Daily, type Reply, type Run } from '../lib/api';
+import { answerDaily, at, exploredBy, getPackResult, getPacks, getRankings, openQuestion, overLimit, stampsOf, startDaily, startPack, type Daily, type Pack, type Reply, type Run } from '../lib/api';
 import { CLOTH, countryArt, LEVELS, type CountryArt } from '../lib/countries';
 import { flyTo } from '../lib/fly';
 
@@ -33,12 +33,12 @@ export function Play({ daily, practice, onRun }: Props) {
     async (id?: number) => {
       setFailed(null);
       try {
-        keep(await openQuestion(id ?? (await startDaily(practice)).id));
+        keep(await openQuestion(id ?? (await (daily.pack ? startPack(daily.country_iso) : startDaily(practice))).id));
       } catch (e) {
         setFailed(overLimit(e) ? 'limit' : 'open');
       }
     },
-    [keep, practice],
+    [keep, practice, daily.pack, daily.country_iso],
   );
 
   useEffect(() => {
@@ -92,7 +92,7 @@ export function Play({ daily, practice, onRun }: Props) {
   // How much height everything but the map needs, so the map takes what is left
   const rest = finished ? '520px' : '466px';
   return (
-    <Page className={finished && best > 0 ? 'on-flag' : ''} right={!finished && <p key={round} className="turns font-serif text-[21px] font-bold">{`${round} of ${daily.questions}`}</p>}>
+    <Page className={finished && best > 0 ? `on-flag ${art.bold ? 'bold' : ''}` : ''} right={!finished && <p key={round} className="turns font-serif text-[21px] font-bold">{`${round} of ${daily.questions}`}</p>}>
       <div className={`screen ${finished ? '' : 'playing'}`} style={{ ['--rest' as string]: rest }}>
         <div>
           <h1 className={`country-title font-serif text-[34px] leading-none font-bold ${finished ? 'sr-only' : ''}`}>{daily.country}</h1>
@@ -246,7 +246,7 @@ function Won({ art, level, run }: { art: CountryArt; level: number; run: Run }) 
   useLayoutEffect(() => {
     const place = () => {
       const { left, top, width, height } = spot.current!.getBoundingClientRect();
-      const size = height * 2.8;
+      const size = height * art.flagSize;
       const y = top + scrollY + height / 2;
       setFlag({ backgroundPosition: `center, ${left + width / 2 - size / 2}px ${y - size / 2}px`, backgroundSize: `cover, ${size}px` });
     };
@@ -255,7 +255,7 @@ function Won({ art, level, run }: { art: CountryArt; level: number; run: Run }) 
     seen.observe(document.body);
     seen.observe(spot.current!);
     return () => seen.disconnect();
-  }, []);
+  }, [art.flagSize]);
 
   return (
     <div className="won">
@@ -274,15 +274,17 @@ function Won({ art, level, run }: { art: CountryArt; level: number; run: Run }) 
 
 function Finished({ daily, run }: { daily: Daily; run: Run }) {
   const [place, setPlace] = useState('');
+  const [next, setNext] = useState<Pack | null>(null);
   useEffect(() => {
     if (run.practice) return;
-    getRankings('today')
-      .then((r) => {
-        if (!r.me) return;
-        setPlace(r.beat_pct === null ? 'You’re the first to finish today.' : r.me.rank === 1 ? 'Top of today’s ranking!' : `You beat ${r.beat_pct}% of today’s travellers.`);
-      })
+    getPacks()
+      .then((all) => setNext(all.find((p) => !p.finished && p.country_iso !== daily.country_iso) ?? null))
       .catch(() => {});
-  }, [run.practice]);
+    const line = daily.pack
+      ? getPackResult(daily.country_iso).then((r) => r && (r.beat_pct === null ? 'You’re the first to finish it.' : r.rank === 1 ? `Best score in ${daily.country} so far!` : `You beat ${r.beat_pct}% of travellers here.`))
+      : getRankings('today').then((r) => r.me && (r.beat_pct === null ? 'You’re the first to finish today.' : r.me.rank === 1 ? 'Top of today’s ranking!' : `You beat ${r.beat_pct}% of today’s travellers.`));
+    line.then((t) => t && setPlace(t)).catch(() => {});
+  }, [run.practice, daily.pack, daily.country_iso, daily.country]);
   return (
     <div className="flex flex-col gap-3 text-center">
       <div>
@@ -299,11 +301,14 @@ function Finished({ daily, run }: { daily: Daily; run: Run }) {
         <ButtonLink href="#/">Back to home</ButtonLink>
       ) : (
         <>
-          <ButtonLink href="#/share">Share your stamp</ButtonLink>
-          <ButtonLink href="#/ranking" outline>
-            See the ranking
+          <ButtonLink href={at(daily, 'share')}>Share your stamp</ButtonLink>
+          <ButtonLink href={next ? `#/c/${next.country_iso}` : '#/ranking/world'} outline>
+            {next ? `Next stop: ${next.country}` : 'See the World ranking'}
           </ButtonLink>
-          <TextLink href="#/">Back to home</TextLink>
+          <div className="flex justify-center gap-8">
+            <TextLink href={daily.pack ? '#/ranking/world' : '#/ranking'}>Ranking</TextLink>
+            <TextLink href="#/">Back to home</TextLink>
+          </div>
         </>
       )}
     </div>

@@ -42,7 +42,7 @@ export function StampRow({ art, counts }: { art: CountryArt; counts: number[] })
   return (
     <ol className="stamp-row" aria-label={`Stamps of ${art.name}`}>
       {art.stamps.map((s, i) => (
-        <li key={s.name} data-slot={i + 1} className="relative">
+        <li key={i} data-slot={i + 1} className="relative">
           <div className="perforated pale aspect-square p-[9%]">
             <img src={s.scene} alt={counts[i] ? '' : `${LEVELS[i].name}: ${s.name}, not earned`} className="size-full rounded-[3px]" />
           </div>

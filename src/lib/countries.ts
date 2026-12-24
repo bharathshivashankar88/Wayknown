@@ -24,6 +24,10 @@ export type CountryArt = {
   cover: string;
   /** The flag, on a square with its emblem in the middle third. */
   flag: string;
+  /** How tall the flag is drawn, in stamp heights. */
+  flagSize: number;
+  /** Strong colours to the edge: words on it need paper behind them. */
+  bold?: boolean;
   /** For a day without a stamp. */
   none: string;
   /** Squares left open on Home before playing, to show what is underneath. */
@@ -34,6 +38,43 @@ export type CountryArt = {
 
 const base = `${import.meta.env.BASE_URL}art`;
 
+/** The open countries, each made from one painting (art/build_country.py). */
+const PACKS = [
+  { iso: 'IN', name: 'India', place: 'Taj Mahal', height: 874, line: 'Night trains, street food and a festival on every corner.' },
+  { iso: 'IT', name: 'Italy', place: 'Colosseum', height: 948, line: 'Emperors, painters, and nobody agrees about the pasta.' },
+  { iso: 'EG', name: 'Egypt', place: 'Giza', height: 881, line: 'Open a tomb, meet a god, then follow the smell of dinner.' },
+  { iso: 'BR', name: 'Brazil', place: 'Rio de Janeiro', height: 881, line: 'Something moves in the forest. Somewhere, a crowd roars.' },
+  { iso: 'MX', name: 'Mexico', place: 'Cholula', height: 876, line: 'Marigolds, midnight tacos and pyramids in the jungle.' },
+];
+
+const fromPainting = ({ iso, name, place, height }: (typeof PACKS)[number]): [string, CountryArt] => {
+  const at = `${base}/${iso.toLowerCase()}`;
+  return [
+    iso,
+    {
+      name,
+      width: 1080,
+      height,
+      colour: `${at}/colour.webp`,
+      faded: `${at}/faded.webp`,
+      cover: `${base}/soon/${iso.toLowerCase()}.webp`,
+      flag: `${at}/flag.svg`,
+      flagSize: 5.6,
+      bold: true,
+      none: `${at}/stamp-0.webp`,
+      teaser: [9, 10],
+      stamps: [1, 2, 3, 4, 5].map((n) => ({
+        name: place,
+        src: `${at}/stamp-${n}.webp`,
+        small: `${at}/stamp-${n}-small.webp`,
+        scene: `${at}/scene-${n}.webp`,
+        paper: `${base}/jp/pattern-${n}.svg`,
+        tale: `${at}/colour.webp`,
+      })),
+    },
+  ];
+};
+
 const COUNTRIES: Record<string, CountryArt> = {
   JP: {
     name: 'Japan',
@@ -43,6 +84,7 @@ const COUNTRIES: Record<string, CountryArt> = {
     faded: `${base}/jp/faded.webp`,
     cover: `${base}/jp/cover.webp`,
     flag: `${base}/jp/flag.svg`,
+    flagSize: 2.8,
     none: `${base}/jp/stamp-0.webp`,
     teaser: [10, 13],
     stamps: ['Mount Fuji', 'Tokyo Tower', 'Fushimi Inari', 'Shirakawa-go', 'Yakushima'].map((name, i) => ({
@@ -54,23 +96,12 @@ const COUNTRIES: Record<string, CountryArt> = {
       tale: `${base}/jp/tale-${i + 1}.webp`,
     })),
   },
+  ...Object.fromEntries(PACKS.map(fromPainting)),
 };
 
 export const countryArt = (iso: string): CountryArt | null => COUNTRIES[iso.toUpperCase()] ?? null;
 export const playable = Object.entries(COUNTRIES).map(([iso, art]) => ({ iso, art }));
+export const PACK_LINES = Object.fromEntries(PACKS.map((p) => [p.iso, p.line]));
 
-/** Painted, but without questions yet: shown faded in the passport. */
-export const COMING_SOON = [
-  ['Italy', 'it'],
-  ['India', 'in'],
-  ['Brazil', 'br'],
-  ['Egypt', 'eg'],
-  ['Mexico', 'mx'],
-].map(([name, file]) => ({ name, src: `${base}/soon/${file}.webp` }));
-
-/** The three shown on Home. */
-export const NEXT_UP = [
-  ['India', 'in', 'A white palace, built for a lost queen.'],
-  ['Egypt', 'eg', 'Kings who packed for the next life.'],
-  ['Italy', 'it', 'Where crowds once roared for gladiators.'],
-].map(([name, file, line]) => ({ name, line, src: `${base}/soon/${file}.webp` }));
+/** Painted, but without questions yet: pages kept for them in the passport. */
+export const COMING_SOON: { name: string; src: string }[] = [];

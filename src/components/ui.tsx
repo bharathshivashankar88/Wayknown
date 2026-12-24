@@ -25,7 +25,7 @@ export const Logo = () => (
 );
 
 /** The brand's promise, above a country's name */
-export const BrandLine = () => <p className="mb-1 font-serif text-[18px] leading-snug text-teal italic min-[860px]:text-[21px]">{PROMISE}</p>;
+export const BrandLine = () => <p className="mb-1 font-serif text-[clamp(14.5px,4.4vw,18px)] leading-snug text-teal italic min-[860px]:text-[21px]">{PROMISE}</p>;
 
 /** A title between two short lines, as on an old postcard */
 export const Rule = ({ children, as: Tag = 'p', className = '' }: { children: ReactNode; as?: 'p' | 'h1'; className?: string }) => (

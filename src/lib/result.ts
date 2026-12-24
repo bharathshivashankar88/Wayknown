@@ -8,6 +8,10 @@ const TOP = { gold: 'Top 10%', silver: 'Top 25%', bronze: 'Top 50%' };
 
 /** What a result says, in the same words everywhere: big line, small line, ink. */
 export function describe(r: DayResult): { big: string; small: string; ink: string } {
+  if (r.pack) {
+    if (r.players < 2) return { big: 'First in', small: 'to finish it', ink: INK.winner };
+    return r.players < 20 ? { big: ordinal(r.rank), small: `of ${r.players} so far`, ink: INK.place } : { big: `Beat ${r.beat_pct}%`, small: 'of travellers', ink: INK.place };
+  }
   if (r.players < 2) return { big: 'First in', small: r.final ? 'on the day' : 'so far today', ink: INK.winner };
   if (!r.final) {
     // early on, and in small groups, a place says more than a percentage

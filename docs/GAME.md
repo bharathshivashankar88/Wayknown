@@ -30,6 +30,8 @@ Matching ignores accents, case and punctuation, accepts aliases, and forgives sm
 
 **The screens**: Home (`#/`) is the front door: the promise, today's country, how it works, the stories and what comes next. Today (`#/today`) is the challenge: the whole map and the way into the questions.
 
+**Open countries (packs)**: India, Italy, Egypt, Brazil and Mexico stay open beside today's country (`#/c/IN`). Each can be played once, on any day. They count for the passport and the World ranking, never for Today or This week, so the daily game stays fair. Server: `packs()`, `pack()`, `start_pack()`, `pack_result()`.
+
 **The stories** (`lib/tales.ts`, `components/Tales.tsx`): every stamp has a short checked story on Home. One is open to everyone each day (`ORDER`, kept clear of that day's questions); the others open for good once their stamp is earned. A new country needs five stories and its own order.
 
 **Cities** (`lib/cities.ts`, `components/Atlas.tsx`): a world map on Home with one checked line per city. None is in a playable country, so none answers a question; remove a country's cities when it becomes playable.

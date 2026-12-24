@@ -30,7 +30,7 @@ npm run preview    # serve the production build
 
 ```
 src/
-  App.tsx            loads today and the passport; hash routes #/ #/play #/play/again #/ranking(/week, /world) #/passport(/been) #/profile #/share(/map, /last)
+  App.tsx            loads today and the passport; hash routes #/ #/play #/play/again #/ranking(/week, /world) #/passport(/been) #/profile #/share(/map, /last) #/today #/c/IN(/play, /share, /share/map)
   index.css          design tokens, layout, perforated paper
   components/        Board (map grid and stamp row), Book (page-turning passport), Been (visited countries), ui (buttons, header, tabs, icons)
   screens/           Home, Play, Ranking, Passport, Profile, Share

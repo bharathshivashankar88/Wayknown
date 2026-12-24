@@ -11,3 +11,7 @@ Check country shapes and borders on stamps against a reliable map, India's above
 Japan's `colour.webp` was rebuilt from the owner's two screen mockups, where only 9 of 20 squares were in full colour. Replace it (and `faded.webp`) when the owner sends a clean full-colour map.
 
 Question banks hold the answers, and this repository is public: load new ones straight into the database and never commit them.
+
+## Open countries from one painting
+
+With only one landscape stamp painting, `python3 art/build_country.py <iso>` makes everything a country needs (map, five level stamps, row pictures, "next time"). Add it to `PACKS` in `countries.ts`, a `flag.svg`, and load five questions with `pack = true` on the journey (private, straight into the database). When the owner paints a real map and five places, use `build_stamps.py` instead. Take the country's cities out of `lib/cities.ts`.

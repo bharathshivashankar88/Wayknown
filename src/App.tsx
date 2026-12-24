@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 
-import { Button, Page } from './components/ui';
-import { exploredBy, getDaily, getPassport, type Daily, type PassportCountry, type Run } from './lib/api';
+import { Button, ButtonLink, Page } from './components/ui';
+import { exploredBy, getDaily, getPack, getPassport, type Daily, type PassportCountry, type Run } from './lib/api';
 import { ACCOUNTS } from './lib/brand';
 import { countryArt } from './lib/countries';
 import { Home } from './screens/Home';
@@ -12,7 +12,7 @@ import { Ranking } from './screens/Ranking';
 import { Share } from './screens/Share';
 import { Today } from './screens/Today';
 
-/** Hash routes keep every screen working on static hosting: #/, #/today, #/play, #/play/again, #/ranking, #/ranking/week, #/ranking/world, #/passport, #/passport/been, #/profile, #/share, #/share/map, #/share/last */
+/** Hash routes keep every screen working on static hosting: #/, #/today, #/play, #/play/again, #/ranking, #/ranking/week, #/ranking/world, #/passport, #/passport/been, #/profile, #/share, #/share/map, #/share/last; #/c/IN(/play, /share, /share/map) for an open country */
 const subscribe = (cb: () => void) => {
   window.addEventListener('hashchange', cb);
   return () => window.removeEventListener('hashchange', cb);
@@ -34,6 +34,25 @@ export default function App() {
     window.scrollTo(0, 0); // in braces: newer browsers return a promise here, which React would call as a cleanup
   }, [route]);
 
+  // an open country: #/c/IN and its pages
+  const iso = route.startsWith('/c/') ? route.split('/')[2]?.toUpperCase() : '';
+  const [pack, setPack] = useState<Daily | null>(null);
+  const [lost, setLost] = useState('');
+  useEffect(() => {
+    if (!iso) return;
+    let gone = false;
+    getPack(iso)
+      .then((p) => !gone && setPack(p))
+      .catch(() => !gone && setLost(iso));
+    return () => {
+      gone = true;
+    };
+  }, [iso]);
+  const onPackRun = useCallback((run: Run) => {
+    setPack((p) => p && { ...p, run });
+    if (run.finished) getPassport().then(setPassport).catch(() => {});
+  }, []);
+
   const onRun = useCallback((run: Run) => {
     setDaily((d) => d && { ...d, run });
     if (run.finished) getPassport().then(setPassport).catch(() => {});
@@ -50,11 +69,26 @@ export default function App() {
       </Page>
     );
   }
-  if (!daily) {
+  if (iso && (lost === iso || !countryArt(iso))) {
+    return (
+      <Page tab="Home">
+        <div className="m-auto max-w-[340px] text-center">
+          <p className="mb-5 text-[19px]">This country didn’t open. Check your connection, or choose another one.</p>
+          <ButtonLink href="#/">Back to home</ButtonLink>
+        </div>
+      </Page>
+    );
+  }
+  if (iso && pack?.country_iso === iso) {
+    if (route.endsWith('/play')) return <Play key={iso} daily={pack} practice={false} onRun={onPackRun} />;
+    if (route.includes('/share') && pack.run?.finished) return <Share key={route} daily={pack} view={route.endsWith('/map') ? 'map' : 'stamp'} />;
+    return <Today daily={pack} />;
+  }
+  if (!daily || iso) {
     return (
       <Page>
         <p role="status" className="m-auto text-[18px] text-navy-soft">
-          Finding today’s country…
+          {iso ? 'Opening the country…' : 'Finding today’s country…'}
         </p>
       </Page>
     );

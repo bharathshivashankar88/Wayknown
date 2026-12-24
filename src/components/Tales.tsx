@@ -55,7 +55,7 @@ export function Tales({ art, iso, today, open, played }: { art: CountryArt; iso:
       </p>
       <ul aria-labelledby="tales-pick" className="tale-row">
         {art.stamps.map((s, i) => (
-          <li key={s.name}>
+          <li key={i}>
             <button type="button" onClick={() => pick(i)} aria-pressed={i === n} aria-label={`${s.name}, ${LEVELS[i].name}${open[i] ? '' : ', not open yet'}`}>
               <img src={s.small} alt="" className={open[i] ? '' : 'shut'} />
             </button>

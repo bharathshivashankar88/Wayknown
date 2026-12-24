@@ -102,7 +102,7 @@ export function Passport({ passport, been: startAtBeen }: { passport: PassportCo
   const tabs = [
     { name: 'Stamps', id: playable[0].iso, from: 0 },
     { name: 'Been there', id: 'been', from: index('been') },
-    { name: 'Coming soon', id: COMING_SOON[0].name, from: index(COMING_SOON[0].name) },
+    ...COMING_SOON.slice(0, 1).map((c) => ({ name: 'Coming soon', id: c.name, from: index(c.name) })),
   ];
   // phones open on the stamps, where the player's own progress is; wide screens show them beside the identity page
   const now = Math.max(1, index(open ?? (startAtBeen ? 'been' : tabs[0].id)));
@@ -212,7 +212,7 @@ function CountryPage({ art, held, moment }: { art: (typeof playable)[number]['ar
       <Heading title={art.name} side={held ? `${counts.filter(Boolean).length} of 5 stamps, best ${held.points} points` : 'Play today to earn stamps'} />
       <ol className="flex flex-1 flex-wrap content-center justify-center gap-x-[4.5cqw] gap-y-[2.6cqw]" aria-label={`Stamps of ${art.name}`}>
         {art.stamps.map((s, i) => (
-          <li key={s.name} className="w-[26.5cqw] text-center">
+          <li key={i} className="w-[26.5cqw] text-center">
             <div className="relative" style={{ rotate: `${TILT[i]}deg` }}>
               <img src={s.src} alt={counts[i] ? '' : `${s.name}, not earned yet`} className="unearned w-full" style={{ aspectRatio: '560 / 1130' }} />
               {counts[i] > 0 && (

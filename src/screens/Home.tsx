@@ -5,9 +5,9 @@ import { MapGrid } from '../components/Board';
 import { Countdown } from '../components/Countdown';
 import { Tales } from '../components/Tales';
 import { ButtonLink, Page } from '../components/ui';
-import { getDayResult, getPassport, stampsOf, type Daily, type DayResult } from '../lib/api';
+import { getDayResult, getPacks, getPassport, stampsOf, type Daily, type DayResult, type Pack } from '../lib/api';
 import { TAGLINE } from '../lib/brand';
-import { COMING_SOON, countryArt, NEXT_UP, type CountryArt } from '../lib/countries';
+import { countryArt, PACK_LINES, type CountryArt } from '../lib/countries';
 import { describe, isNew } from '../lib/result';
 import { taleToday } from '../lib/tales';
 
@@ -18,7 +18,11 @@ export function Home({ daily }: { daily: Daily }) {
   const [last, setLast] = useState<DayResult | null>(null);
   // a story opens for good once its stamp is earned; one more is open to everyone each day
   const [held, setHeld] = useState<number[]>([]);
+  const [packs, setPacks] = useState<Pack[]>([]);
   useEffect(() => {
+    getPacks()
+      .then((all) => setPacks(all.filter((p) => countryArt(p.country_iso))))
+      .catch(() => {});
     getDayResult(false)
       .then((r) => r && isNew(r) && setLast(r))
       .catch(() => {});
@@ -28,6 +32,7 @@ export function Home({ daily }: { daily: Daily }) {
   }, [daily.country_iso]);
   const now = stampsOf(run);
   const today = taleToday();
+  const next = packs.find((p) => !p.finished);
   const open = art.stamps.map((_, i) => i === today || !!held[i] || !!now[i]);
 
   return (
@@ -47,8 +52,8 @@ export function Home({ daily }: { daily: Daily }) {
           <div className="cover-go">
             <ButtonLink href={run?.finished ? '#/share' : '#/today'}>{run?.finished ? 'Share your stamp' : run ? `Carry on in ${daily.country}` : `Explore ${daily.country}`}</ButtonLink>
             {run?.finished ? (
-              <a href="#/today" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
-                See your map
+              <a href={next ? `#/c/${next.country_iso}` : '#/today'} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+                {next ? `Next stop: ${next.country}` : 'See your map'}
               </a>
             ) : (
               <p>
@@ -62,18 +67,21 @@ export function Home({ daily }: { daily: Daily }) {
 
       {last && <LastResult result={last} />}
       <How art={art} />
+      {packs.length > 0 && <Shelf packs={packs} />}
       <Tales art={art} iso={daily.country_iso} today={today} open={open} played={!!run?.finished} />
       <Atlas />
-      <NextUp />
     </Page>
   );
 }
 
+/** Two on the left, two on the right, one behind. */
+const FAN = ['IT', 'IN', 'BR', 'EG', 'MX'];
+
 /** Today's country in front, the others behind it like a hand of cards. */
 const Fan = ({ art }: { art: CountryArt }) => (
   <div aria-hidden="true" className="fan">
-    {COMING_SOON.map((c) => (
-      <img key={c.name} src={c.src} alt="" />
+    {FAN.map((iso) => (
+      <img key={iso} src={countryArt(iso)!.cover} alt="" />
     ))}
     <a href="#/today" tabIndex={-1}>
       <img src={art.cover} alt="" />
@@ -91,8 +99,8 @@ const How = ({ art }: { art: CountryArt }) => (
       <li>
         <div className="how-pic">
           <div className="how-card">
-            <p className="font-serif text-[21px] leading-tight font-bold">Name a city in Italy.</p>
-            <p className="how-typed">Siena</p>
+            <p className="font-serif text-[21px] leading-tight font-bold">Name a city in Norway.</p>
+            <p className="how-typed">Bergen</p>
           </div>
         </div>
         <h3>Say what you know</h3>
@@ -120,20 +128,24 @@ const How = ({ art }: { art: CountryArt }) => (
   </section>
 );
 
-/** Where the journey goes after this country. */
-const NextUp = () => (
-  <section aria-labelledby="next" className="mx-auto w-full max-w-[1100px] pt-12 pb-10 min-[860px]:pt-16">
-    <h2 id="next" className="font-serif text-[clamp(27px,7.4vw,40px)] leading-tight font-bold">
-      Where the map opens next
+/** Every open country, with how far the player got. */
+const Shelf = ({ packs }: { packs: Pack[] }) => (
+  <section aria-labelledby="shelf" className="mx-auto w-full max-w-[1100px] pt-12 pb-10 min-[860px]:pt-16">
+    <h2 id="shelf" className="font-serif text-[clamp(28px,7.8vw,44px)] leading-tight font-bold text-balance">
+      More countries to explore
     </h2>
-    <ul className="mt-5 grid gap-7 min-[860px]:grid-cols-3">
-      {NEXT_UP.map((c) => (
-        <li key={c.name} className="grid grid-cols-[42%_1fr] items-center gap-4 min-[860px]:block">
-          <img src={c.src} alt="" loading="lazy" className="aspect-[540/448] w-full object-contain" />
-          <div className="min-[860px]:mt-3">
-            <h3 className="font-serif text-[23px] leading-tight font-bold">{c.name}</h3>
-            <p className="mt-0.5 text-[17px] leading-snug">{c.line}</p>
-          </div>
+    <p className="mt-1.5 text-[17px] min-[860px]:text-[19px]">Open any day. Play each one once, and fill your passport.</p>
+    <ul className="mt-6 grid gap-x-7 gap-y-8 min-[560px]:grid-cols-2 min-[860px]:grid-cols-3">
+      {packs.map((p) => (
+        <li key={p.country_iso}>
+          <a href={`#/c/${p.country_iso}`} className="group block">
+            <img src={countryArt(p.country_iso)!.cover} alt="" loading="lazy" className="aspect-[540/448] w-full object-contain drop-shadow-[0_5px_9px_rgba(70,45,10,0.28)] transition-transform duration-300 group-hover:-rotate-1" />
+            <span className="mt-3 flex items-baseline justify-between gap-3">
+              <span className="font-serif text-[26px] leading-tight font-bold">{p.country}</span>
+              <span className={`shrink-0 text-[16px] font-bold ${p.finished ? 'text-teal' : 'text-red-deep'}`}>{p.finished ? `${p.points} points` : p.started ? 'Carry on' : 'Explore'}</span>
+            </span>
+            <span className="mt-0.5 block text-[17px] leading-snug">{PACK_LINES[p.country_iso]}</span>
+          </a>
         </li>
       ))}
     </ul>
