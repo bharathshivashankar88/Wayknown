@@ -32,7 +32,8 @@ One coral action per screen. Sun is reserved for light and reward, so it keeps m
 
 ## Signature elements
 
-- **The stamp.** Perforated edge (`.perforated`), country painting inside, postmark ring with date and score. Its light goes from dusk to fully lit in layers: dusk → landmarks → streets → lit → stars. This is the hero of Home and the share card.
+- **The hero.** Home shows `heroFor(iso)` from `src/lib/countries.ts`: today a crop of the journey painting. A dedicated `public/scenes/<iso>/hero.webp` (landscape, about 16:10) can replace it with one line.
+- **The stamp.** Reserved for Result and the share card (Home no longer uses it). Perforated edge (`.perforated`), country painting inside, postmark ring with date and score. Its light goes from dusk to fully lit in layers: dusk → landmarks → streets → lit → stars. This is the hero of Home and the share card.
 - **The trail.** On Play, the journey painting is fixed and the path drawn on it is the progress bar. Four flags mark Tourist, Explorer, Insider, Wayfinder. The walked part glows sun; a marker walks forward on each correct answer with a small sparkle.
 - **Light as reward.** Rare answers make more light. Every animation should feel like a light coming on, not a score ticking.
 
@@ -45,7 +46,7 @@ One coral action per screen. Sun is reserved for light and reward, so it keeps m
 ## Layout
 
 - Mobile first, single column, max width about 440 px centred on larger screens.
-- Must fit without scrolling on 375×667 for Home and Play. Use `dvh` and clamp sizes to height.
+- On 375×667 the Home Start button and the whole Play screen must be visible without scrolling; the board may sit below the fold. Use `dvh` and clamp sizes to height.
 - Safe areas: `viewport-fit=cover`, pad with `env(safe-area-inset-*)`.
 - Keyboard open on Play: the input stays visible (`interactive-widget=resizes-content`).
 
@@ -53,7 +54,7 @@ One coral action per screen. Sun is reserved for light and reward, so it keeps m
 
 | Screen | Status | Notes |
 |---|---|---|
-| Home | built | stamp at dusk, "How much of Japan can you light up?", one CTA |
+| Home | built | "Thursday's travel quiz", "How well do you know Japan?", hero painting with postmark, the 6 round topics, Start button, then Today's travellers board (stage ladder, your rank, rarest answer) |
 | Play | built | trail on the journey art, 6 rounds × 15 s, timer, chips of found answers |
 | Result | next | stage reached, stamp inked with rarity tier, best rare answer, share card, challenge a friend |
 | Atlas | later | the passport: every stamp collected, by continent, World Score |

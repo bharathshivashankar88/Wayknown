@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 
+import { verdict } from '../components/TodayBoard';
 import { Trail } from '../components/Trail';
 import {
   finishJourney,
   startJourney,
   startRound,
   submitGuess,
+  todayBoard,
+  type Board,
   type Find,
   type Journey,
   type JourneySummary,
@@ -27,6 +30,7 @@ export function Play() {
   const [current, setCurrent] = useState<RoundStart | null>(null);
   const [finds, setFinds] = useState<RoundFind[]>([]);
   const [summary, setSummary] = useState<JourneySummary | null>(null);
+  const [board, setBoard] = useState<Board | null>(null);
   const [phase, setPhase] = useState<Phase>('loading');
   const [left, setLeft] = useState(15);
   const [guess, setGuess] = useState('');
@@ -41,6 +45,7 @@ export function Play() {
       setSummary(s);
       setFinds(s.finds);
       setPhase('done');
+      todayBoard().then(setBoard).catch(() => {});
     } catch {
       setPhase('error');
     }
@@ -132,7 +137,8 @@ export function Play() {
   }
 
   const trail = trailFor(journey?.country_iso ?? 'JP');
-  const stage = stageOf(finds);
+  // Once finished, the stage is the one the server awarded
+  const stage = summary && typeof summary.stage === 'number' ? summary.stage : stageOf(finds);
   const toward = towardNext(finds);
   const light = lightOf(finds);
   const country = journey?.country_name ?? 'Japan';
@@ -173,7 +179,7 @@ export function Play() {
 
       <section className="shrink-0 rounded-t-[28px] bg-paper px-5 pt-4 pb-[max(14px,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_rgba(23,46,60,0.12)]">
         {phase === 'done' && summary ? (
-          <Done summary={summary} stage={stage} light={light} country={country} />
+          <Done summary={summary} stage={stage} light={light} country={country} board={board} />
         ) : phase === 'error' ? (
           <div className="flex flex-col gap-3 py-2">
             <p className="text-[16px] text-ink">Today’s journey couldn’t load. Check your connection, then try again.</p>
@@ -307,21 +313,36 @@ function Timer({ left, total, idle }: { left: number; total: number; idle: boole
   );
 }
 
-function Done({ summary, stage, light, country }: { summary: JourneySummary; stage: number; light: number; country: string }) {
+function Done({
+  summary,
+  stage,
+  light,
+  country,
+  board,
+}: {
+  summary: JourneySummary;
+  stage: number;
+  light: number;
+  country: string;
+  board: Board | null;
+}) {
+  const v = board ? verdict(board) : null;
   return (
     <div className="flex flex-col gap-3 pb-1">
       <p className="text-[14px] font-semibold text-lagoon-deep">
-        Journey complete · {summary.find_count} answers across {summary.rounds.length} rounds
+        Journey complete: {summary.find_count} answers across {summary.rounds.length} rounds
       </p>
       <h2 className="display text-[30px] leading-tight text-ink">
         You reached {STAGES[stage].name} in {country}
       </h2>
-      <p className="text-[15px] text-ink-soft">{light} light earned. Your stamp is ready.</p>
+      <p className="min-h-[22px] text-[15px] text-ink-soft" aria-live="polite">
+        {v ? v.title + '.' : `${light} light earned.`}
+      </p>
       <a
         href={HOME}
         className="flex min-h-14 items-center justify-center rounded-full bg-coral text-[19px] font-bold text-white shadow-[0_4px_0_var(--color-coral-deep)]"
       >
-        See your stamp
+        See today’s board
       </a>
     </div>
   );

@@ -20,7 +20,7 @@
 
 `share` is the fraction of players who give that answer. Until an answer list has 100 finished plays, `share` is the editor's estimate in `dig_answers.editor_share`. Sushi (share .9) is worth about 1; Rakugo (.003) is worth 6.
 
-## Stages (client today, move to server)
+## Stages (decided on the server when a journey finishes; `src/lib/stages.ts` mirrors them for live progress)
 
 | Stage | Needs |
 |---|---|
@@ -36,11 +36,12 @@ Light = sum of points. Common answers alone stop at Explorer by design.
 
 | Call | Returns |
 |---|---|
-| `today_journey()` | country, title, rounds, seconds, status `new` / `playing` / `finished` |
+| `today_journey()` | country, title, rounds, seconds, topics (each round's prompt), status `new` / `in_progress` / `finished` |
 | `start_journey()` | `journey_play_id` and each round's prompt, category, seconds, state; resumes if already started |
 | `start_round(p_journey_play, p_round)` | starts round n (must be in order; earlier rounds close), returns `play_id` |
 | `submit_dig_guess(p_play, p_guess)` | match result with answer, share, points |
-| `finish_journey(p_journey_play)` | finds, find_count, answer_count, points |
+| `finish_journey(p_journey_play)` | finds, find_count, answer_count, points, stage; the first finish fixes the score |
+| `today_board()` | players finished today, top score, players reaching each stage; after finishing also `me` (points, stage, rank, beat_pct) and the day's rarest answer |
 | `start_dig`, `finish_dig` | old single-prompt game, kept for compatibility |
 
 ## Tables
@@ -52,3 +53,7 @@ Light = sum of points. Common answers alone stop at Explorer by design.
 A full journey as the demo user: exact, typo, alias and accent matches; duplicates; misses; English translation rejected in the words round; skipping a round blocked; answers after finishing rejected; resume after finishing returns finished. Rolled back afterwards.
 
 Not yet tested: a guess arriving after the time limit.
+
+## Daily board (tested 24 Dec 2026, rolled back)
+
+Four test players: scores, stages, ranks and percentages correct; finishing twice keeps the first score; the rarest answer is hidden until you finish. Journeys finished before scores were kept were backfilled.

@@ -30,7 +30,7 @@ npm run preview    # serve the production build
 src/
   App.tsx            hash router: #/ Home, #/play Play
   index.css          design tokens, fonts, shared keyframes
-  components/        Stamp, Trail, Postmark, Button, Wordmark
+  components/        Stamp, Trail, Postmark, Button, Wordmark, TodayBoard
   screens/           Home, Play (one file per screen)
   lib/
     supabase.ts      client + ensureSession()
@@ -73,7 +73,6 @@ The owner makes all illustrations (in ChatGPT) and drops them in. Do not generat
 ## Known shortcuts (fix before public beta)
 
 - Demo auto-login: `ensureSession()` signs in with `VITE_DEMO_EMAIL` / `VITE_DEMO_PASSWORD`, which sit in the public repo. Replace with Supabase anonymous sign-in, then rotate the demo password.
-- Stage rules live in `src/lib/stages.ts`; move them to the server so stages cannot be faked.
 - `oxlint` warns about refs read during render in `Play.tsx` and `Trail.tsx`; refactor to state or effects.
 - `game.ts` still exports the old single-prompt calls (`startPlay`, `submitGuess`, `finishPlay`); `submitGuess` is still used by journeys, the other two can go once nothing uses them.
 

@@ -26,3 +26,15 @@ const SCENES: Record<string, SceneArt> = {
 };
 
 export const sceneFor = (iso: string): SceneArt | null => SCENES[iso.toUpperCase()] ?? null;
+
+/**
+ * The picture at the top of Home. Until a country has its own hero image
+ * (public/scenes/<iso>/hero.webp), it shows a crop of its journey painting.
+ */
+export type HeroArt = { src: string; position: string };
+
+const HEROES: Record<string, HeroArt> = {
+  JP: { src: `${base}/jp/journey.webp`, position: '50% 80%' },
+};
+
+export const heroFor = (iso: string): HeroArt | null => HEROES[iso.toUpperCase()] ?? null;

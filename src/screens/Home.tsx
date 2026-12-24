@@ -2,27 +2,37 @@ import { useEffect, useState } from 'react';
 
 import { PlayIcon, PrimaryLink } from '../components/Button';
 import { Postmark } from '../components/Postmark';
-import { Stamp } from '../components/Stamp';
+import { TodayBoard, verdict } from '../components/TodayBoard';
 import { Wordmark } from '../components/Wordmark';
-import { FALLBACK_TODAY, getToday, todayLabel, type Today } from '../lib/today';
+import { heroFor } from '../lib/countries';
+import type { Board } from '../lib/game';
+import { FALLBACK_TODAY, getToday, todayLabel, topicLabel, type Today } from '../lib/today';
 
-/** The game screen. */
 const GAME_URL = '#/play';
 
 export function Home() {
   const [today, setToday] = useState<Today>(FALLBACK_TODAY);
+  const [board, setBoard] = useState<Board | null>(null);
 
   useEffect(() => {
-    getToday().then(setToday).catch(() => {});
+    getToday()
+      .then(({ today, board }) => {
+        setToday(today);
+        setBoard(board);
+      })
+      .catch(() => {});
   }, []);
 
   const country = today.country_name;
-  // Design review only: ?light=0.5 previews the stamp part-lit
-  const previewLight = Number(new URLSearchParams(location.search).get('light') ?? NaN);
-  const played = today.status === 'finished';
+  const hero = heroFor(today.country_iso);
+  const perRound = Math.round(today.seconds / Math.max(1, today.rounds));
+  const finished = today.status === 'finished';
+  const v = board ? verdict(board) : null;
+  const players = board?.players ?? 0;
+  const date = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-[440px] flex-col px-6 pt-3 pb-[max(20px,env(safe-area-inset-bottom))]">
+    <main className="mx-auto flex min-h-dvh w-full max-w-[440px] flex-col px-5 pt-3 pb-[max(24px,env(safe-area-inset-bottom))]">
       <header className="flex h-12 items-center justify-between">
         <Wordmark />
         <a href={GAME_URL} className="-mr-2 flex min-h-11 items-center px-2 text-[15px] font-semibold text-lagoon-deep">
@@ -30,39 +40,63 @@ export function Home() {
         </a>
       </header>
 
-      <div className="flex flex-1 flex-col items-center justify-center gap-[clamp(14px,2.6dvh,26px)] py-2">
-        <section aria-label={`Today's stamp: ${country}`} className="relative mt-2">
-          <div className="float drop-shadow-[0_18px_24px_rgba(23,46,60,0.25)]">
-            <Stamp
-              iso={today.country_iso}
-              name={country}
-              light={Number.isFinite(previewLight) ? previewLight : played ? 1 : 0}
-              caption={played ? 'Lit today' : 'Waiting to be lit'}
-              className="w-[min(68vw,264px,calc(34dvh-26px))]"
-            />
-          </div>
-          <Postmark date={todayLabel()} className="absolute -top-5 -right-10 size-[96px] rotate-12 opacity-85" />
-          <svg viewBox="0 0 40 40" aria-hidden="true" className="absolute -bottom-2 -left-6 size-8">
-            <path d="M20 2 C21.5 13 27 18.5 38 20 C27 21.5 21.5 27 20 38 C18.5 27 13 21.5 2 20 C13 18.5 18.5 13 20 2 Z" fill="var(--color-sun)" />
-          </svg>
-        </section>
-
-        <div className="text-center">
-          <h1 className="display mx-auto max-w-[15.5ch] text-balance text-[clamp(30px,4.4dvh,38px)] leading-[1.08] text-ink">
-            How much of {country} can you light up?
+      {/* Above the fold: what this is, today's country, and the way in */}
+      <section className="flex min-h-[calc(100dvh-72px)] flex-col justify-center gap-[clamp(10px,2dvh,22px)] py-2">
+        <div>
+          <p className="display text-[17px] text-coral-deep italic">{todayLabel()}’s travel quiz</p>
+          <h1 className="display mt-1 text-balance text-[clamp(30px,4.6dvh,40px)] leading-[1.05] text-ink">
+            How well do you know {country}?
           </h1>
-          <p className="mx-auto mt-3 max-w-[33ch] text-[16px] leading-[1.5] text-ink-soft">
-            {today.rounds} quick rounds of {Math.round(today.seconds / today.rounds)} seconds: food, cities, places and more. Every right answer moves you up the trail.
+        </div>
+
+        <figure className="relative">
+          <div className="overflow-hidden rounded-[22px] border-[5px] border-stamp bg-paper-deep shadow-[0_14px_30px_-14px_rgba(23,46,60,0.45)]">
+            {hero ? (
+              <img
+                src={hero.src}
+                alt={`A painted journey through ${country}`}
+                className="h-[clamp(128px,25dvh,250px)] w-full object-cover"
+                style={{ objectPosition: hero.position }}
+                fetchPriority="high"
+              />
+            ) : (
+              <div className="grid h-[clamp(128px,25dvh,250px)] place-items-center bg-dusk">
+                <span className="display text-[28px] text-stamp">{country}</span>
+              </div>
+            )}
+          </div>
+          <Postmark date={date} className="absolute -top-6 -right-3 size-[86px] rotate-12 opacity-90 drop-shadow-[0_1px_0_rgba(255,252,245,0.9)]" />
+        </figure>
+
+        <div>
+          <p className="text-[16px] leading-[1.5] text-ink-soft">
+            {today.rounds} quick rounds, {perRound} seconds each. Name all you can; rare answers climb the trail faster.
+          </p>
+          <ol className="mt-2.5 flex flex-wrap gap-1.5" aria-label="Today’s rounds">
+            {today.topics.map((t) => (
+              <li key={t.round} className="flex items-center gap-1.5 rounded-full bg-stamp py-[3px] pr-2.5 pl-[3px] text-[13.5px] font-medium text-ink shadow-[inset_0_0_0_1px_var(--color-paper-deep)]">
+                <span className="grid size-[22px] place-items-center rounded-full bg-lagoon text-[11.5px] font-bold text-white">{t.round}</span>
+                {topicLabel(t.prompt, country)}
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div className="flex flex-col gap-2.5">
+          <PrimaryLink href={GAME_URL} icon={finished ? undefined : <PlayIcon />}>
+            {finished ? 'See your journey' : today.status === 'in_progress' ? 'Continue your journey' : 'Start today’s journey'}
+          </PrimaryLink>
+          <p className="text-center text-[14px] text-ink-soft">
+            {finished && v
+              ? v.title
+              : players > 0
+                ? `${players.toLocaleString('en-IN')} ${players === 1 ? 'traveller' : 'travellers'} played today`
+                : 'Free, daily, no sign-up needed.'}
           </p>
         </div>
+      </section>
 
-        <div className="flex w-full flex-col gap-2.5">
-          <PrimaryLink href={GAME_URL} icon={<PlayIcon />}>
-            {played ? `See your ${country} stamp` : today.status === 'in_progress' ? `Continue in ${country}` : `Light up ${country}`}
-          </PrimaryLink>
-          <p className="text-center text-[13px] text-ink-soft">No sign-up needed</p>
-        </div>
-      </div>
+      <TodayBoard board={board} country={country} />
     </main>
   );
 }

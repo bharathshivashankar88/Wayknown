@@ -9,7 +9,7 @@ Full product documents (owner's Claude docs):
 1. **Result screen.** Stage reached on the trail, the stamp inked with the day's rarity tier, the rarest answer called out, total light. Two actions: share the stamp, challenge a friend.
 2. **Share card.** A 1080×1350 image of the stamp with date, country, stage and score, made in the browser (canvas). The link opens the same day's journey with "Beat my Insider in Japan".
 3. **Anonymous sign-in** replaces the demo login; optional account later to keep the passport across devices.
-4. **Stages on the server** so shared results can be trusted.
+4. ~~Stages on the server~~ (done, with the daily board).
 5. **Second and third countries** once the owner supplies art.
 
 ## Next: the collection

@@ -71,7 +71,13 @@ export type Journey = {
 
 export type RoundStart = { play_id: number; round: number; started_at: string; seconds: number; finished: boolean };
 
-export type JourneySummary = Journey & { find_count: number; answer_count: number; points: number };
+export type JourneySummary = Journey & {
+  find_count: number;
+  answer_count: number;
+  points: number;
+  /** Stage the server awarded, 0 (Newcomer) to 4 (Wayfinder). */
+  stage: number;
+};
 
 export type TodayJourney = {
   journey_id: number;
@@ -81,11 +87,24 @@ export type TodayJourney = {
   rounds: number;
   seconds: number;
   first_prompt: string;
+  topics: { round: number; category: string; prompt: string }[];
   status: 'new' | 'in_progress' | 'finished';
+};
+
+/** How today's travellers did. `me` and `rarest` appear only once this player has finished. */
+export type Board = {
+  play_date: string;
+  players: number;
+  top_points: number | null;
+  /** Players who reached each stage or higher, Newcomer to Wayfinder. */
+  reached: number[];
+  me: { points: number; stage: number; find_count: number; rank: number; beat_pct: number | null } | null;
+  rarest: { answer: string; prompt: string; players: number } | null;
 };
 
 export const todayJourney = () => rpc<TodayJourney>('today_journey');
 export const startJourney = () => rpc<Journey>('start_journey');
 export const startRound = (journeyPlayId: number, round: number) =>
   rpc<RoundStart>('start_round', { p_journey_play: journeyPlayId, p_round: round });
+export const todayBoard = () => rpc<Board>('today_board');
 export const finishJourney = (journeyPlayId: number) => rpc<JourneySummary>('finish_journey', { p_journey_play: journeyPlayId });
