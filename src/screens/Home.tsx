@@ -41,10 +41,10 @@ export function Home() {
       </header>
 
       {/* Above the fold: what this is, today's country, and the way in */}
-      <section className="flex min-h-[calc(100dvh-72px)] flex-col justify-center gap-[clamp(10px,2dvh,22px)] py-2">
+      <section className="flex min-h-[calc(100dvh-72px)] flex-col justify-center gap-[clamp(10px,2.2dvh,22px)] py-2">
         <div>
           <p className="display text-[17px] text-coral-deep italic">{todayLabel()}’s travel quiz</p>
-          <h1 className="display mt-1 text-balance text-[clamp(30px,4.6dvh,40px)] leading-[1.05] text-ink">
+          <h1 className="display mt-1 text-balance text-[clamp(28px,4.6dvh,40px)] leading-[1.05] text-ink">
             How well do you know {country}?
           </h1>
         </div>
@@ -55,12 +55,12 @@ export function Home() {
               <img
                 src={hero.src}
                 alt={`A painted journey through ${country}`}
-                className="h-[clamp(128px,25dvh,250px)] w-full object-cover"
+                className="h-[clamp(120px,27dvh,250px)] w-full object-cover"
                 style={{ objectPosition: hero.position }}
                 fetchPriority="high"
               />
             ) : (
-              <div className="grid h-[clamp(128px,25dvh,250px)] place-items-center bg-dusk">
+              <div className="grid h-[clamp(120px,27dvh,250px)] place-items-center bg-dusk">
                 <span className="display text-[28px] text-stamp">{country}</span>
               </div>
             )}
@@ -69,13 +69,13 @@ export function Home() {
         </figure>
 
         <div>
-          <p className="text-[16px] leading-[1.5] text-ink-soft">
-            {today.rounds} quick rounds, {perRound} seconds each. Name all you can; rare answers climb the trail faster.
+          <p className="text-[16px] leading-[1.5] text-ink-soft [@media(max-height:700px)]:text-[15px] [@media(max-height:700px)]:leading-[1.4]">
+            Name as many things from {country} as you can: {today.rounds} rounds, {perRound} seconds each. Rare answers climb the trail faster.
           </p>
-          <ol className="mt-2.5 flex flex-wrap gap-1.5" aria-label="Today’s rounds">
+          <ol className="mt-3 flex flex-wrap gap-2 [@media(max-height:700px)]:mt-2 [@media(max-height:700px)]:gap-1.5" aria-label="Today’s rounds">
             {today.topics.map((t) => (
-              <li key={t.round} className="flex items-center gap-1.5 rounded-full bg-stamp py-[3px] pr-2.5 pl-[3px] text-[13.5px] font-medium text-ink shadow-[inset_0_0_0_1px_var(--color-paper-deep)]">
-                <span className="grid size-[22px] place-items-center rounded-full bg-lagoon text-[11.5px] font-bold text-white">{t.round}</span>
+              <li key={t.round} className="flex items-center gap-1.5 rounded-full bg-stamp py-1 pr-3 pl-1 text-[14px] font-medium [@media(max-height:700px)]:py-[2px] [@media(max-height:700px)]:pr-2.5 [@media(max-height:700px)]:pl-[2px] [@media(max-height:700px)]:text-[13px] text-ink shadow-[inset_0_0_0_1px_var(--color-paper-deep)]">
+                <span className="grid size-6 place-items-center rounded-full bg-lagoon text-[12px] [@media(max-height:700px)]:size-5 [@media(max-height:700px)]:text-[11px] font-bold text-white">{t.round}</span>
                 {topicLabel(t.prompt, country)}
               </li>
             ))}
@@ -90,7 +90,7 @@ export function Home() {
             {finished && v
               ? v.title
               : players > 0
-                ? `${players.toLocaleString('en-IN')} ${players === 1 ? 'traveller' : 'travellers'} played today`
+                ? `${players.toLocaleString('en-IN')} ${players === 1 ? 'traveller has' : 'travellers have'} played today. No sign-up needed.`
                 : 'Free, daily, no sign-up needed.'}
           </p>
         </div>
