@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 
 import { Button, Page } from './components/ui';
-import { getDaily, getPassport, type Daily, type PassportCountry, type Run } from './lib/api';
+import { exploredBy, getDaily, getPassport, type Daily, type PassportCountry, type Run } from './lib/api';
 import { ACCOUNTS } from './lib/brand';
 import { countryArt } from './lib/countries';
 import { Home } from './screens/Home';
@@ -11,7 +11,7 @@ import { Profile } from './screens/Profile';
 import { Ranking } from './screens/Ranking';
 import { Share } from './screens/Share';
 
-/** Hash routes keep every screen working on static hosting: #/, #/play, #/play/again, #/ranking, #/ranking/week, #/ranking/world, #/passport, #/passport/been, #/profile, #/share, #/share/stamp, #/share/last */
+/** Hash routes keep every screen working on static hosting: #/, #/play, #/play/again, #/ranking, #/ranking/week, #/ranking/world, #/passport, #/passport/been, #/profile, #/share, #/share/map, #/share/last */
 const subscribe = (cb: () => void) => {
   window.addEventListener('hashchange', cb);
   return () => window.removeEventListener('hashchange', cb);
@@ -62,10 +62,10 @@ export default function App() {
   if (route.startsWith('/passport')) return <Passport passport={passport} been={route.endsWith('/been')} />;
   if (route.startsWith('/ranking')) {
     const board = route.endsWith('/world') ? 'world' : route.endsWith('/week') ? 'week' : 'today';
-    return <Ranking key={board} board={board} country={daily.country} iso={daily.country_iso} />;
+    return <Ranking key={board} board={board} country={daily.country} iso={daily.country_iso} explored={daily.run?.finished ? exploredBy(daily.run) : undefined} />;
   }
   if (route.startsWith('/share/last') || (route.startsWith('/share') && daily.run?.finished)) {
-    const view = route.endsWith('/last') ? 'last' : route.endsWith('/stamp') ? 'stamp' : 'postcard';
+    const view = route.endsWith('/last') ? 'last' : route.endsWith('/map') ? 'map' : 'stamp';
     return <Share key={view} daily={daily} view={view} />;
   }
   if (route.startsWith('/play')) {

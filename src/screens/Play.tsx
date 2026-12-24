@@ -88,6 +88,7 @@ export function Play({ daily, practice, onRun }: Props) {
 
   // A stamp just won is still in the player's hand: it joins the row on Continue
   const counts = stampsOf(run).map((n, i) => n - (settled && reply?.stamp === i + 1 ? 1 : 0));
+  const best = Math.max(0, ...(run?.questions.map((q) => q.stamp ?? 0) ?? []));
   // How much height everything but the map needs, so the map takes what is left
   const rest = finished ? '520px' : '466px';
   return (
@@ -95,9 +96,13 @@ export function Play({ daily, practice, onRun }: Props) {
       <div className={`screen ${finished ? '' : 'playing'}`} style={{ ['--rest' as string]: rest }}>
         <div>
           <h1 className={`country-title font-serif text-[34px] leading-none font-bold ${finished ? 'sr-only' : ''}`}>{daily.country}</h1>
-          <div className="map-box">
-            <MapGrid art={art} explored={exploredBy(run)} next={words && !settled && !finished ? round : undefined} missed={reply?.status === 'missed' ? round : undefined} />
-          </div>
+          {finished && best > 0 ? (
+            <Won art={art} level={best} run={run!} />
+          ) : (
+            <div className="map-box">
+              <MapGrid art={art} explored={exploredBy(run)} next={words && !settled && !finished ? round : undefined} missed={reply?.status === 'missed' ? round : undefined} />
+            </div>
+          )}
           <StampRow art={art} counts={counts} />
         </div>
 
@@ -231,6 +236,26 @@ function Result({ reply, art, children }: { reply: Reply; art: CountryArt; child
   );
 }
 
+/** The end of a game: the rarest stamp of the day, with the map as a small keepsake beside it. */
+function Won({ art, level, run }: { art: CountryArt; level: number; run: Run }) {
+  const stamp = art.stamps[level - 1];
+  return (
+    <div className="won">
+      <img src={stamp.src} alt={`${stamp.name} stamp`} className="lands won-stamp" style={{ aspectRatio: '560 / 1130' }} />
+      <div className="arrives flex min-w-0 flex-col items-center text-center">
+        <p className="font-serif text-[clamp(27px,8vw,52px)] leading-none font-bold" style={{ color: LEVELS[level - 1].colour }}>
+          {LEVELS[level - 1].name}
+        </p>
+        <p className="mt-1 mb-3 text-[16px] min-[860px]:text-[19px]">your rarest stamp today</p>
+        <div className="won-map">
+          <MapGrid art={art} explored={exploredBy(run)} />
+        </div>
+        <p className="mt-1.5 text-[14px] text-navy-soft">{run.score} of 5 found</p>
+      </div>
+    </div>
+  );
+}
+
 function Finished({ daily, run }: { daily: Daily; run: Run }) {
   const [place, setPlace] = useState('');
   useEffect(() => {
@@ -258,7 +283,7 @@ function Finished({ daily, run }: { daily: Daily; run: Run }) {
         <ButtonLink href="#/">Back to home</ButtonLink>
       ) : (
         <>
-          <ButtonLink href="#/share">Share postcard</ButtonLink>
+          <ButtonLink href="#/share">Share your stamp</ButtonLink>
           <ButtonLink href="#/ranking" outline>
             See the ranking
           </ButtonLink>

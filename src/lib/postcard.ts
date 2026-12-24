@@ -1,6 +1,6 @@
 import { BRAND, LINK_TEXT, TAGLINE } from './brand';
 import type { DayResult } from './api';
-import type { CountryArt } from './countries';
+import { LEVELS, type CountryArt } from './countries';
 import { COLUMNS, ROWS, squaresOf } from './grid';
 import { describe } from './result';
 
@@ -53,6 +53,19 @@ function card() {
   return { x, c, text, shadow, done };
 }
 
+/** The map as in the game: squares in colour where a question was answered. */
+function drawGrid(x: CanvasRenderingContext2D, colour: HTMLImageElement, faded: HTMLImageElement, explored: number[], left: number, top: number, w: number, h: number, between: number) {
+  const open = new Set(explored.flatMap(squaresOf));
+  const tw = (w - between * (COLUMNS - 1)) / COLUMNS;
+  const th = (h - between * (ROWS - 1)) / ROWS;
+  for (let i = 0; i < COLUMNS * ROWS; i++) {
+    const [col, row] = [i % COLUMNS, Math.floor(i / COLUMNS)];
+    const img = open.has(i) ? colour : faded;
+    const [iw, ih] = [img.width / COLUMNS, img.height / ROWS];
+    x.drawImage(img, col * iw, row * ih, iw, ih, left + col * (tw + between), top + row * (th + between), tw, th);
+  }
+}
+
 /** Draws the postcard in the browser. The same picture is previewed, shared and saved. */
 export async function drawPostcard(art: CountryArt, day: { explored: number[]; counts: number[]; points: number }): Promise<Blob> {
   const { x, c, text, shadow, done } = card();
@@ -71,16 +84,7 @@ export async function drawPostcard(art: CountryArt, day: { explored: number[]; c
   const sw = (sh * 560) / 1130;
   const mx = (W - mw - 22 - sw) / 2;
   const my = 160;
-  const open = new Set(day.explored.flatMap(squaresOf));
-  const between = 7;
-  const tw = (mw - between * (COLUMNS - 1)) / COLUMNS;
-  const th = (mh - between * (ROWS - 1)) / ROWS;
-  for (let i = 0; i < COLUMNS * ROWS; i++) {
-    const [col, row] = [i % COLUMNS, Math.floor(i / COLUMNS)];
-    const img = open.has(i) ? colour : faded;
-    const [iw, ih] = [img.width / COLUMNS, img.height / ROWS];
-    x.drawImage(img, col * iw, row * ih, iw, ih, mx + col * (tw + between), my + row * (th + between), tw, th);
-  }
+  drawGrid(x, colour, faded, day.explored, mx, my, mw, mh, 7);
 
   stamps.forEach((img, i) => {
     const y = my + i * (sh + gap);
@@ -108,26 +112,48 @@ export async function drawPostcard(art: CountryArt, day: { explored: number[]; c
   return done();
 }
 
-/** The day's rarest stamp, cancelled with a postmark that says how the player ranked. */
-export async function drawStamp(art: CountryArt, r: DayResult): Promise<Blob> {
-  const [img] = await Promise.all([load(art.stamps[(r.stamp ?? 1) - 1].src), fonts()]);
+/**
+ * The picture players share: the rarest stamp of the day, large, with its level and a postmark for their rank.
+ * The map is a small detail in the corner, when we know which squares are open.
+ */
+export async function drawStamp(art: CountryArt, r: DayResult, explored?: number[]): Promise<Blob> {
+  const [img, colour, faded] = await Promise.all([load(art.stamps[(r.stamp ?? 1) - 1].src), explored && load(art.colour), explored && load(art.faded), fonts()]);
   const { x, c, text, shadow, done } = card();
   const { big, small, ink } = describe(r);
 
-  x.save();
-  x.translate(W / 2 - 70, 612);
-  x.rotate(-0.035);
-  const h = 900;
+  // the stamp, as tall as the card allows
+  const h = 960;
   const w = (h * img.width) / img.height;
+  x.save();
+  x.translate(100 + w / 2, 660);
+  x.rotate(-0.03);
   if (!r.stamp) x.globalAlpha = 0.25;
   shadow(true);
   x.drawImage(img, -w / 2, -h / 2, w, h);
   shadow(false);
   x.restore();
 
+  // its level, in the level's own colour
+  const right = 805;
+  const level = r.stamp ? LEVELS[r.stamp - 1].name : 'No stamp';
+  const fit = (t: string, max: number, from: number, face: string) => {
+    let px = from;
+    do x.font = `${face.replace('#', String(px))}`;
+    while (x.measureText(t).width > max && (px -= 2));
+    return x.font;
+  };
+  x.textAlign = 'center';
+  text(level, right, 268, fit(level, 390, 92, `700 #px ${serif}`), r.stamp ? c(level.toLowerCase()) : c('navy-soft'));
+  text(r.stamp ? `${art.name} stamp` : 'today', right, 322, `600 38px ${sans}`, c('navy'));
+  text(`${r.points} points`, right, 408, `700 56px ${serif}`, c('navy'));
+
+  if (explored && colour && faded) {
+    drawGrid(x, colour, faded, explored, right - 110, 452, 220, 258, 3);
+  }
+
   // the postmark: a paper disc so it reads on any picture, two rings, words around
   x.save();
-  x.translate(W / 2 + 212, 830);
+  x.translate(right - 22, 945);
   x.rotate(-0.16);
   const R = 208;
   x.globalAlpha = 0.93;
@@ -174,8 +200,7 @@ export async function drawStamp(art: CountryArt, r: DayResult): Promise<Blob> {
   x.restore();
 
   x.textAlign = 'center';
-  text(r.name, W / 2, 1168, `700 58px ${serif}`, c('navy'));
-  text(`${r.points} points in ${art.name}`, W / 2, 1222, `600 38px ${sans}`, c('navy'));
-  text(LINK_TEXT, W / 2, 1277, `600 32px ${sans}`, c('navy-soft'));
+  text(r.name, W / 2, 1232, `700 52px ${serif}`, c('navy'));
+  text(LINK_TEXT, W / 2, 1284, `600 32px ${sans}`, c('navy-soft'));
   return done();
 }

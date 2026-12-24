@@ -26,7 +26,7 @@ Matching ignores accents, case and punctuation, accepts aliases, and forgives sm
 
 `today`: points in today's country. `week`: the best two days since Monday, added up, so someone who only plays at weekends can still win. `world`: best day in each country, added up. Ties share a rank. Names are drawn by the server ("Roaming Otter 62"): players can swap but never type one, so there is nothing to moderate and no personal detail to leak. Visited countries are shown beside a name but earn no points, because nobody can check them.
 
-**The rank stamp** (`day_result`, `lib/postcard.ts`): the day's rarest stamp with a postmark. Winner (red), top 10% (gold), 25% (silver), 50% (bronze), otherwise Explorer (navy). With fewer than 20 players it says "3rd of 8" instead. It can be shared at once as "so far"; the final one waits on Home the next day until it is opened.
+**What players share** (`day_result`, `lib/postcard.ts`): the day's rarest stamp, large, with its level name and a postmark for their rank. The map is only a small detail on it; a full map picture is the second choice on the Share page. Winner (red), top 10% (gold), 25% (silver), 50% (bronze), otherwise Explorer (navy). With fewer than 20 players it says "3rd of 8" instead. It can be shared at once as "so far"; the final one waits on Home the next day until it is opened.
 
 ## Calls players may make
 

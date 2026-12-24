@@ -5,7 +5,7 @@ import { getDayResult, getRankings, newName, type RankBoard, type RankRow, type 
 import { countryArt } from '../lib/countries';
 import { drawStamp } from '../lib/postcard';
 
-export function Ranking({ board, country, iso }: { board: RankBoard; country: string; iso: string }) {
+export function Ranking({ board, country, iso, explored }: { board: RankBoard; country: string; iso: string; explored?: number[] }) {
   const [data, setData] = useState<Rankings | null>(null);
   const [failed, setFailed] = useState(false);
   const [naming, setNaming] = useState(false);
@@ -76,7 +76,7 @@ export function Ranking({ board, country, iso }: { board: RankBoard; country: st
             </>
           )}
         </section>
-        {data && <Mine data={data} iso={iso} country={country} onRename={rename} naming={naming} />}
+        {data && <Mine data={data} explored={explored?.join() ?? ''} iso={iso} country={country} onRename={rename} naming={naming} />}
       </div>
     </Page>
   );
@@ -114,13 +114,13 @@ function Podium({ rows, picture }: { rows: RankRow[]; picture: string }) {
 }
 
 /** The player's own side: today's stamp with its rank, how close the next place is, and what's coming. */
-function Mine({ data, iso, country, onRename, naming }: { data: Rankings; iso: string; country: string; onRename: () => void; naming: boolean }) {
+function Mine({ data, explored, iso, country, onRename, naming }: { data: Rankings; explored: string; iso: string; country: string; onRename: () => void; naming: boolean }) {
   const [card, setCard] = useState('');
   useEffect(() => {
     let url = '';
     let gone = false;
     getDayResult(true)
-      .then((r) => (r && !gone ? drawStamp(countryArt(iso)!, r) : null))
+      .then((r) => (r && !gone ? drawStamp(countryArt(iso)!, r, explored.split(',').filter(Boolean).map(Number)) : null))
       .then((blob) => {
         if (!blob || gone) return;
         url = URL.createObjectURL(blob);
@@ -131,13 +131,13 @@ function Mine({ data, iso, country, onRename, naming }: { data: Rankings; iso: s
       gone = true;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [iso, data.name]);
+  }, [iso, explored, data.name]);
 
   const above = data.me && data.top.filter((r) => r.points > data.me!.points).at(-1);
   return (
     <aside aria-label="You" className="mine">
       {card ? (
-        <a href="#/share/stamp" className="turns block w-[min(66%,250px)] shrink-0 drop-shadow-[0_6px_14px_rgba(70,45,10,0.25)] min-[860px]:w-[min(100%,300px)]">
+        <a href="#/share" className="turns block w-[min(66%,250px)] shrink-0 drop-shadow-[0_6px_14px_rgba(70,45,10,0.25)] min-[860px]:w-[min(100%,300px)]">
           <img src={card} alt={`Your stamp from ${country} today, with your rank. Open to share.`} className="aspect-[4/5] w-full rounded-lg" />
         </a>
       ) : (
@@ -148,7 +148,7 @@ function Mine({ data, iso, country, onRename, naming }: { data: Rankings; iso: s
           {!data.me ? 'Your place is waiting' : above ? `${above.points - data.me.points + 1} more points to pass ${above.name}` : data.players > 1 ? 'You’re in the lead' : 'You’re first on the board'}
         </p>
         <Next country={country} />
-        <ButtonLink href={card ? '#/share/stamp' : '#/play'} className="mt-3">
+        <ButtonLink href={card ? '#/share' : '#/play'} className="mt-3">
           {card ? 'Share your stamp' : 'Play today'}
         </ButtonLink>
         <p className="mt-3 text-[16px]">

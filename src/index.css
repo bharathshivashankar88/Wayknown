@@ -181,6 +181,34 @@
   }
 }
 
+/* The end of a game: the stamp large, the map small */
+.won {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 5vw, 56px);
+  padding-block: 6px;
+}
+.won-stamp {
+  height: clamp(190px, calc(100dvh - 526px), 660px);
+  width: auto;
+  flex-shrink: 0;
+  rotate: -2.5deg;
+  filter: drop-shadow(0 8px 12px rgb(70 45 10 / 0.35));
+}
+.won-map {
+  width: clamp(84px, 13dvh, 150px);
+}
+.won-map .map-grid {
+  width: 100%;
+  gap: 2px;
+}
+@media (min-width: 860px) {
+  .won-stamp {
+    height: clamp(320px, calc(100dvh - 270px), 760px);
+  }
+}
+
 .country-title {
   margin-bottom: 10px;
 }

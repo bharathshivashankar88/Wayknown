@@ -32,7 +32,7 @@ export function Home({ daily }: { daily: Daily }) {
           </div>
           {run?.finished ? (
             <>
-              <ButtonLink href="#/share">Share postcard</ButtonLink>
+              <ButtonLink href="#/share">Share your stamp</ButtonLink>
               <TextLink href="#/play/again" className="-my-1.5">
                 Play again for fun
               </TextLink>

@@ -3,13 +3,13 @@ import { useEffect, useState } from 'react';
 import { Button, Page, Rule, Switch, TextLink } from '../components/ui';
 import { exploredBy, getDayResult, stampsOf, type Daily, type DayResult } from '../lib/api';
 import { BRAND, LINK, TAGLINE } from '../lib/brand';
-import { countryArt } from '../lib/countries';
+import { countryArt, LEVELS } from '../lib/countries';
 import { drawPostcard, drawStamp } from '../lib/postcard';
 import { describe, markSeen } from '../lib/result';
 
-export type ShareView = 'postcard' | 'stamp' | 'last';
+export type ShareView = 'stamp' | 'map' | 'last';
 
-/** Two pictures of today, the whole map or the stamp with its postmark, and the last finished day's result. */
+/** The stamp comes first; the whole map is there for those who want it. `last` is the final result of an earlier day. */
 export function Share({ daily, view }: { daily: Daily; view: ShareView }) {
   const [card, setCard] = useState<{ blob: Blob; url: string } | null>(null);
   const [result, setResult] = useState<DayResult | null>(null);
@@ -22,12 +22,12 @@ export function Share({ daily, view }: { daily: Daily; view: ShareView }) {
     let url = '';
     let gone = false;
     const draw = async () => {
-      if (view === 'postcard') return drawPostcard(countryArt(daily.country_iso)!, JSON.parse(key));
+      if (view === 'map') return drawPostcard(countryArt(daily.country_iso)!, JSON.parse(key));
       const r = await getDayResult(view === 'stamp');
       if (!r) throw new Error('no result');
       if (r.final) markSeen(r);
       if (!gone) setResult(r);
-      return drawStamp(countryArt(r.country_iso)!, r);
+      return drawStamp(countryArt(r.country_iso)!, r, view === 'stamp' && key ? JSON.parse(key).explored : undefined);
     };
     draw()
       .then((blob) => {
@@ -44,12 +44,12 @@ export function Share({ daily, view }: { daily: Daily; view: ShareView }) {
 
   const said = result && describe(result);
   const line = said
-    ? `${art.name}: ${said.big} ${said.small}, ${result.points} points.`
+    ? `${result.stamp ? `I earned the ${LEVELS[result.stamp - 1].name} ${art.name} stamp. ` : `${art.name}: `}${said.big} ${said.small}, ${result.points} points.`
     : `${art.name} ${run?.score}/${daily.questions}, ${run?.points} points.`;
 
   async function share() {
     if (!card) return;
-    const file = new File([card.blob], `${BRAND}-${art.name.toLowerCase()}${view === 'postcard' ? '' : '-stamp'}.png`, { type: 'image/png' });
+    const file = new File([card.blob], `${BRAND}-${art.name.toLowerCase()}${view === 'map' ? '' : '-stamp'}.png`, { type: 'image/png' });
     const text = `${line} ${TAGLINE} ${LINK}`;
     if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
       try {
@@ -79,21 +79,21 @@ export function Share({ daily, view }: { daily: Daily; view: ShareView }) {
     <Page>
       <div className="mx-auto flex w-full max-w-[460px] flex-1 flex-col gap-3">
         <Rule as="h1" className="font-serif text-[23px] italic">
-          {view === 'last' && result ? `Result for ${new Date(`${result.date}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : 'Share your journey'}
+          {view === 'last' && result ? `Result for ${new Date(`${result.date}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : view === 'map' ? 'Your map' : 'Your stamp'}
         </Rule>
         {view !== 'last' && (
           <Switch
             options={[
-              { href: '#/share', name: 'Postcard', on: view === 'postcard' },
-              { href: '#/share/stamp', name: 'Rank stamp', on: view === 'stamp' },
+              { href: '#/share', name: 'My stamp', on: view === 'stamp' },
+              { href: '#/share/map', name: 'My map', on: view === 'map' },
             ]}
           />
         )}
         <div className="mx-auto aspect-[4/5] w-[min(100%,calc(48dvh*0.8))]">
-          {card && <img src={card.url} alt={`${view === 'postcard' ? 'Postcard' : 'Stamp'}: ${line}`} className="size-full" />}
+          {card && <img src={card.url} alt={`${view === 'map' ? 'Map' : 'Stamp'}: ${line}`} className="size-full" />}
         </div>
         <Button onClick={share} disabled={!card}>
-          {view === 'postcard' ? 'Share postcard' : 'Share stamp'}
+          {view === 'map' ? 'Share my map' : 'Share my stamp'}
         </Button>
         <Button outline onClick={copy}>
           Copy link
