@@ -7,22 +7,21 @@ Work through the phases in order. One phase per Claude Code session, one branch 
 Already solid: the server owns timing, matching, scoring and levels; answer lists never reach the browser; RLS is on for every table; every schema change is a migration file.
 
 Not safe for the public yet:
-- everyone falls back to one shared demo account, whose password is in this public repo and its history
 - one database serves both testing and real players, with no backups on the free plan
 - no automated tests; a bug can reach players on any push to `main`
 - no rate limits of our own on game calls, no error reporting, no way to delete an account
 
 ## Phase 1: Accounts
 
-Built on the `accounts` branch: the profile page (`src/screens/Profile.tsx`), saving with Google (`src/lib/supabase.ts`, `src/lib/returning.ts`), sign out, delete, and migration `20261224200000_accounts_security.sql` (no table rights for players, daily limits, profile functions). It must be applied before the branch is merged.
+Live: the profile page (`src/screens/Profile.tsx`), saving with Google (`src/lib/supabase.ts`, `src/lib/returning.ts`), sign out, delete, and migration `20261224200000_accounts_security.sql` (no table rights for players, daily limits, profile functions).
 
-Still open: owner switches on anonymous sign-ins, manual linking and Google; then remove the demo fallback and user. Emailed codes wait for our own domain (Supabase's built-in email only reaches the project's team, 2 an hour). Turnstile comes before launch. Known gap: someone can sign out and play the same day again as a new traveller.
+Still open: owner sets up Google sign-in; then delete the old demo user. Emailed codes wait for our own domain (Supabase's built-in email only reaches the project's team, 2 an hour). Turnstile comes before launch. Known gap: someone can sign out and play the same day again as a new traveller.
 
 - Anonymous sign-in for every new visitor (owner turns it on in the dashboard), with Cloudflare Turnstile.
 - "Save my stamps": link the anonymous user to Google or an emailed code, keeping the same user id and all stamps. No passwords.
 - Signing in on a second device; what happens when that device already has anonymous plays (keep the saved account's plays, never merge two scores for one day).
 - Sign out, and delete my account and data.
-- Remove the demo fallback, `VITE_DEMO_*`, and the demo user.
+- Delete the old demo user (`demo@wayknown.app`) from the database. Its password is in this repo's history; the app no longer uses it.
 
 Done when: two devices are two players on the board; an anonymous player can save their stamps and see them on another device; no credentials remain in the repo.
 

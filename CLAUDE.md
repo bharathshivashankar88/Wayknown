@@ -24,7 +24,7 @@ npm run build      # tsc -b && vite build; must pass before every commit
 npm run preview    # serve the production build
 ```
 
-`.env` holds the Supabase URL, the publishable key and a demo login (see "Known shortcuts").
+`.env` holds the Supabase URL, and the publishable key. Both are meant to be public.
 
 ## Layout
 
@@ -72,7 +72,6 @@ The owner makes all illustrations and drops them in. Do not generate or redraw a
 
 ## Known shortcuts (fix before public beta)
 
-- Demo auto-login: `ensureSession()` tries anonymous sign-in, then falls back to `VITE_DEMO_EMAIL` / `VITE_DEMO_PASSWORD`, which sit in the public repo. Once anonymous sign-ins are switched on in Supabase, remove the fallback and rotate the demo password.
 - The Japan art was cut from mockups, so it is soft on large screens. Replace it with full-size originals.
 
 ## What to build next

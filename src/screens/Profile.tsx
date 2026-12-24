@@ -170,7 +170,10 @@ export function Profile() {
 
         <Block title="What we keep">
           <p className="text-[16px] leading-snug text-navy-soft">
-            Your answers, stamps, home country and the countries you tick. If you save with Google, also your email address and the name and photo Google sends. Other players see only your traveller name, points and how many countries you’ve visited.
+            Your answers, stamps, home country and the countries you tick. If you save with Google, also your email address and the name and photo Google sends. Other players see only your traveller name, points and how many countries you’ve visited.{' '}
+            <a href={`${import.meta.env.BASE_URL}privacy.html`} className="font-semibold text-teal underline underline-offset-4">
+              Privacy
+            </a>
           </p>
           {!me.shared && (
             <button type="button" onClick={() => removing.current?.showModal()} className="mt-1 min-h-11 text-[16px] font-semibold text-red-deep underline-offset-4 hover:underline">

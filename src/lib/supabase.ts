@@ -6,14 +6,10 @@ const KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
 // PKCE: after Google, only a one-time code comes back in the address, never the session itself
 export const supabase = createClient(URL_, KEY, { auth: { flowType: 'pkce' } });
 
-const DEMO_EMAIL = import.meta.env.VITE_DEMO_EMAIL as string | undefined;
-
 /**
  * Every visitor plays as their own anonymous traveller, so today's board ranks real people.
- * The session is kept in this browser, so the same phone or laptop stays the same player.
- *
- * Fallback for previews: if anonymous sign-in is switched off in Supabase, the shared demo
- * account is used instead (every visitor then counts as one player).
+ * The session is kept in this browser, so the same phone or laptop stays the same player
+ * until they save their passport with Google.
  */
 let ready: Promise<void> | null = null;
 export function ensureSession(): Promise<void> {
@@ -27,16 +23,9 @@ export function ensureSession(): Promise<void> {
 async function signIn() {
   const { data } = await supabase.auth.getSession();
   const user = data.session?.user;
-  // Already a traveller of their own
-  if (user && user.email !== DEMO_EMAIL) return;
-
-  // New visitor, or someone still on the shared demo account: become an anonymous traveller
-  const anon = await supabase.auth.signInAnonymously();
-  if (!anon.error) return;
-
-  if (user) return; // keep the demo session they already have
-  if (!DEMO_EMAIL) throw anon.error;
-  const { error } = await supabase.auth.signInWithPassword({ email: DEMO_EMAIL, password: import.meta.env.VITE_DEMO_PASSWORD });
+  // Already a traveller of their own. Browsers still holding the old shared preview login get a new one.
+  if (user && (user.is_anonymous || user.app_metadata.providers?.includes('google'))) return;
+  const { error } = await supabase.auth.signInAnonymously();
   if (error) throw error;
 }
 
