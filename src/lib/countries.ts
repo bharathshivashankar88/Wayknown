@@ -38,16 +38,16 @@ export type CountryArt = {
 
 const base = `${import.meta.env.BASE_URL}art`;
 
-/** The open countries, each made from one painting (art/build_country.py). */
+/** The open countries. Five places when all are painted (art/build_covers.py), one until then (art/build_country.py). */
 const PACKS = [
-  { iso: 'IN', name: 'India', place: 'Taj Mahal', height: 874, line: 'Night trains, street food and a festival on every corner.' },
-  { iso: 'IT', name: 'Italy', place: 'Colosseum', height: 948, line: 'Emperors, painters, and nobody agrees about the pasta.' },
-  { iso: 'EG', name: 'Egypt', place: 'Giza', height: 881, line: 'Open a tomb, meet a god, then follow the smell of dinner.' },
-  { iso: 'BR', name: 'Brazil', place: 'Rio de Janeiro', height: 881, line: 'Something moves in the forest. Somewhere, a crowd roars.' },
-  { iso: 'MX', name: 'Mexico', place: 'Cholula', height: 876, line: 'Marigolds, midnight tacos and pyramids in the jungle.' },
+  { iso: 'IN', name: 'India', places: ['Taj Mahal', 'Hawa Mahal', 'Varanasi', 'Hampi', 'Root Bridges'], height: 1267, line: 'Night trains, street food and a festival on every corner.' },
+  { iso: 'IT', name: 'Italy', places: ['Colosseum', 'Venice', 'Manarola', 'Alberobello', 'Civita'], height: 1267, line: 'Emperors, painters, and nobody agrees about the pasta.' },
+  { iso: 'EG', name: 'Egypt', places: ['Giza', 'Karnak', 'Abu Simbel', 'Giza', 'Giza'], height: 1267, line: 'Open a tomb, meet a god, then follow the smell of dinner.' },
+  { iso: 'BR', name: 'Brazil', places: ['Rio de Janeiro'], height: 881, line: 'Something moves in the forest. Somewhere, a crowd roars.' },
+  { iso: 'MX', name: 'Mexico', places: ['Cholula'], height: 876, line: 'Marigolds, midnight tacos and pyramids in the jungle.' },
 ];
 
-const fromPainting = ({ iso, name, place, height }: (typeof PACKS)[number]): [string, CountryArt] => {
+const fromPainting = ({ iso, name, places, height }: (typeof PACKS)[number]): [string, CountryArt] => {
   const at = `${base}/${iso.toLowerCase()}`;
   return [
     iso,
@@ -64,7 +64,7 @@ const fromPainting = ({ iso, name, place, height }: (typeof PACKS)[number]): [st
       none: `${at}/stamp-0.webp`,
       teaser: [9, 10],
       stamps: [1, 2, 3, 4, 5].map((n) => ({
-        name: place,
+        name: places[n - 1] ?? places[0],
         src: `${at}/stamp-${n}.webp`,
         small: `${at}/stamp-${n}-small.webp`,
         scene: `${at}/scene-${n}.webp`,

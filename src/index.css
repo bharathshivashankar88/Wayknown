@@ -856,10 +856,11 @@ body:has(.flag, .wrapping) {
   animation-fill-mode: backwards;
 }
 
-/* A small stamp not earned yet: a pencil sketch on paper */
-.pale > img {
-  filter: grayscale(1) sepia(0.35) contrast(0.55) brightness(1.45);
-  opacity: 0.4;
+/* A small stamp not earned yet: only the paper of its level */
+.unprinted {
+  background: var(--paper) var(--ink);
+  background-size: 56%;
+  opacity: 0.3;
 }
 
 /* A stamp not earned yet */

@@ -1,4 +1,4 @@
-import { LEVELS, type CountryArt } from '../lib/countries';
+import { INKS, LEVELS, type CountryArt } from '../lib/countries';
 import { COLUMNS, ROWS, squaresOf } from '../lib/grid';
 
 /** The country under a grid of faded squares. Every right answer opens four of them. */
@@ -43,8 +43,9 @@ export function StampRow({ art, counts }: { art: CountryArt; counts: number[] })
     <ol className="stamp-row" aria-label={`Stamps of ${art.name}`}>
       {art.stamps.map((s, i) => (
         <li key={i} data-slot={i + 1} className="relative">
-          <div className="perforated pale aspect-square p-[9%]">
-            <img src={s.scene} alt={counts[i] ? '' : `${LEVELS[i].name}: ${s.name}, not earned`} className="size-full rounded-[3px]" />
+          <div className="perforated aspect-square p-[9%]">
+            {/* no picture and no name yet: a place can be the answer to a question */}
+            <div role="img" aria-label={counts[i] ? undefined : `${LEVELS[i].name}, not earned`} aria-hidden={counts[i] > 0} className="unprinted size-full rounded-[3px]" style={{ ['--ink' as string]: INKS[i], ['--paper' as string]: `url(${s.paper})` }} />
           </div>
           {counts[i] > 0 && (
             <div className="perforated lands absolute inset-0 p-[9%]">

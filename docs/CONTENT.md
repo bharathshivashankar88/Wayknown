@@ -15,3 +15,7 @@ Question banks hold the answers, and this repository is public: load new ones st
 ## Open countries from one painting
 
 With only one landscape stamp painting, `python3 art/build_country.py <iso>` makes everything a country needs (map, five level stamps, row pictures, "next time"). Add it to `PACKS` in `countries.ts`, a `flag.svg`, and load five questions with `pack = true` on the journey (private, straight into the database). When the owner paints a real map and five places, use `build_stamps.py` instead. Take the country's cities out of `lib/cities.ts`.
+
+## A country with its five paintings
+
+Save them as `art/<iso>/1.webp` to `5.webp` (1024 by 1536, no frame or text, Common to Legendary), add the five places in `art/build_covers.py` and `PACKS`, and run it. It makes the stamps, the cover, the map in squares and the row. A missing painting borrows the first. Do not run `build_country.py` for that country again. The places can be answers to its questions, so ask the "name a place" question first.

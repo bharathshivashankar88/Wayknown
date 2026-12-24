@@ -12,12 +12,14 @@ from build_stamps import GOLD, LEVELS, NONE, ROOT, W, H, pattern, uri
 JP = ['MOUNT FUJI', 'TOKYO TOWER', 'FUSHIMI INARI', 'SHIRAKAWA-GO', 'YAKUSHIMA']
 C = {
     'jp': ('日本', None, 'JAPAN', '#0f5c56', JP),
-    'in': ('भारत', 'D', 'INDIA', '#8c2f2a', ['TAJ MAHAL'] * 5),
-    'it': ('ITALIA', 'S', 'ITALY', '#2f5d34', ['COLOSSEUM'] * 5),
-    'eg': ('مصر', 'A', 'EGYPT', '#8a5a1c', ['GIZA'] * 5),
+    'in': ('भारत', 'D', 'INDIA', '#8c2f2a', ['TAJ MAHAL', 'HAWA MAHAL', 'VARANASI', 'HAMPI', 'ROOT BRIDGES']),
+    'it': ('ITALIA', 'S', 'ITALY', '#2f5d34', ['COLOSSEUM', 'VENICE', 'MANAROLA', 'ALBEROBELLO', 'CIVITA']),
+    'eg': ('مصر', 'A', 'EGYPT', '#8a5a1c', ['GIZA', 'KARNAK', 'ABU SIMBEL', 'GIZA', 'GIZA']),
     'br': ('BRASIL', 'S', 'BRAZIL', '#0d6b4d', ['RIO DE JANEIRO'] * 5),
     'mx': ('MÉXICO', 'S', 'MEXICO', '#1b5c70', ['CHOLULA'] * 5),
 }
+# where the cover picture starts on the first painting, from the top
+TOP = {'in': 330, 'it': 300, 'eg': 345}
 CREAM = '#f8ebd0'
 spokes = ''.join(f'<path d="M45 30L{45+8.6*math.cos(k*math.pi/12):.2f} {30+8.6*math.sin(k*math.pi/12):.2f}"/>' for k in range(24))
 FLAG = {  # 90 by 60
@@ -87,6 +89,16 @@ def level(iso, i, pic, kanji, empty=False):
 <text x="280" y="1049" text-anchor="middle" font-family="S" font-size="{24 if len(where) < 21 else 20}" font-weight="700" letter-spacing="1.200" fill="{words}">{where}</text></svg>'''
 
 
+def from_paintings(iso, full):
+    """The map in squares (the first painting), the row under it, and the paintings beside the stories."""
+    out = ROOT / 'public/art' / iso
+    big = full[0].crop((0, 215, 1024, 1416)).resize((1080, 1267), Image.LANCZOS)
+    big.save(out / 'colour.webp', quality=84, method=6)
+    Image.blend(ImageEnhance.Color(big).enhance(.32), Image.new('RGB', big.size, '#f6ead2'), .62).save(out / 'faded.webp', quality=74, method=6)
+    for k, f in enumerate(full, 1):
+        f.crop((100, 370, 924, 1194)).resize((220, 220), Image.LANCZOS).save(out / f'scene-{k}.webp', quality=84, method=6)
+
+
 def main():
     f = lambda p: base64.b64encode((ROOT / p).read_bytes()).decode()
     css = ''.join(f"@font-face{{font-family:{n};font-weight:200 900;src:url(data:font/woff2;base64,{f(p)})}}" for n, p in (('S', 'node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2'), ('D', 'art/fonts/devanagari.woff2'), ('A', 'art/fonts/arabic.woff2')))
@@ -110,6 +122,13 @@ def main():
                 pics = [Image.open(ROOT / f'art/jp/original-{k}.webp').convert('RGB').crop((66, 176, 494, 900)) for k in range(1, 6)]
                 # the full painting stays visible: the banner sits over its sky, the flag over its foot
                 front = Image.open(ROOT / 'art/jp/original-1.webp').convert('RGB').crop((66, 215, 494, 576))
+            elif (ROOT / f'art/{iso}/1.webp').exists():
+                # five paintings of 1024 by 1536; a level without one yet borrows the first
+                art = [ROOT / f'art/{iso}/{k}.webp' for k in range(1, 6)]
+                full = [Image.open(a if a.exists() else art[0]).convert('RGB') for a in art]
+                pics = [f.crop((0, 93, 1024, 1443)) for f in full]
+                front = full[0].crop((0, TOP[iso], 1024, TOP[iso] + 864))
+                from_paintings(iso, full)
             else:
                 src = Image.open(ROOT / f'art/{iso}/stamp.webp').convert('RGB'); sw, sh = src.size
                 big = src.crop((24, 22, sw - 26, sh - 28)); big = big.resize((big.width * 2, big.height * 2), Image.LANCZOS).filter(ImageFilter.UnsharpMask(2.2, 70, 2))
