@@ -41,7 +41,7 @@ src/
     maps.ts          per-country art: map, cover, opening order, six stamps
 public/scenes/<iso>/ art per country (webp)
 supabase/migrations/ every database change, in order
-docs/                DESIGN, GAME, CONTENT, ROADMAP
+docs/                DESIGN, GAME, CONTENT, ROADMAP, PRODUCTION (path to a public launch)
 ```
 
 ## Rules
