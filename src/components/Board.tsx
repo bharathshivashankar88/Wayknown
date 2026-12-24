@@ -2,8 +2,19 @@ import { LEVELS, type CountryArt } from '../lib/countries';
 import { COLUMNS, ROWS, squaresOf } from '../lib/grid';
 
 /** The country under a grid of faded squares. Every right answer opens four of them. */
-export function MapGrid({ art, explored, teaser = [] }: { art: CountryArt; explored: number[]; teaser?: number[] }) {
+type GridProps = {
+  art: CountryArt;
+  explored: number[];
+  teaser?: number[];
+  /** The question being asked: its four squares glow. */
+  next?: number;
+  /** The question just missed: its four squares rattle and stay shut. */
+  missed?: number;
+};
+export function MapGrid({ art, explored, teaser = [], next, missed }: GridProps) {
   const open = new Set([...explored.flatMap(squaresOf), ...teaser]);
+  const glowing = new Set(next ? squaresOf(next) : []);
+  const shut = new Set(missed ? squaresOf(missed) : []);
   return (
     <div
       role="img"
@@ -14,8 +25,11 @@ export function MapGrid({ art, explored, teaser = [] }: { art: CountryArt; explo
       {Array.from({ length: COLUMNS * ROWS }, (_, i) => {
         const backgroundPosition = `${((i % COLUMNS) * 100) / (COLUMNS - 1)}% ${(Math.floor(i / COLUMNS) * 100) / (ROWS - 1)}%`;
         return (
-          <span key={i} className="square" data-open={open.has(i)} style={{ backgroundImage: `url(${art.faded})`, backgroundPosition }}>
-            <span style={{ backgroundImage: `url(${art.colour})`, backgroundPosition, transitionDelay: `${(i % COLUMNS) * 110}ms` }} />
+          <span key={i} className="square" data-open={open.has(i)} data-next={glowing.has(i)} data-shut={shut.has(i)}>
+            <span style={{ transitionDelay: `${(i % COLUMNS) * 120}ms`, animationDelay: `${(i % COLUMNS) * 90}ms` }}>
+              <span className="face" style={{ backgroundImage: `url(${art.faded})`, backgroundPosition }} />
+              <span className="face back" style={{ backgroundImage: `url(${art.colour})`, backgroundPosition }} />
+            </span>
           </span>
         );
       })}
@@ -28,10 +42,15 @@ export function StampRow({ art, counts }: { art: CountryArt; counts: number[] })
   return (
     <ol className="stamp-row" aria-label={`Stamps of ${art.name}`}>
       {art.stamps.map((s, i) => (
-        <li key={s.name} className="relative">
-          <div key={counts[i] > 0 ? 'on' : 'off'} className={`perforated aspect-square p-[9%] ${counts[i] ? 'lands' : 'pale'}`}>
-            <img src={s.scene} alt={`${LEVELS[i].name}: ${s.name}, ${counts[i] ? `you have ${counts[i]}` : 'not earned'}`} className="size-full rounded-[3px]" />
+        <li key={s.name} data-slot={i + 1} className="relative">
+          <div className="perforated pale aspect-square p-[9%]">
+            <img src={s.scene} alt={counts[i] ? '' : `${LEVELS[i].name}: ${s.name}, not earned`} className="size-full rounded-[3px]" />
           </div>
+          {counts[i] > 0 && (
+            <div className="perforated lands absolute inset-0 p-[9%]">
+              <img src={s.scene} alt={`${LEVELS[i].name}: ${s.name}, you have ${counts[i]}`} className="size-full rounded-[3px]" />
+            </div>
+          )}
           <Count n={counts[i]} />
         </li>
       ))}

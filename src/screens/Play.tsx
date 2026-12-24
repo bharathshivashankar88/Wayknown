@@ -5,6 +5,7 @@ import { MapGrid, StampRow } from '../components/Board';
 import { BrandLine, Button, ButtonLink, Page, TextLink } from '../components/ui';
 import { answerDaily, exploredBy, getRankings, openQuestion, overLimit, stampsOf, startDaily, type Daily, type Reply, type Run } from '../lib/api';
 import { countryArt, LEVELS, type CountryArt } from '../lib/countries';
+import { flyTo } from '../lib/fly';
 
 type Props = { daily: Daily; practice: boolean; onRun: (run: Run) => void };
 
@@ -76,6 +77,7 @@ export function Play({ daily, practice, onRun }: Props) {
   }
 
   function carryOn() {
+    if (reply?.stamp) flyTo(document.querySelector('[data-won]'), document.querySelector(`[data-slot="${reply.stamp}"]`));
     // Focus inside the tap itself: phones only bring up the keyboard then, and the clock is about to start
     flushSync(() => setReply(null));
     input.current?.focus();
@@ -84,17 +86,19 @@ export function Play({ daily, practice, onRun }: Props) {
 
   const art = countryArt(daily.country_iso)!;
 
+  // A stamp just won is still in the player's hand: it joins the row on Continue
+  const counts = stampsOf(run).map((n, i) => n - (settled && reply?.stamp === i + 1 ? 1 : 0));
   // How much height everything but the map needs, so the map takes what is left
-  const rest = finished ? '520px' : settled ? '466px' : '444px';
+  const rest = finished ? '520px' : '466px';
   return (
-    <Page right={!finished && <p className="font-serif text-[21px] font-bold">{`${round} of ${daily.questions}`}</p>}>
+    <Page right={!finished && <p key={round} className="turns font-serif text-[21px] font-bold">{`${round} of ${daily.questions}`}</p>}>
       <div className={`screen ${finished ? '' : 'playing'}`} style={{ ['--rest' as string]: rest }}>
         <div>
           <h1 className={`country-title font-serif text-[34px] leading-none font-bold ${finished ? 'sr-only' : ''}`}>{daily.country}</h1>
           <div className="map-box">
-            <MapGrid art={art} explored={exploredBy(run)} />
+            <MapGrid art={art} explored={exploredBy(run)} next={words && !settled && !finished ? round : undefined} missed={reply?.status === 'missed' ? round : undefined} />
           </div>
-          <StampRow art={art} counts={stampsOf(run)} />
+          <StampRow art={art} counts={counts} />
         </div>
 
         <div className="flex flex-col">
@@ -117,10 +121,12 @@ export function Play({ daily, practice, onRun }: Props) {
               </Button>
             </Result>
           ) : (
-            <form onSubmit={submit} className="flex flex-col gap-[clamp(8px,1.5dvh,16px)]">
+            <form onSubmit={submit} className="arrives flex flex-col gap-[clamp(8px,1.5dvh,16px)]">
               <Clock key={`${round}-${!!words}`} from={words ? (question!.seconds_left ?? 0) : null} onOver={() => setSlow(round)} />
               <label htmlFor="answer" className="min-h-[29px] font-serif text-[clamp(22px,6.4vw,27px)] leading-[1.15] font-bold text-balance">
-                {words ?? <span className="text-navy-soft">Next stop…</span>}
+                <span key={words ?? round} className="turns block">
+                  {words ?? <span className="text-navy-soft">Next stop…</span>}
+                </span>
               </label>
               <div>
                 <input
@@ -186,7 +192,7 @@ function said(r: Reply): string {
 function Result({ reply, art, children }: { reply: Reply; art: CountryArt; children: React.ReactNode }) {
   if (reply.status === 'missed') {
     return (
-      <div className="text-center" aria-live="polite">
+      <div className="arrives text-center" aria-live="polite">
         <h2 className="font-serif text-[34px] leading-tight font-bold">Not this time</h2>
         <p className="mt-1 mb-6 text-[19px]">
           You could have said <strong>{reply.answer}</strong>.
@@ -201,12 +207,13 @@ function Result({ reply, art, children }: { reply: Reply; art: CountryArt; child
     <div>
       <div className="mb-[clamp(10px,2dvh,20px)] flex items-center gap-5" aria-live="polite">
         <img
+          data-won
           src={stamp.src}
           alt={`${stamp.name} stamp`}
           className="lands h-[clamp(130px,23dvh,240px)] w-auto shrink-0 -rotate-2 drop-shadow-[0_6px_8px_rgba(70,45,10,0.35)]"
           style={{ aspectRatio: '560 / 1130' }}
         />
-        <div className="min-w-0">
+        <div className="arrives min-w-0">
           <p className="text-[17px] font-bold" style={{ color: level.colour }}>
             {level.name} stamp, +{reply.points}
           </p>

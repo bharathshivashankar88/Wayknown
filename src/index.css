@@ -32,6 +32,9 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
+  #root {
+    overflow-x: clip; /* panels slide in from the side without moving the page */
+  }
   :focus-visible {
     outline: 3px solid var(--color-teal);
     outline-offset: 3px;
@@ -66,21 +69,78 @@
   grid-template: repeat(5, 1fr) / repeat(4, 1fr);
   gap: clamp(2px, 0.7vw, 4px);
   width: min(100%, calc(max(150px, 100dvh - var(--rest) - var(--title, 0px)) * 0.852));
-  overflow: hidden;
   border-radius: 6px;
 }
-.square,
-.square > span {
-  display: block;
-  background-size: 400% 500%;
+/* A closed square is the faded side of a tile; the colour is on its back */
+.square {
+  position: relative;
+  perspective: 420px;
 }
 .square > span {
-  height: 100%;
-  opacity: 0;
-  transition: opacity 0.7s var(--ease-soft);
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.45, 0.05, 0.25, 1);
 }
 .square[data-open='true'] > span {
-  opacity: 1;
+  transform: rotateY(180deg);
+}
+.face {
+  position: absolute;
+  inset: 0;
+  background-size: 400% 500%;
+  backface-visibility: hidden;
+}
+.face.back {
+  transform: rotateY(180deg);
+}
+/* The four squares this question can open */
+.square::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2.5px solid var(--color-amber);
+  opacity: 0;
+  pointer-events: none;
+}
+.square[data-next='true']::after {
+  opacity: 0.75;
+  animation: glow 0.7s ease-out 2;
+}
+@keyframes glow {
+  0% {
+    opacity: 0;
+    background: rgb(245 156 18 / 0);
+  }
+  45% {
+    opacity: 1;
+    background: rgb(245 156 18 / 0.28);
+  }
+}
+.square[data-shut='true'] > span {
+  animation: nudge 0.35s ease-in-out;
+}
+
+/* A question turning over, like the next postcard in the pile */
+.turns {
+  transform-origin: 50% 0;
+  animation: turns 0.42s var(--ease-soft);
+}
+@keyframes turns {
+  0% {
+    transform: perspective(700px) rotateX(-88deg);
+    opacity: 0.2;
+  }
+}
+/* The panel for the next step sliding in from the right, as the last one is put away */
+.arrives {
+  animation: arrives 0.34s var(--ease-soft);
+}
+@keyframes arrives {
+  0% {
+    transform: translateX(34px);
+    opacity: 0;
+  }
 }
 
 .country-title {
@@ -125,6 +185,12 @@
   mask:
     radial-gradient(circle var(--r), #0000 96%, #000) calc(var(--g) / -2) calc(var(--g) / -2) / var(--g) var(--g),
     linear-gradient(#000 0 0) center / calc(100% - var(--r) * 2) calc(100% - var(--r) * 2) no-repeat;
+}
+
+/* In the row, a stamp lands once it has flown over from the result */
+.stamp-row .lands {
+  animation-delay: 0.36s;
+  animation-fill-mode: backwards;
 }
 
 /* A small stamp not earned yet: a pencil sketch on paper */
