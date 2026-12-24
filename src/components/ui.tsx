@@ -106,9 +106,9 @@ export function Page({ tab, children, right }: { tab?: Tab; children: ReactNode;
   );
 }
 
-/** Two views of the same page */
+/** Views of the same page */
 export const Switch = ({ options }: { options: { href: string; name: string; on: boolean }[] }) => (
-  <div className="mx-auto mb-5 grid w-full max-w-[400px] grid-cols-2 rounded-full border-2 border-navy p-[3px]">
+  <div className="mx-auto mb-5 grid w-full max-w-[400px] auto-cols-fr grid-flow-col rounded-full border-2 border-navy p-[3px]">
     {options.map((o) => (
       <a key={o.name} href={o.href} aria-current={o.on ? 'page' : undefined} className={`flex min-h-10 items-center justify-center rounded-full text-[16px] font-bold ${o.on ? 'bg-navy text-page' : 'text-navy'}`}>
         {o.name}

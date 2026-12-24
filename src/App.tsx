@@ -11,7 +11,7 @@ import { Profile } from './screens/Profile';
 import { Ranking } from './screens/Ranking';
 import { Share } from './screens/Share';
 
-/** Hash routes keep every screen working on static hosting: #/, #/play, #/play/again, #/ranking, #/ranking/world, #/passport, #/passport/been, #/profile, #/share */
+/** Hash routes keep every screen working on static hosting: #/, #/play, #/play/again, #/ranking, #/ranking/week, #/ranking/world, #/passport, #/passport/been, #/profile, #/share, #/share/stamp, #/share/last */
 const subscribe = (cb: () => void) => {
   window.addEventListener('hashchange', cb);
   return () => window.removeEventListener('hashchange', cb);
@@ -61,10 +61,13 @@ export default function App() {
 
   if (route.startsWith('/passport')) return <Passport passport={passport} been={route.endsWith('/been')} />;
   if (route.startsWith('/ranking')) {
-    const board = route.endsWith('/world') ? 'world' : 'today';
+    const board = route.endsWith('/world') ? 'world' : route.endsWith('/week') ? 'week' : 'today';
     return <Ranking key={board} board={board} country={daily.country} />;
   }
-  if (route.startsWith('/share') && daily.run?.finished) return <Share daily={daily} />;
+  if (route.startsWith('/share/last') || (route.startsWith('/share') && daily.run?.finished)) {
+    const view = route.endsWith('/last') ? 'last' : route.endsWith('/stamp') ? 'stamp' : 'postcard';
+    return <Share key={view} daily={daily} view={view} />;
+  }
   if (route.startsWith('/play')) {
     const again = route.startsWith('/play/again') && !!daily.run?.finished;
     return <Play key={again ? 'again' : 'today'} daily={daily} practice={again} onRun={onRun} />;

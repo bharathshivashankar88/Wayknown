@@ -56,6 +56,8 @@ Done when: Supabase advisors are clean or each remaining note is explained in th
 
 Done when: an alert reaches the owner's phone within minutes of a forced error, and a backup has been restored.
 
+Ideas agreed for later: past countries stay open to play once each, for stamps and World points, when there is a second country.
+
 ## Phase 5: Content that never runs dry
 
 - An admin-only screen to add a country, its 5 questions and answers, and schedule it; admin rights checked on the server.

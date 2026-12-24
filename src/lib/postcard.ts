@@ -1,6 +1,8 @@
 import { BRAND, LINK_TEXT, TAGLINE } from './brand';
+import type { DayResult } from './api';
 import type { CountryArt } from './countries';
 import { COLUMNS, ROWS, squaresOf } from './grid';
+import { describe } from './result';
 
 const W = 1080;
 const H = 1350; // Instagram's 4:5 portrait
@@ -13,19 +15,14 @@ const load = (src: string) =>
     i.src = src;
   });
 
-/** Draws the postcard in the browser. The same picture is previewed, shared and saved. */
-export async function drawPostcard(art: CountryArt, day: { explored: number[]; counts: number[]; points: number }): Promise<Blob> {
+const serif = "'Source Serif 4 Variable', Georgia, serif";
+const sans = "'Figtree Variable', system-ui, sans-serif";
+const fonts = () => Promise.all([`700 40px ${serif}`, `italic 600 40px ${serif}`, `700 40px ${sans}`].map((f) => document.fonts.load(f)));
+
+/** A blank card: page colour, navy border and logo. */
+function card() {
   const css = getComputedStyle(document.documentElement);
   const c = (name: string) => css.getPropertyValue(`--color-${name}`).trim();
-  const serif = "'Source Serif 4 Variable', Georgia, serif";
-  const sans = "'Figtree Variable', system-ui, sans-serif";
-  const [colour, faded, stamps] = await Promise.all([
-    load(art.colour),
-    load(art.faded),
-    Promise.all(art.stamps.map((s) => load(s.src))),
-    ...[`700 40px ${serif}`, `600 40px ${sans}`].map((f) => document.fonts.load(f)),
-  ]);
-
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
@@ -40,7 +37,6 @@ export async function drawPostcard(art: CountryArt, day: { explored: number[]; c
     x.shadowBlur = on ? 14 : 0;
     x.shadowOffsetY = on ? 6 : 0;
   };
-
   x.fillStyle = c('page');
   x.fillRect(0, 0, W, H);
   x.strokeStyle = c('navy');
@@ -48,12 +44,24 @@ export async function drawPostcard(art: CountryArt, day: { explored: number[]; c
   x.beginPath();
   x.roundRect(34, 34, W - 68, H - 68, 40);
   x.stroke();
-
   x.textAlign = 'left';
   x.font = `700 68px ${serif}`;
   const lw = x.measureText(BRAND).width;
   text(BRAND, W / 2 - lw / 2 - 8, 122, `700 68px ${serif}`, c('navy'));
   text('.', W / 2 + lw / 2 - 8, 122, `700 68px ${serif}`, c('red'));
+  const done = () => new Promise<Blob>((ok, fail) => canvas.toBlob((b) => (b ? ok(b) : fail(new Error('no picture'))), 'image/png'));
+  return { x, c, text, shadow, done };
+}
+
+/** Draws the postcard in the browser. The same picture is previewed, shared and saved. */
+export async function drawPostcard(art: CountryArt, day: { explored: number[]; counts: number[]; points: number }): Promise<Blob> {
+  const { x, c, text, shadow, done } = card();
+  const [colour, faded, stamps] = await Promise.all([
+    load(art.colour),
+    load(art.faded),
+    Promise.all(art.stamps.map((s) => load(s.src))),
+    fonts(),
+  ]);
 
   // the map on the left, the five stamps in a column on the right
   const mh = 890;
@@ -97,5 +105,77 @@ export async function drawPostcard(art: CountryArt, day: { explored: number[]; c
   text(TAGLINE, W / 2, 1210, `italic 600 46px ${serif}`, c('navy'));
   text(LINK_TEXT, W / 2, 1270, `600 33px ${sans}`, c('navy-soft'));
 
-  return new Promise((ok, fail) => canvas.toBlob((b) => (b ? ok(b) : fail(new Error('no picture'))), 'image/png'));
+  return done();
+}
+
+/** The day's rarest stamp, cancelled with a postmark that says how the player ranked. */
+export async function drawStamp(art: CountryArt, r: DayResult): Promise<Blob> {
+  const [img] = await Promise.all([load(art.stamps[(r.stamp ?? 1) - 1].src), fonts()]);
+  const { x, c, text, shadow, done } = card();
+  const { big, small, ink } = describe(r);
+
+  x.save();
+  x.translate(W / 2 - 70, 612);
+  x.rotate(-0.035);
+  const h = 900;
+  const w = (h * img.width) / img.height;
+  if (!r.stamp) x.globalAlpha = 0.25;
+  shadow(true);
+  x.drawImage(img, -w / 2, -h / 2, w, h);
+  shadow(false);
+  x.restore();
+
+  // the postmark: a paper disc so it reads on any picture, two rings, words around
+  x.save();
+  x.translate(W / 2 + 212, 830);
+  x.rotate(-0.16);
+  const R = 208;
+  x.globalAlpha = 0.93;
+  x.fillStyle = c('page');
+  x.beginPath();
+  x.arc(0, 0, R + 10, 0, Math.PI * 2);
+  x.fill();
+  x.globalAlpha = 1;
+  x.strokeStyle = ink;
+  for (const [radius, line] of [
+    [R, 8],
+    [R - 58, 4],
+  ]) {
+    x.lineWidth = line;
+    x.beginPath();
+    x.arc(0, 0, radius, 0, Math.PI * 2);
+    x.stroke();
+  }
+  x.textAlign = 'center';
+  x.textBaseline = 'middle';
+  const day = new Date(`${r.date}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const around = (words: string, middle: number, outward: 1 | -1) => {
+    x.font = `700 35px ${sans}`;
+    x.fillStyle = ink;
+    const step = (ch: string) => ((x.measureText(ch).width + 3) / (R - 29)) * outward;
+    let at = middle - [...words].reduce((sum, ch) => sum + step(ch), 0) / 2;
+    for (const ch of words) {
+      at += step(ch) / 2;
+      x.save();
+      x.rotate(at);
+      x.translate(0, -(R - 29) * outward);
+      x.fillText(ch, 0, 2);
+      x.restore();
+      at += step(ch) / 2;
+    }
+  };
+  around(art.name, 0, 1);
+  around(day, 0, -1);
+  let size = 82;
+  do x.font = `700 ${(size -= 2)}px ${serif}`;
+  while (x.measureText(big).width > 262);
+  text(big, 0, -14, `700 ${size}px ${serif}`, ink);
+  text(small, 0, 44, `700 31px ${sans}`, ink);
+  x.restore();
+
+  x.textAlign = 'center';
+  text(r.name, W / 2, 1168, `700 58px ${serif}`, c('navy'));
+  text(`${r.points} points in ${art.name}`, W / 2, 1222, `600 38px ${sans}`, c('navy'));
+  text(LINK_TEXT, W / 2, 1277, `600 32px ${sans}`, c('navy-soft'));
+  return done();
 }

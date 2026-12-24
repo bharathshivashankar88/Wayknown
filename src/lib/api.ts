@@ -29,8 +29,25 @@ export type Reply = {
 };
 /** `stamps` counts how many of each level the player holds, Common first. */
 export type PassportCountry = { country_iso: string; score: number; points: number; stamps: number[]; date: string };
+export type RankBoard = 'today' | 'week' | 'world';
 export type RankRow = { rank: number; name: string; points: number; countries: number; visited: number; me?: boolean };
 export type Rankings = { players: number; name: string; beat_pct: number | null; me: RankRow | null; top: RankRow[] };
+
+/** One day's outcome. Not final until the day is over. */
+export type DayResult = {
+  date: string;
+  final: boolean;
+  country_iso: string;
+  name: string;
+  points: number;
+  score: number;
+  players: number;
+  rank: number;
+  beat_pct: number | null;
+  /** The rarest stamp earned that day, 1 to 5; empty if none. */
+  stamp: number | null;
+  mark: 'winner' | 'gold' | 'silver' | 'bronze' | 'explorer' | 'place';
+};
 
 /** The player's own profile. `shared`: the preview player everyone uses until real accounts are on. */
 export type Account = {
@@ -58,7 +75,9 @@ export const startDaily = (practice = false) => rpc<Run>('start_daily', { p_prac
 export const openQuestion = (run: number) => rpc<Run>('open_question', { p_run: run });
 export const answerDaily = (run: number, guess: string) => rpc<Reply>('answer_daily', { p_run: run, p_guess: guess });
 export const getPassport = () => rpc<PassportCountry[]>('passport');
-export const getRankings = (board: 'today' | 'world') => rpc<Rankings>('rankings', { p_board: board });
+export const getRankings = (board: RankBoard) => rpc<Rankings>('rankings', { p_board: board });
+/** Today so far, or the last day finished before today. */
+export const getDayResult = (today: boolean) => rpc<DayResult | null>('day_result', { p_today: today });
 export const newName = () => rpc<string>('new_name');
 export const getAccount = () => rpc<Account>('account');
 export const setHome = (iso: string | null) => rpc<null>('set_home', { p_iso: iso });

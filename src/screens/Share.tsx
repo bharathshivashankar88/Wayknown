@@ -1,38 +1,56 @@
 import { useEffect, useState } from 'react';
 
-import { Button, Page, Rule, TextLink } from '../components/ui';
-import { exploredBy, stampsOf, type Daily } from '../lib/api';
+import { Button, Page, Rule, Switch, TextLink } from '../components/ui';
+import { exploredBy, getDayResult, stampsOf, type Daily, type DayResult } from '../lib/api';
 import { BRAND, LINK, TAGLINE } from '../lib/brand';
 import { countryArt } from '../lib/countries';
-import { drawPostcard } from '../lib/postcard';
+import { drawPostcard, drawStamp } from '../lib/postcard';
+import { describe, markSeen } from '../lib/result';
 
-export function Share({ daily }: { daily: Daily }) {
+export type ShareView = 'postcard' | 'stamp' | 'last';
+
+/** Two pictures of today, the whole map or the stamp with its postmark, and the last finished day's result. */
+export function Share({ daily, view }: { daily: Daily; view: ShareView }) {
   const [card, setCard] = useState<{ blob: Blob; url: string } | null>(null);
+  const [result, setResult] = useState<DayResult | null>(null);
   const [note, setNote] = useState('');
-  const art = countryArt(daily.country_iso)!;
-  const run = daily.run!;
-  const key = JSON.stringify({ explored: exploredBy(run), counts: stampsOf(run), points: run.points });
+  const run = daily.run;
+  const art = countryArt(result?.country_iso ?? daily.country_iso)!;
+  const key = run ? JSON.stringify({ explored: exploredBy(run), counts: stampsOf(run), points: run.points }) : '';
 
   useEffect(() => {
     let url = '';
     let gone = false;
-    drawPostcard(art, JSON.parse(key))
+    const draw = async () => {
+      if (view === 'postcard') return drawPostcard(countryArt(daily.country_iso)!, JSON.parse(key));
+      const r = await getDayResult(view === 'stamp');
+      if (!r) throw new Error('no result');
+      if (r.final) markSeen(r);
+      if (!gone) setResult(r);
+      return drawStamp(countryArt(r.country_iso)!, r);
+    };
+    draw()
       .then((blob) => {
         if (gone) return;
         url = URL.createObjectURL(blob);
         setCard({ blob, url });
       })
-      .catch(() => setNote('The postcard couldn’t be made. Reload to try again.'));
+      .catch(() => !gone && setNote('The picture couldn’t be made. Reload to try again.'));
     return () => {
       gone = true;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [art, key]);
+  }, [view, key, daily.country_iso]);
+
+  const said = result && describe(result);
+  const line = said
+    ? `${art.name}: ${said.big} ${said.small}, ${result.points} points.`
+    : `${art.name} ${run?.score}/${daily.questions}, ${run?.points} points.`;
 
   async function share() {
     if (!card) return;
-    const file = new File([card.blob], `${BRAND}-${art.name.toLowerCase()}.png`, { type: 'image/png' });
-    const text = `${art.name} ${run.score}/${daily.questions}, ${run.points} points. ${TAGLINE} ${LINK}`;
+    const file = new File([card.blob], `${BRAND}-${art.name.toLowerCase()}${view === 'postcard' ? '' : '-stamp'}.png`, { type: 'image/png' });
+    const text = `${line} ${TAGLINE} ${LINK}`;
     if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
       try {
         await navigator.share({ files: [file], text });
@@ -45,7 +63,7 @@ export function Share({ daily }: { daily: Daily }) {
     a.href = card.url;
     a.download = file.name;
     a.click();
-    setNote('Postcard saved. Post it anywhere.');
+    setNote('Picture saved. Post it anywhere.');
   }
 
   async function copy() {
@@ -61,17 +79,26 @@ export function Share({ daily }: { daily: Daily }) {
     <Page>
       <div className="mx-auto flex w-full max-w-[460px] flex-1 flex-col gap-3">
         <Rule as="h1" className="font-serif text-[23px] italic">
-          Share your journey
+          {view === 'last' && result ? `Result for ${new Date(`${result.date}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : 'Share your journey'}
         </Rule>
-        <div className="mx-auto aspect-[4/5] w-[min(100%,calc(56dvh*0.8))]">
-          {card && <img src={card.url} alt={`Postcard: ${art.name} ${run.score} of ${daily.questions}, ${run.points} points. ${TAGLINE}`} className="size-full" />}
+        {view !== 'last' && (
+          <Switch
+            options={[
+              { href: '#/share', name: 'Postcard', on: view === 'postcard' },
+              { href: '#/share/stamp', name: 'Rank stamp', on: view === 'stamp' },
+            ]}
+          />
+        )}
+        <div className="mx-auto aspect-[4/5] w-[min(100%,calc(48dvh*0.8))]">
+          {card && <img src={card.url} alt={`${view === 'postcard' ? 'Postcard' : 'Stamp'}: ${line}`} className="size-full" />}
         </div>
         <Button onClick={share} disabled={!card}>
-          Share postcard
+          {view === 'postcard' ? 'Share postcard' : 'Share stamp'}
         </Button>
         <Button outline onClick={copy}>
           Copy link
         </Button>
+        {view === 'stamp' && <p className="text-center text-[15px] text-navy-soft">Your rank can still move today. The final postmark arrives tomorrow.</p>}
         <p role="status" className="min-h-6 text-center text-[16px] font-semibold text-teal">
           {note}
         </p>

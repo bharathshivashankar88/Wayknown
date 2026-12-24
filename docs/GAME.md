@@ -24,7 +24,9 @@ Matching ignores accents, case and punctuation, accepts aliases, and forgives sm
 
 ## Rankings
 
-`today`: points in today's country. `world`: best day in each country, added up. Ties share a rank. Names are drawn by the server ("Roaming Otter 62"): players can swap but never type one, so there is nothing to moderate and no personal detail to leak. Visited countries are shown beside a name but earn no points, because nobody can check them.
+`today`: points in today's country. `week`: the best two days since Monday, added up, so someone who only plays at weekends can still win. `world`: best day in each country, added up. Ties share a rank. Names are drawn by the server ("Roaming Otter 62"): players can swap but never type one, so there is nothing to moderate and no personal detail to leak. Visited countries are shown beside a name but earn no points, because nobody can check them.
+
+**The rank stamp** (`day_result`, `lib/postcard.ts`): the day's rarest stamp with a postmark. Winner (red), top 10% (gold), 25% (silver), 50% (bronze), otherwise Explorer (navy). With fewer than 20 players it says "3rd of 8" instead. It can be shared at once as "so far"; the final one waits on Home the next day until it is opened.
 
 ## Calls players may make
 
@@ -35,7 +37,9 @@ Matching ignores accents, case and punctuation, accepts aliases, and forgives sm
 | `open_question(p_run)` | reveals the next question and starts its clock; reopening never restarts it |
 | `answer_daily(p_run, p_guess)` | `correct`, `again`, `missed` or `empty`, with stamp, points and share |
 | `passport()` | per country: best score, best points, stamps held by level |
-| `rankings(p_board)` | top 20, own row, share of players beaten |
+| `rankings(p_board)`: today, week, world | top 20, own row, share of players beaten |
+| `day_result(p_today)` | today's rank so far, or the final one of the last day finished |
+| `account()`, `set_home(p_iso)`, `delete_account()` | the player's own profile |
 | `new_name()` | draws another traveller name |
 | `visited()`, `set_visited(p_iso, p_on)` | countries the player says they've been to |
 

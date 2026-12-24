@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 
 import { ButtonLink, Page, Rule, Switch } from '../components/ui';
-import { getRankings, newName, type RankRow, type Rankings } from '../lib/api';
+import { getRankings, newName, type RankBoard, type RankRow, type Rankings } from '../lib/api';
 
-export function Ranking({ board, country }: { board: 'today' | 'world'; country: string }) {
+export function Ranking({ board, country }: { board: RankBoard; country: string }) {
   const [data, setData] = useState<Rankings | null>(null);
   const [failed, setFailed] = useState(false);
   const [naming, setNaming] = useState(false);
@@ -41,11 +41,12 @@ export function Ranking({ board, country }: { board: 'today' | 'world'; country:
         <Switch
           options={[
             { href: '#/ranking', name: 'Today', on: board === 'today' },
+            { href: '#/ranking/week', name: 'This week', on: board === 'week' },
             { href: '#/ranking/world', name: 'World', on: board === 'world' },
           ]}
         />
         <p className="mb-4 text-center text-[16px] text-navy-soft">
-          {board === 'today' ? `Points for exploring ${country} today.` : 'Your best day in every country, added up.'}
+          {board === 'today' ? `Points for exploring ${country} today.` : board === 'week' ? 'Your best two days, added up. Starts again every Monday.' : 'Your best day in every country, added up.'}
         </p>
 
         {failed ? (
@@ -73,7 +74,7 @@ export function Ranking({ board, country }: { board: 'today' | 'world'; country:
                 )}
               </ol>
             )}
-            {!data.me && board === 'today' && (
+            {!data.me && board !== 'world' && (
               <ButtonLink href="#/play" className="mt-5">
                 Play today
               </ButtonLink>
