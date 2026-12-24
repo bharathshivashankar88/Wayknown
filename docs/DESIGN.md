@@ -5,8 +5,8 @@ The owner's mockups and stamp sheet (24 Dec 2026) are the reference. Match them;
 **The feeling:** a warm, well-printed postage stamp on clean white paper. Calm, generous, one thing to do per screen.
 
 - **You explore a map, you earn stamps.** They must never look alike: maps have a ruled frame and no perforations; only stamps are perforated.
-- **The map** (`components/Board.tsx`) starts as parchment. Each right answer brings one region into colour, south to north. The red sun arrives with the last one.
-- **The stamp column** beside the map shows the country's five levels: in colour when held, faded when not, with a count for more than one.
+- **The map** (`components/Board.tsx`) hides under 20 faded squares, 4 across and 5 down. Each right answer opens one row of four, from the bottom up. A miss leaves its row closed. Home shows two open squares as a teaser before playing.
+- **The stamp row** under the map shows the five levels as small square stamps: in colour once earned, a pale sketch when not. The tall stamps appear when one is won, in the passport and on the postcard.
 - **The reward moment:** the stamp lands large, with its level, points and how many travellers say the same.
 - **Been there** is a second, separate board: a world map printed as one big stamp, plus one small stamp per visited country in its continent's ink. Its shapes come from map data, never drawn by hand.
 - **One red button per screen.** Second choices are outlined; third choices are teal text links.

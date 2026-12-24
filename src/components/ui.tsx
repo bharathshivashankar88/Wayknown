@@ -1,8 +1,8 @@
 import type { AnchorHTMLAttributes, ComponentProps, ReactNode } from 'react';
 
-import { BRAND, PROMISE } from '../lib/brand';
+import { ACCOUNTS, BRAND, PROMISE } from '../lib/brand';
 
-const SHAPE = 'flex min-h-14 w-full items-center justify-center rounded-full px-6 text-[21px] font-bold transition-[transform,background-color] duration-150 active:scale-[0.98]';
+const SHAPE = 'flex min-h-14 w-full items-center justify-center rounded-[18px] px-6 text-[22px] font-bold transition-[transform,background-color] duration-150 active:scale-[0.98]';
 const MAIN = `${SHAPE} bg-red text-page hover:bg-red-deep disabled:opacity-60`;
 const OUTLINE = `${SHAPE} border-2 border-navy text-navy hover:bg-navy/5`;
 
@@ -52,8 +52,8 @@ export const PassportIcon = () => (
 );
 
 export const RankingIcon = () => (
-  <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
-    <path d="M3 20.5h18M4 20.5v-6h5v6M9.5 20.5V8h5v12.5M15 20.5v-9h5v9" />
+  <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M7 3.5h10v6a5 5 0 0 1-10 0zM7 5H3.500c0 3.500 1.200 5.500 4 6M17 5h3.500c0 3.500-1.200 5.500-4 6M12 14.500v3.500M8 20.500c0-1.500 1.500-2.500 4-2.500s4 1 4 2.500z" />
   </svg>
 );
 
@@ -80,7 +80,7 @@ export function Page({ tab, children, right }: { tab?: Tab; children: ReactNode;
         <div className="flex items-center gap-3.5">
           {right}
           {tab && (
-            <a href="#/profile" aria-label="Your profile" className="grid size-11 place-items-center rounded-full border-2 border-navy hover:bg-navy/5">
+            <a href={ACCOUNTS ? '#/profile' : '#/passport'} aria-label={ACCOUNTS ? 'Your profile' : 'Your passport'} className="grid size-11 place-items-center rounded-full border-2 border-navy hover:bg-navy/5">
               <PersonIcon />
             </a>
           )}
@@ -94,11 +94,10 @@ export function Page({ tab, children, right }: { tab?: Tab; children: ReactNode;
               key={t.name}
               href={t.href}
               aria-current={tab === t.name ? 'page' : undefined}
-              className={`relative flex min-h-15 items-center justify-center gap-2 text-[16px] font-semibold ${tab === t.name ? 'text-navy' : 'text-navy-soft'}`}
+              className={`relative flex min-h-16 flex-col items-center justify-center gap-0.5 text-[15px] font-semibold ${tab === t.name ? 'text-red' : 'text-navy'}`}
             >
               {t.icon}
               {t.name}
-              {tab === t.name && <span className="absolute inset-x-3 bottom-1.5 mx-auto h-1 max-w-[170px] rounded-full bg-red" />}
             </a>
           ))}
         </nav>

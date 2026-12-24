@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 
 import { Button, Page } from './components/ui';
 import { getDaily, getPassport, type Daily, type PassportCountry, type Run } from './lib/api';
+import { ACCOUNTS } from './lib/brand';
 import { countryArt } from './lib/countries';
 import { Home } from './screens/Home';
 import { Passport } from './screens/Passport';
@@ -37,7 +38,7 @@ export default function App() {
     if (run.finished) getPassport().then(setPassport).catch(() => {});
   }, []);
 
-  if (route.startsWith('/profile')) return <Profile />;
+  if (ACCOUNTS && route.startsWith('/profile')) return <Profile />;
   if (failed || (daily && !countryArt(daily.country_iso))) {
     return (
       <Page>
@@ -68,5 +69,5 @@ export default function App() {
     const again = route.startsWith('/play/again') && !!daily.run?.finished;
     return <Play key={again ? 'again' : 'today'} daily={daily} practice={again} onRun={onRun} />;
   }
-  return <Home daily={daily} passport={passport} />;
+  return <Home daily={daily} />;
 }

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Count } from '../components/Board';
 import { Page, Rule, Switch, TextLink } from '../components/ui';
 import { getAccount, type PassportCountry } from '../lib/api';
+import { ACCOUNTS } from '../lib/brand';
 import { COMING_SOON, LEVELS, playable } from '../lib/countries';
 import { Been } from './Been';
 
@@ -10,6 +11,7 @@ import { Been } from './Been';
 export function Passport({ passport, been }: { passport: PassportCountry[]; been: boolean }) {
   const [unsaved, setUnsaved] = useState(false);
   useEffect(() => {
+    if (!ACCOUNTS) return;
     getAccount()
       .then((a) => setUnsaved(!a.saved && !a.shared))
       .catch(() => {});

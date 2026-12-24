@@ -1,6 +1,6 @@
 # roamly (working name; the repository is still called Wayknown)
 
-A daily travel game. One country a day, five questions. You explore a map: each right answer brings one region into colour and earns a stamp, and the rarer the answer, the rarer the stamp (Common to Legendary). Rankings and a passport keep score. See `docs/DESIGN.md` and `docs/GAME.md`.
+A daily travel game. One country a day, five questions. You explore a map: each right answer opens four of its 20 squares and earns a stamp, and the rarer the answer, the rarer the stamp (Common to Legendary). Rankings and a passport keep score. See `docs/DESIGN.md` and `docs/GAME.md`.
 
 The name lives in `src/lib/brand.ts` and `index.html` only. "Roamly" is a registered US trademark of a travel insurance company, so expect it to change before launch.
 
@@ -32,12 +32,12 @@ npm run preview    # serve the production build
 src/
   App.tsx            loads today and the passport; hash routes #/ #/play #/play/again #/ranking(/world) #/passport(/been) #/share
   index.css          design tokens, layout, perforated paper
-  components/        Board (map and stamp column), ui (buttons, header, tabs, icons)
+  components/        Board (map grid and stamp row), ui (buttons, header, tabs, icons)
   screens/           Home, Play, Ranking, Passport, Been, Share
   lib/
     brand.ts         name, tagline, link
     api.ts           typed server calls
-    countries.ts     map, regions and five stamps per country; the levels
+    countries.ts     picture, faded picture and five stamps per country; the levels
     postcard.ts      draws the 1080x1350 share picture
     supabase.ts      client + ensureSession()
 public/art/<iso>/    art per country (webp)

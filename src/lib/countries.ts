@@ -7,16 +7,18 @@ export const LEVELS = [
   { name: 'Legendary', colour: 'var(--color-legendary)' },
 ];
 
-/** A playable country: a parchment map that gains colour region by region, and five stamps. */
+/** A playable country: one picture under faded squares, and five stamps. */
 export type CountryArt = {
   name: string;
   width: number;
   height: number;
-  map: string;
-  /** One region per question, with where its marker stands on the map. */
-  regions: { name: string; src: string; at: [number, number] }[];
-  /** Common to Legendary. */
-  stamps: { name: string; src: string; small: string }[];
+  /** The full picture, and the same picture faded for squares still closed. */
+  colour: string;
+  faded: string;
+  /** Squares left open on Home before playing, to show what is underneath. */
+  teaser: number[];
+  /** Common to Legendary. `scene` is the square picture for the row under the map. */
+  stamps: { name: string; src: string; small: string; scene: string }[];
 };
 
 const base = `${import.meta.env.BASE_URL}art`;
@@ -24,22 +26,16 @@ const base = `${import.meta.env.BASE_URL}art`;
 const COUNTRIES: Record<string, CountryArt> = {
   JP: {
     name: 'Japan',
-    width: 906,
-    height: 1100,
-    map: `${base}/jp/map.webp`,
-    regions: (
-      [
-        ['Kyushu', [125, 850]],
-        ['Kansai', [330, 660]],
-        ['Kanto', [585, 600]],
-        ['Tohoku', [640, 410]],
-        ['Hokkaido', [750, 150]],
-      ] as [string, [number, number]][]
-    ).map(([name, at], i) => ({ name, at, src: `${base}/jp/map-${i + 1}.webp` })),
+    width: 1080,
+    height: 1267,
+    colour: `${base}/jp/colour.webp`,
+    faded: `${base}/jp/faded.webp`,
+    teaser: [10, 13],
     stamps: ['Mount Fuji', 'Tokyo Tower', 'Fushimi Inari', 'Shirakawa-go', 'Yakushima'].map((name, i) => ({
       name,
       src: `${base}/jp/stamp-${i + 1}.webp`,
       small: `${base}/jp/stamp-${i + 1}-small.webp`,
+      scene: `${base}/jp/scene-${i + 1}.webp`,
     })),
   },
 };
@@ -55,3 +51,10 @@ export const COMING_SOON = [
   ['Egypt', 'eg'],
   ['Mexico', 'mx'],
 ].map(([name, file]) => ({ name, src: `${base}/soon/${file}.webp` }));
+
+/** The three shown on Home. */
+export const NEXT_UP = [
+  ['Egypt', 'eg'],
+  ['Italy', 'it'],
+  ['Peru', 'pe'],
+].map(([name, file]) => ({ name, src: `${base}/soon/${file}-wide.webp` }));

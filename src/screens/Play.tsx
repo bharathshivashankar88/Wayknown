@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { flushSync } from 'react-dom';
 
-import { Board } from '../components/Board';
-import { BrandLine, Button, ButtonLink, CalendarIcon, Page, Rule, TextLink } from '../components/ui';
+import { MapGrid, StampRow } from '../components/Board';
+import { BrandLine, Button, ButtonLink, Page, TextLink } from '../components/ui';
 import { answerDaily, exploredBy, getRankings, openQuestion, overLimit, stampsOf, startDaily, type Daily, type Reply, type Run } from '../lib/api';
 import { countryArt, LEVELS, type CountryArt } from '../lib/countries';
 
@@ -13,6 +13,7 @@ export function Play({ daily, practice, onRun }: Props) {
   const [reply, setReply] = useState<Reply | null>(null);
   const [guess, setGuess] = useState('');
   const [busy, setBusy] = useState(false);
+  const [slow, setSlow] = useState(0); // the question whose twenty seconds are over
   const [failed, setFailed] = useState<'open' | 'send' | 'limit' | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const next = useRef<HTMLButtonElement>(null);
@@ -83,23 +84,20 @@ export function Play({ daily, practice, onRun }: Props) {
 
   const art = countryArt(daily.country_iso)!;
 
+  // How much height everything but the map needs, so the map takes what is left
+  const rest = finished ? '520px' : settled ? '466px' : '444px';
   return (
-    <Page
-      right={
-        <a href="#/" className="flex min-h-11 items-center gap-2 text-[17px] font-semibold">
-          <CalendarIcon /> Today
-        </a>
-      }
-    >
-      <div className="screen flex-1">
-        <div className="flex flex-col items-center gap-2 [grid-area:map]">
-          <Rule className="text-[18px]" as="h1">
-            {finished ? daily.country : `${daily.country}, ${round} of ${daily.questions}`}
-          </Rule>
-          <Board art={art} explored={exploredBy(run)} counts={stampsOf(run)} current={run && !finished ? round : undefined} />
+    <Page right={!finished && <p className="font-serif text-[21px] font-bold">{`${round} of ${daily.questions}`}</p>}>
+      <div className={`screen ${finished ? '' : 'playing'}`} style={{ ['--rest' as string]: rest }}>
+        <div>
+          <h1 className={`country-title font-serif text-[34px] leading-none font-bold ${finished ? 'sr-only' : ''}`}>{daily.country}</h1>
+          <div className="map-box">
+            <MapGrid art={art} explored={exploredBy(run)} />
+          </div>
+          <StampRow art={art} counts={stampsOf(run)} />
         </div>
 
-        <div className="flex flex-col [grid-area:panel]">
+        <div className="flex flex-col">
           {failed === 'open' ? (
             <div className="text-center">
               <p className="mb-4 text-[18px]">The question didn’t load. Check your connection.</p>
@@ -120,10 +118,10 @@ export function Play({ daily, practice, onRun }: Props) {
             </Result>
           ) : (
             <form onSubmit={submit} className="flex flex-col gap-[clamp(8px,1.5dvh,16px)]">
-              <label htmlFor="answer" className="min-h-[27px] text-[21px] leading-snug font-bold">
+              <Clock key={`${round}-${!!words}`} from={words ? (question!.seconds_left ?? 0) : null} onOver={() => setSlow(round)} />
+              <label htmlFor="answer" className="min-h-[29px] font-serif text-[clamp(22px,6.4vw,27px)] leading-[1.15] font-bold text-balance">
                 {words ?? <span className="text-navy-soft">Next stop…</span>}
               </label>
-              <Clock key={`${round}-${!!words}`} from={words ? (question!.seconds_left ?? 0) : null} />
               <div>
                 <input
                   id="answer"
@@ -139,8 +137,8 @@ export function Play({ daily, practice, onRun }: Props) {
                   aria-describedby="hint"
                   className={`min-h-14 w-full rounded-xl border-2 border-navy/45 bg-white px-4 text-[19px] placeholder:text-navy-soft focus:border-navy focus:outline-none ${question?.tries ? 'nudge' : ''}`}
                 />
-                <p id="hint" role="status" className="mt-1 min-h-6 text-[16px] font-semibold text-red-deep">
-                  {failed === 'send' ? 'That didn’t send. Try again.' : question?.tries ? 'Not on our list. One more try, for half points.' : ''}
+                <p id="hint" role="status" className={`mt-1 min-h-6 text-[16px] font-semibold ${question?.tries || failed ? 'text-red-deep' : 'text-navy-soft'}`}>
+                  {failed === 'send' ? 'That didn’t send. Try again.' : question?.tries ? 'Not on our list. One more try, for half points.' : slow === round ? 'No rush now. A right answer earns a Common stamp.' : ''}
                 </p>
               </div>
               <Button type="submit" disabled={busy || !words}>
@@ -155,32 +153,25 @@ export function Play({ daily, practice, onRun }: Props) {
 }
 
 /** Twenty seconds for rare stamps. The server keeps the real time; this only shows it. */
-function Clock({ from }: { from: number | null }) {
+function Clock({ from, onOver }: { from: number | null; onOver: () => void }) {
   const [left, setLeft] = useState(from ?? 20);
+  const over = useRef(onOver);
   useEffect(() => {
     if (from === null) return;
     const end = Date.now() + from * 1000;
     const t = setInterval(() => {
       const s = Math.max(0, (end - Date.now()) / 1000);
       setLeft(s);
-      if (s === 0) clearInterval(t);
+      if (s === 0) {
+        clearInterval(t);
+        over.current();
+      }
     }, 250);
     return () => clearInterval(t);
   }, [from]);
   return (
-    <div>
-      <div className="h-2.5 overflow-hidden rounded-full bg-line" aria-hidden="true">
-        <div className="h-full rounded-full bg-amber transition-[width] duration-300 ease-linear" style={{ width: `${(left / 20) * 100}%` }} />
-      </div>
-      <p className="mt-1 text-[15px] text-navy-soft">
-        {left > 0 ? (
-          <>
-            Rare stamps for <span className="tabular-nums">{Math.ceil(left)}</span> more seconds
-          </>
-        ) : (
-          'No rush now. A right answer earns a Common stamp.'
-        )}
-      </p>
+    <div role="timer" aria-label={`${Math.ceil(left)} seconds left for rare stamps`} className="h-3 overflow-hidden rounded-full border border-amber/40 bg-stamp">
+      <div className="h-full rounded-full bg-amber transition-[width] duration-300 ease-linear" style={{ width: `${(left / 20) * 100}%` }} />
     </div>
   );
 }

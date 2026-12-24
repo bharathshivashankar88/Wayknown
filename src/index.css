@@ -41,51 +41,77 @@
 /* The screen: one column on phones; on wide screens the map stands beside the questions */
 .screen {
   display: grid;
-  grid-template: 'map' auto 'panel' 1fr / 1fr;
-  gap: clamp(10px, 1.9dvh, 20px);
+  gap: clamp(8px, 1.6dvh, 16px);
 }
 @media (min-width: 860px) {
   .screen {
-    grid-template: 'map panel' 1fr / minmax(0, 1fr) minmax(0, 420px);
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
     align-items: center;
-    gap: 56px;
+    gap: 64px;
+    --rest: 250px !important;
   }
 }
 
-/* The map and its column of stamps share one height, as large as the screen allows */
-.board-box {
-  container-type: inline-size;
-  width: 100%;
-}
-.board {
-  --h: min(var(--map-h, 41dvh), calc((100cqw - 14px) / 0.93));
+/* The map takes the height the rest of the screen leaves free (--rest), up to the full width */
+.map-box {
   display: flex;
   justify-content: center;
-  gap: 8px;
-  height: var(--h);
+  margin-inline: auto;
+  width: 100%;
+  max-width: 560px;
 }
-@media (min-width: 860px) {
-  .board {
-    --h: min(76dvh, calc((100cqw - 14px) / 0.93));
+.map-grid {
+  display: grid;
+  grid-template: repeat(5, 1fr) / repeat(4, 1fr);
+  gap: clamp(2px, 0.7vw, 4px);
+  width: min(100%, calc(max(150px, 100dvh - var(--rest) - var(--title, 0px)) * 0.852));
+  overflow: hidden;
+  border-radius: 6px;
+}
+.square,
+.square > span {
+  display: block;
+  background-size: 400% 500%;
+}
+.square > span {
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.7s var(--ease-soft);
+}
+.square[data-open='true'] > span {
+  opacity: 1;
+}
+
+.country-title {
+  margin-bottom: 10px;
+}
+.stamp-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: clamp(6px, 2vw, 12px);
+  width: min(100%, 330px);
+  margin: clamp(8px, 1.4dvh, 14px) auto 0;
+}
+@media (min-height: 701px) and (max-width: 859px) {
+  .playing {
+    --title: 46px; /* the country's name, shown only when there is room */
   }
 }
-
-/* A folded travel map: cream margin, double rule */
-.map-frame {
-  background: #f6e7c6;
-  border: 1.5px solid var(--color-teal);
-  padding: 4px;
-  border-radius: 5px;
-  box-shadow: 0 2px 5px rgb(70 45 10 / 0.28);
+/* Short screens and open keyboards: keep the question and answer in view */
+@media (max-height: 700px) and (max-width: 859px) {
+  .country-title {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .stamp-row {
+    width: min(100%, 250px);
+  }
 }
-
-/* A region of the map taking on its colour */
-.part {
-  opacity: 0;
-  transition: opacity 1.2s var(--ease-soft);
-}
-.part[data-on='true'] {
-  opacity: 1;
+@media (max-height: 520px) and (max-width: 859px) {
+  .stamp-row {
+    display: none;
+  }
 }
 
 /* Perforated paper for boards and small country stamps */
@@ -99,6 +125,12 @@
   mask:
     radial-gradient(circle var(--r), #0000 96%, #000) calc(var(--g) / -2) calc(var(--g) / -2) / var(--g) var(--g),
     linear-gradient(#000 0 0) center / calc(100% - var(--r) * 2) calc(100% - var(--r) * 2) no-repeat;
+}
+
+/* A small stamp not earned yet: a pencil sketch on paper */
+.pale > img {
+  filter: grayscale(1) sepia(0.35) contrast(0.55) brightness(1.45);
+  opacity: 0.4;
 }
 
 /* A stamp not earned yet */
