@@ -1,66 +1,18 @@
 # Game rules and server API
 
-## The daily journey
+One country a day (India time), the same for everyone. Five questions, one answer each, two tries, no clock. Each right answer colours one part of the stamp. The score is right answers out of five. One counted game a day; after it, "play again for fun" never changes the passport.
 
-- One country per day, the same for everyone (`dig_schedule`; the latest scheduled date on or before today wins).
-- A journey is 6 rounds, played in order, 15 seconds each. Each round is one prompt, such as "Name cities in Japan".
-- The player types answers; each one is matched on the server.
+Matching ignores accents, case and punctuation, accepts aliases, and forgives small typos (trigram similarity ≥ 0.5 for 4+ letters). After two misses the most common answer is shown.
 
-## Matching (server, `private.norm` and `submit_dig_guess`)
-
-1. Normalise: remove accents, lowercase, keep letters and digits only.
-2. Exact match on the canonical answer or any alias.
-3. Otherwise trigram similarity ≥ 0.5, for inputs of 4+ characters (catches typos like "okonomiyake").
-4. Results: `found`, `duplicate`, `not_found`, `time_up`, `finished`.
-5. The server allows the round's seconds + 5 for network delay.
-
-## Points
-
-`points = min(6, 1 + log2(1 / share))`
-
-`share` is the fraction of players who give that answer. Until an answer list has 100 finished plays, `share` is the editor's estimate in `dig_answers.editor_share`. Sushi (share .9) is worth about 1; Rakugo (.003) is worth 6.
-
-## Levels and stamps
-
-A right answer opens 1 of 24 pieces; an answer with share ≤ 0.05 opens 2. The server counts pieces and awards the level when the journey finishes (`private.pieces_of`, `private.stage_of`); `src/lib/maps.ts` and `src/lib/stages.ts` mirror it for live progress.
-
-| Level | Pieces |
+| Call | Does |
 |---|---|
-| 0 Newcomer | 1–4 |
-| 1 Tourist | 5–8 |
-| 2 Explorer | 9–12 |
-| 3 Insider | 13–17 |
-| 4 Local | 18–23 |
-| 5 Wayfinder | 24 |
+| `daily()` | today's country, number of questions, and this player's run if started |
+| `start_daily(p_practice)` | starts or resumes; practice only after today's game is finished |
+| `answer_daily(p_run, p_guess)` | answers the open question: `correct`, `again`, `missed` or `empty`; finishes the game after the last one |
+| `passport()` | best finished stamp per country |
 
-No pieces, no stamp. Rank compares pieces first, then points.
+These four are the only functions players may call. They sit on the older journey functions (`start_journey`, `start_round`, `submit_dig_guess`, `finish_journey`), which are closed to players because calling them directly would allow unlimited tries.
 
-## RPCs (all `security definer`, authenticated only)
+Tables: `dig_journeys` and `dig_journey_rounds` (a country and its five questions), `dig_prompts`, `dig_answers`, `dig_schedule`, `dig_journey_plays` (`score`), `dig_plays` (`tries`), `dig_finds`.
 
-| Call | Returns |
-|---|---|
-| `today_journey()` | country, title, rounds, seconds, topics (each round's prompt), status `new` / `in_progress` / `finished` |
-| `start_journey()` | `journey_play_id` and each round's prompt, category, seconds, state; resumes if already started |
-| `start_round(p_journey_play, p_round)` | starts round n (must be in order; earlier rounds close), returns `play_id` |
-| `submit_dig_guess(p_play, p_guess)` | match result with answer, share, points |
-| `finish_journey(p_journey_play)` | finds, find_count, answer_count, points, stage; the first finish fixes the score |
-| `today_board()` | players finished today, top score, players reaching each stage; after finishing also `me` (points, stage, rank, beat_pct) and the day's rarest answer |
-| `start_dig`, `finish_dig` | old single-prompt game, kept for compatibility |
-
-## Tables
-
-`countries`, `dig_prompts`, `dig_answers` (canonical, aliases, editor_share), `dig_journeys`, `dig_journey_rounds`, `dig_schedule`, `dig_journey_plays`, `dig_plays`, `dig_finds`. Answer lists are never readable by clients.
-
-## Tested on the real database (22 Dec 2026)
-
-A full journey as the demo user: exact, typo, alias and accent matches; duplicates; misses; English translation rejected in the words round; skipping a round blocked; answers after finishing rejected; resume after finishing returns finished. Rolled back afterwards.
-
-Not yet tested: a guess arriving after the time limit.
-
-## Daily board (tested 24 Dec 2026, rolled back)
-
-Four test players: scores, stages, ranks and percentages correct; finishing twice keeps the first score; the rarest answer is hidden until you finish. Journeys finished before scores were kept were backfilled.
-
-## Practice replays
-
-The first journey of the day is the ranked one. Once it is finished, `start_journey(p_practice => true)` starts a fresh practice run of the same journey, as often as the player likes. Practice runs (`practice = true` on `dig_journey_plays` and `dig_plays`) never count on the board, in Home's status, or towards how rare an answer is.
+Tested on the real database, 24 Dec 2026, then rolled back: right, wrong, second try, missed, aliases, blank answers, finishing, no answers after finishing, practice kept apart, one player unable to use another's game.

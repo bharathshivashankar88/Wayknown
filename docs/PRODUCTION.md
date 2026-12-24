@@ -25,16 +25,16 @@ Done when: two devices are two players on the board; an anonymous player can sav
 ## Phase 2: Safety net
 
 - Separate Supabase projects for test and production; preview deploys use test only.
-- Database tests (pgTAP): scoring, levels, one ranked play a day, late answers refused, practice never ranked, and that player A can never read or change player B's rows.
-- End-to-end tests (Playwright): open, play six rounds, earn a stamp, save an account.
+- Database tests (pgTAP): scoring, two tries per question, one counted game a day, practice never counted, and that player A can never read or change player B's rows.
+- End-to-end tests (Playwright): open, answer five questions, earn a stamp, save an account.
 - GitHub Actions run lint, types, build and all tests on every pull request; `main` is protected.
 
 Done when: a deliberately broken scoring rule or RLS policy fails the build.
 
 ## Phase 3: Security review
 
-- Review every `security definer` function and grant; drop unused ones (`start_dig`, `finish_dig`, `today_dig`, old question RPCs) once nothing calls them.
-- Limit guesses per round and journeys per user on the server; cap input length.
+- Review every `security definer` function and grant; drop unused ones (`start_dig`, `finish_dig`, `today_dig`, `today_journey`, `today_board`, the old question RPCs).
+- Limit games for fun per user per day on the server (tries and input length are already capped).
 - Tune Supabase auth rate limits (anonymous sign-ins are limited per IP address, which matters for offices and colleges sharing one connection).
 - Content Security Policy and standard security headers (needs a host that allows headers; GitHub Pages does not).
 - Dependency and secret scanning on GitHub. Remove stale anonymous users on a schedule, never ones who saved an account.
@@ -44,7 +44,7 @@ Done when: Supabase advisors are clean or each remaining note is explained in th
 
 ## Phase 4: Launch
 
-- Own domain and a host with preview deploys and headers.
+- Final name, cleared by a trademark search in each launch country; own domain and a host with preview deploys and headers.
 - Paid Supabase plan for production: daily backups and no pausing. Restore a backup once to prove it works.
 - Error reporting and uptime alerts. Privacy-friendly analytics: started, finished, shared, came back next day.
 - Privacy policy and terms, including children's data. Have a lawyer check them against India's DPDP Act and the rules of other launch countries.
@@ -54,6 +54,6 @@ Done when: an alert reaches the owner's phone within minutes of a forced error, 
 
 ## Phase 5: Content that never runs dry
 
-- An admin-only screen to add a country, its 6 prompts and answers, and schedule it; admin rights checked on the server.
+- An admin-only screen to add a country, its 5 questions and answers, and schedule it; admin rights checked on the server.
 - A review queue of common "not on our list" guesses (`dig_misses`).
 - At least 14 countries scheduled ahead, and an alert when fewer than 7 are left.

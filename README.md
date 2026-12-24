@@ -1,6 +1,6 @@
-# Wayknown
+# roamly
 
-How much of Japan can you light up? A daily travel trivia game: six quick rounds through one country, a trail to climb, and a stamp to collect.
+A daily travel game: one country, five questions, a stamp that comes to life.
 
 Play: https://bharathshivashankar88.github.io/Wayknown/
 
@@ -9,4 +9,4 @@ npm install
 npm run dev
 ```
 
-Project guide for contributors and Claude Code: [CLAUDE.md](CLAUDE.md). Design, game rules, content and roadmap are in [docs/](docs).
+Start with [CLAUDE.md](CLAUDE.md); everything else is in [docs/](docs).

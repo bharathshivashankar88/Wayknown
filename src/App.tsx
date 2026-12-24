@@ -1,10 +1,14 @@
-import { useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 
-import { Doors } from './components/Doors';
+import { Button, Page } from './components/ui';
+import { getDaily, getPassport, type Daily, type PassportStamp, type Run } from './lib/api';
+import { countryArt } from './lib/countries';
 import { Home } from './screens/Home';
+import { Passport } from './screens/Passport';
 import { Play } from './screens/Play';
+import { Share } from './screens/Share';
 
-/** Hash routes keep every screen working on static hosting: #/ and #/play. */
+/** Hash routes keep every screen working on static hosting: #/, #/play, #/play/again, #/passport, #/share */
 const subscribe = (cb: () => void) => {
   window.addEventListener('hashchange', cb);
   return () => window.removeEventListener('hashchange', cb);
@@ -13,23 +17,49 @@ const useRoute = () => useSyncExternalStore(subscribe, () => window.location.has
 
 export default function App() {
   const route = useRoute();
-  // Set while the poster swings open over the game
-  const [opening, setOpening] = useState<string | null>(null);
+  const [daily, setDaily] = useState<Daily | null>(null);
+  const [passport, setPassport] = useState<PassportStamp[]>([]);
+  const [failed, setFailed] = useState(false);
 
-  function open(country: string) {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    setOpening(country);
-    setTimeout(() => setOpening(null), 1300);
-  }
+  useEffect(() => {
+    getDaily().then(setDaily).catch(() => setFailed(true));
+    getPassport().then(setPassport).catch(() => {});
+  }, []);
 
-  // key: a new practice run (#/play?practice=…) starts a fresh game
-  if (route.startsWith('/play')) {
+  useEffect(() => {
+    window.scrollTo(0, 0); // in braces: newer browsers return a promise here, which React would call as a cleanup
+  }, [route]);
+
+  const onRun = useCallback((run: Run) => {
+    setDaily((d) => d && { ...d, run });
+    if (run.finished) getPassport().then(setPassport).catch(() => {});
+  }, []);
+
+  if (failed || (daily && !countryArt(daily.country_iso))) {
     return (
-      <>
-        <Play key={route} practice={route.includes('practice')} />
-        {opening && <Doors country={opening} />}
-      </>
+      <Page>
+        <div className="m-auto max-w-[340px] text-center">
+          <p className="mb-5 text-[19px]">Today’s country didn’t load. Check your connection, then try again.</p>
+          <Button onClick={() => location.reload()}>Try again</Button>
+        </div>
+      </Page>
     );
   }
-  return <Home onOpen={open} />;
+  if (!daily) {
+    return (
+      <Page>
+        <p role="status" className="m-auto text-[18px] text-navy-soft">
+          Finding today’s country…
+        </p>
+      </Page>
+    );
+  }
+
+  if (route.startsWith('/passport')) return <Passport passport={passport} />;
+  if (route.startsWith('/share') && daily.run?.finished) return <Share daily={daily} />;
+  if (route.startsWith('/play')) {
+    const again = route.startsWith('/play/again') && !!daily.run?.finished;
+    return <Play key={again ? 'again' : 'today'} daily={daily} practice={again} onRun={onRun} />;
+  }
+  return <Home daily={daily} passport={passport} />;
 }

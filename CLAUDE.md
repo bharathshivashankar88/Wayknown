@@ -1,6 +1,8 @@
-# Wayknown
+# roamly (working name; the repository is still called Wayknown)
 
-A daily travel trivia game. Each day the player takes a short journey through one country: 6 rounds of 15 seconds, each asking them to name things from that country (dishes, cities, places, festivals, words, arts and sports). Common answers count a little; rare answers count a lot. Every right answer folds open a piece of the country's map (24 pieces; a rare answer opens two). How much they open decides which of the country's six stamps they earn that day. Later, the game grows into a travel network (see `docs/ROADMAP.md`).
+A daily travel game. One country a day, five questions, two tries each. Every right answer brings one part of the country's stamp into colour; finished stamps fill the player's passport. The owner's mockups are the reference, see `docs/DESIGN.md`.
+
+The name lives in `src/lib/brand.ts` and `index.html` only. "Roamly" is a registered US trademark of a travel insurance company, so expect it to change before launch.
 
 The bar for this project is high: it should feel like a premium, playful, hand-made product, not a generated app. Read `docs/DESIGN.md` before touching any screen.
 
@@ -8,7 +10,7 @@ The bar for this project is high: it should feel like a premium, playful, hand-m
 
 - Vite 8, React 19, TypeScript, Tailwind CSS v4 (tokens in `src/index.css` under `@theme`)
 - Supabase (Postgres + auth + RPCs). The client is lazy-loaded so first paint stays fast.
-- Fonts: Fraunces (display) and Inter (text), self-hosted via `@fontsource-variable`
+- Fonts: Figtree (text), Outfit (logo), Bitter (postcard), self-hosted via `@fontsource-variable`
 - No animation library: CSS keyframes and SVG. Add one only if CSS genuinely cannot do it.
 - Hosted on GitHub Pages: https://bharathshivashankar88.github.io/Wayknown/ (every push to `main` deploys)
 
@@ -28,18 +30,17 @@ npm run preview    # serve the production build
 
 ```
 src/
-  App.tsx            hash router: #/ Home, #/play Play
-  index.css          design tokens, fonts, shared keyframes
-  components/        Poster, Doors, UnfoldMap, Reward, StampSet, TodayBoard, Postmark, Button, Wordmark
-  screens/           Home, Play (one file per screen)
+  App.tsx            loads today and the passport; hash routes #/ #/play #/play/again #/passport #/share
+  index.css          design tokens, layout, small-stamp perforations
+  components/        Stamp (and Minis), ui (buttons, header, tabs, icons)
+  screens/           Home, Play, Passport, Share
   lib/
+    brand.ts         name, tagline, link
+    api.ts           typed server calls
+    countries.ts     art, destinations and route per country
+    postcard.ts      draws the 1080x1350 share picture
     supabase.ts      client + ensureSession()
-    game.ts          typed RPC calls (journey and single-prompt)
-    today.ts         today's journey for Home
-    stages.ts        six levels by pieces open (mirrors private.stage_of)
-    share.ts         draws the 4:5 share card and opens the share sheet
-    maps.ts          per-country art: map, cover, opening order, six stamps
-public/scenes/<iso>/ art per country (webp)
+public/art/<iso>/    art per country (webp)
 supabase/migrations/ every database change, in order
 docs/                DESIGN, GAME, CONTENT, ROADMAP, PRODUCTION (path to a public launch)
 ```
@@ -51,17 +52,14 @@ docs/                DESIGN, GAME, CONTENT, ROADMAP, PRODUCTION (path to a publi
 3. **RLS on every table.** Helpers go in the `private` schema; public RPCs are `security definer`, `set search_path = ''`, and granted to `authenticated` only.
 4. **Design tokens only.** Colours, fonts and easing come from `@theme` in `src/index.css`. No raw hex values in components.
 5. **One screen at a time.** Build a screen, check it at 390×844, 375×667 and 360×740, check keyboard focus and reduced motion, then move on.
-6. **Accessibility is part of done:** visible focus, labels on every control, text contrast ≥ 4.5 (white on coral only at 19px bold or larger; links use `lagoon-deep`), `prefers-reduced-motion` respected (including SMIL in SVG, gate it in JS).
+6. **Accessibility is part of done:** visible focus, labels on every control, text contrast ≥ 4.5, `prefers-reduced-motion` respected (including SMIL in SVG, gate it in JS).
 7. **Fast:** the first screen loads without Supabase; images are webp, preloaded when they are the hero; keep the main bundle under 100 kB gzip.
-8. **Copy is plain and warm.** Sentence case, active verbs, no jargon. Buttons say what happens ("Light up Japan", "Next round"). Errors say what happened and what to do.
+8. **Copy is plain and warm.** Sentence case, active verbs, no jargon. Buttons say what happens ("Play today", "Continue"). Errors say what happened and what to do.
 9. **Never claim a check you didn't run.** If you could not test against the real database, say so.
 
 ## Art
 
-The owner makes all illustrations (in ChatGPT) and drops them in. Do not generate or redraw art; build around the supplied images. Each country needs:
-- `map.webp`: the open map (portrait, about 2:3), no perforations: those belong to stamps
-- `stamps/`: six stamps, plainest to richest, each 720×760 with a 216×228 `-small` copy
-- `cover.webp`: the closed cover in the flag's colours with a national motif (see `docs/CONTENT.md`)
+The owner makes all illustrations and drops them in. Do not generate or redraw art; build around the supplied images. What each country needs is in `docs/CONTENT.md`.
 
 ## Tools to use
 
@@ -74,11 +72,10 @@ The owner makes all illustrations (in ChatGPT) and drops them in. Do not generat
 ## Known shortcuts (fix before public beta)
 
 - Demo auto-login: `ensureSession()` tries anonymous sign-in, then falls back to `VITE_DEMO_EMAIL` / `VITE_DEMO_PASSWORD`, which sit in the public repo. Once anonymous sign-ins are switched on in Supabase, remove the fallback and rotate the demo password.
-- `oxlint` warns about refs read during render in `Play.tsx`; refactor to state or effects.
-- `game.ts` still exports the old single-prompt calls (`startPlay`, `submitGuess`, `finishPlay`); `submitGuess` is still used by journeys, the other two can go once nothing uses them.
+- The Japan art was cut from mockups, so it is soft on large screens. Replace it with full-size originals.
 
 ## What to build next
 
-See `docs/ROADMAP.md`. In short: more countries, then Atlas (the passport of stamps), then You.
+See `docs/ROADMAP.md` and `docs/PRODUCTION.md`.
 
 The original Expo prototype lives on the `archive/expo-mvp` branch for reference only. Do not merge from it.
