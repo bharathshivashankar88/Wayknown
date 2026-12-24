@@ -1,9 +1,10 @@
 import { createClient } from '@supabase/supabase-js';
 
-export const supabase = createClient(
-  import.meta.env.VITE_SUPABASE_URL,
-  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-);
+const URL_ = import.meta.env.VITE_SUPABASE_URL as string;
+const KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
+
+// PKCE: after Google, only a one-time code comes back in the address, never the session itself
+export const supabase = createClient(URL_, KEY, { auth: { flowType: 'pkce' } });
 
 const DEMO_EMAIL = import.meta.env.VITE_DEMO_EMAIL as string | undefined;
 
@@ -16,22 +17,50 @@ const DEMO_EMAIL = import.meta.env.VITE_DEMO_EMAIL as string | undefined;
  */
 let ready: Promise<void> | null = null;
 export function ensureSession(): Promise<void> {
-  ready ??= (async () => {
-    const { data } = await supabase.auth.getSession();
-    const user = data.session?.user;
-    // Already a traveller of their own
-    if (user && user.email !== DEMO_EMAIL) return;
-
-    // New visitor, or someone still on the shared demo account: become an anonymous traveller
-    const anon = await supabase.auth.signInAnonymously();
-    if (!anon.error) return;
-
-    if (user) return; // keep the demo session they already have
-    const { error } = await supabase.auth.signInWithPassword({
-      email: DEMO_EMAIL ?? '',
-      password: import.meta.env.VITE_DEMO_PASSWORD,
-    });
-    if (error) throw error;
-  })();
+  ready ??= signIn().catch((e) => {
+    ready = null; // so "Try again" can
+    throw e;
+  });
   return ready;
+}
+
+async function signIn() {
+  const { data } = await supabase.auth.getSession();
+  const user = data.session?.user;
+  // Already a traveller of their own
+  if (user && user.email !== DEMO_EMAIL) return;
+
+  // New visitor, or someone still on the shared demo account: become an anonymous traveller
+  const anon = await supabase.auth.signInAnonymously();
+  if (!anon.error) return;
+
+  if (user) return; // keep the demo session they already have
+  if (!DEMO_EMAIL) throw anon.error;
+  const { error } = await supabase.auth.signInWithPassword({ email: DEMO_EMAIL, password: import.meta.env.VITE_DEMO_PASSWORD });
+  if (error) throw error;
+}
+
+/** Whether Google is switched on for this project. Without it the browser would land on an error page. */
+export async function googleReady(): Promise<boolean> {
+  const r = await fetch(`${URL_}/auth/v1/settings`, { headers: { apikey: KEY } });
+  return r.ok && (await r.json()).external?.google === true;
+}
+
+const back = () => ({ redirectTo: location.origin + location.pathname });
+
+/** Adds Google to the traveller on this device. Same player, same stamps, now on any device. */
+export async function saveWithGoogle() {
+  const { error } = await supabase.auth.linkIdentity({ provider: 'google', options: back() });
+  if (error) throw error;
+}
+
+/** Opens a passport saved earlier. This device then shows that one. */
+export async function openWithGoogle() {
+  const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: back() });
+  if (error) throw error;
+}
+
+/** Forgets the player on this device only. */
+export async function leave() {
+  await supabase.auth.signOut({ scope: 'local' });
 }

@@ -32,6 +32,19 @@ export type PassportCountry = { country_iso: string; score: number; points: numb
 export type RankRow = { rank: number; name: string; points: number; countries: number; visited: number; me?: boolean };
 export type Rankings = { players: number; name: string; beat_pct: number | null; me: RankRow | null; top: RankRow[] };
 
+/** The player's own profile. `shared`: the preview player everyone uses until real accounts are on. */
+export type Account = {
+  name: string;
+  home: string | null;
+  since: string;
+  saved: boolean;
+  shared: boolean;
+  email: string | null;
+  days: number;
+  stamps: number;
+  visited: number;
+};
+
 async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
   const { ensureSession, supabase } = await import('./supabase');
   await ensureSession();
@@ -47,6 +60,11 @@ export const answerDaily = (run: number, guess: string) => rpc<Reply>('answer_da
 export const getPassport = () => rpc<PassportCountry[]>('passport');
 export const getRankings = (board: 'today' | 'world') => rpc<Rankings>('rankings', { p_board: board });
 export const newName = () => rpc<string>('new_name');
+export const getAccount = () => rpc<Account>('account');
+export const setHome = (iso: string | null) => rpc<null>('set_home', { p_iso: iso });
+export const deleteAccount = () => rpc<null>('delete_account');
+/** The server's daily limit on games for fun and new names */
+export const overLimit = (e: unknown) => (e as { code?: string })?.code === 'P0429';
 export const getVisited = () => rpc<string[]>('visited');
 export const setVisited = (iso: string, on: boolean) => rpc<string[]>('set_visited', { p_iso: iso, p_on: on });
 

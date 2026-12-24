@@ -1,11 +1,19 @@
+import { useEffect, useState } from 'react';
+
 import { Count } from '../components/Board';
-import { Page, Rule, Switch } from '../components/ui';
-import type { PassportCountry } from '../lib/api';
+import { Page, Rule, Switch, TextLink } from '../components/ui';
+import { getAccount, type PassportCountry } from '../lib/api';
 import { COMING_SOON, LEVELS, playable } from '../lib/countries';
 import { Been } from './Been';
 
 /** Two sides of a traveller: what you know (stamps) and where you've been. */
 export function Passport({ passport, been }: { passport: PassportCountry[]; been: boolean }) {
+  const [unsaved, setUnsaved] = useState(false);
+  useEffect(() => {
+    getAccount()
+      .then((a) => setUnsaved(!a.saved && !a.shared))
+      .catch(() => {});
+  }, []);
   return (
     <Page tab="Passport">
       <Rule as="h1" className="mb-4 font-serif text-[27px]">
@@ -17,6 +25,11 @@ export function Passport({ passport, been }: { passport: PassportCountry[]; been
           { href: '#/passport/been', name: 'Been there', on: been },
         ]}
       />
+      {unsaved && (
+        <TextLink href="#/profile" className="-mt-3 mb-2">
+          Only on this device. Save your passport
+        </TextLink>
+      )}
       {been ? <Been /> : <Stamps passport={passport} />}
     </Page>
   );

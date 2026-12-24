@@ -14,6 +14,10 @@ Not safe for the public yet:
 
 ## Phase 1: Accounts
 
+Built on the `accounts` branch: the profile page (`src/screens/Profile.tsx`), saving with Google (`src/lib/supabase.ts`, `src/lib/returning.ts`), sign out, delete, and migration `20261224200000_accounts_security.sql` (no table rights for players, daily limits, profile functions). It must be applied before the branch is merged.
+
+Still open: owner switches on anonymous sign-ins, manual linking and Google; then remove the demo fallback and user. Emailed codes wait for our own domain (Supabase's built-in email only reaches the project's team, 2 an hour). Turnstile comes before launch. Known gap: someone can sign out and play the same day again as a new traveller.
+
 - Anonymous sign-in for every new visitor (owner turns it on in the dashboard), with Cloudflare Turnstile.
 - "Save my stamps": link the anonymous user to Google or an emailed code, keeping the same user id and all stamps. No passwords.
 - Signing in on a second device; what happens when that device already has anonymous plays (keep the saved account's plays, never merge two scores for one day).
@@ -34,9 +38,9 @@ Done when: a deliberately broken scoring rule or RLS policy fails the build.
 ## Phase 3: Security review
 
 - Review every `security definer` function and grant; drop unused ones (`start_dig`, `finish_dig`, `today_dig`, `today_journey`, `today_board`, the old question RPCs).
-- Limit games for fun per user per day on the server (tries and input length are already capped).
+- Games for fun and new names are capped at 30 a day per player (`private.spend`). Tries and input length are capped too.
 - Tune Supabase auth rate limits (anonymous sign-ins are limited per IP address, which matters for offices and colleges sharing one connection).
-- Content Security Policy and standard security headers (needs a host that allows headers; GitHub Pages does not).
+- A Content Security Policy is set by a meta tag in built pages (`vite.config.ts`). Move it to real headers, with frame-ancestors, once the host allows them; GitHub Pages does not.
 - Dependency and secret scanning on GitHub. Remove stale anonymous users on a schedule, never ones who saved an account.
 - Try to cheat: call the RPCs directly, replay requests, change ids, submit after time, play ahead of the date.
 

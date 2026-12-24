@@ -6,10 +6,11 @@ import { countryArt } from './lib/countries';
 import { Home } from './screens/Home';
 import { Passport } from './screens/Passport';
 import { Play } from './screens/Play';
+import { Profile } from './screens/Profile';
 import { Ranking } from './screens/Ranking';
 import { Share } from './screens/Share';
 
-/** Hash routes keep every screen working on static hosting: #/, #/play, #/play/again, #/ranking, #/ranking/world, #/passport, #/passport/been, #/share */
+/** Hash routes keep every screen working on static hosting: #/, #/play, #/play/again, #/ranking, #/ranking/world, #/passport, #/passport/been, #/profile, #/share */
 const subscribe = (cb: () => void) => {
   window.addEventListener('hashchange', cb);
   return () => window.removeEventListener('hashchange', cb);
@@ -36,6 +37,7 @@ export default function App() {
     if (run.finished) getPassport().then(setPassport).catch(() => {});
   }, []);
 
+  if (route.startsWith('/profile')) return <Profile />;
   if (failed || (daily && !countryArt(daily.country_iso))) {
     return (
       <Page>

@@ -57,7 +57,14 @@ export const RankingIcon = () => (
   </svg>
 );
 
-export type Tab = 'Today' | 'Ranking' | 'Passport';
+export const PersonIcon = () => (
+  <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+    <circle cx="12" cy="8" r="4.2" />
+    <path d="M4 20.5c.8-4.2 4-6.3 8-6.3s7.2 2.1 8 6.3" />
+  </svg>
+);
+
+export type Tab = 'Today' | 'Ranking' | 'Passport' | 'Profile';
 const TABS: { href: string; name: Tab; icon: ReactNode }[] = [
   { href: '#/', name: 'Today', icon: <CalendarIcon /> },
   { href: '#/ranking', name: 'Ranking', icon: <RankingIcon /> },
@@ -70,7 +77,14 @@ export function Page({ tab, children, right }: { tab?: Tab; children: ReactNode;
     <div className="mx-auto flex min-h-dvh w-full max-w-[460px] flex-col px-5 min-[860px]:max-w-[1080px] min-[860px]:px-10">
       <header className="flex h-[clamp(52px,8dvh,72px)] shrink-0 items-center justify-between">
         <Logo />
-        {right}
+        <div className="flex items-center gap-3.5">
+          {right}
+          {tab && (
+            <a href="#/profile" aria-label="Your profile" className="grid size-11 place-items-center rounded-full border-2 border-navy hover:bg-navy/5">
+              <PersonIcon />
+            </a>
+          )}
+        </div>
       </header>
       <main className="flex flex-1 flex-col pb-4">{children}</main>
       {tab && (

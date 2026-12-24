@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom';
 
 import { Board } from '../components/Board';
 import { BrandLine, Button, ButtonLink, CalendarIcon, Page, Rule, TextLink } from '../components/ui';
-import { answerDaily, exploredBy, getRankings, openQuestion, stampsOf, startDaily, type Daily, type Reply, type Run } from '../lib/api';
+import { answerDaily, exploredBy, getRankings, openQuestion, overLimit, stampsOf, startDaily, type Daily, type Reply, type Run } from '../lib/api';
 import { countryArt, LEVELS, type CountryArt } from '../lib/countries';
 
 type Props = { daily: Daily; practice: boolean; onRun: (run: Run) => void };
@@ -13,7 +13,7 @@ export function Play({ daily, practice, onRun }: Props) {
   const [reply, setReply] = useState<Reply | null>(null);
   const [guess, setGuess] = useState('');
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState<'open' | 'send' | null>(null);
+  const [failed, setFailed] = useState<'open' | 'send' | 'limit' | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const next = useRef<HTMLButtonElement>(null);
   const started = useRef(false);
@@ -32,8 +32,8 @@ export function Play({ daily, practice, onRun }: Props) {
       setFailed(null);
       try {
         keep(await openQuestion(id ?? (await startDaily(practice)).id));
-      } catch {
-        setFailed('open');
+      } catch (e) {
+        setFailed(overLimit(e) ? 'limit' : 'open');
       }
     },
     [keep, practice],
@@ -104,6 +104,11 @@ export function Play({ daily, practice, onRun }: Props) {
             <div className="text-center">
               <p className="mb-4 text-[18px]">The question didn’t load. Check your connection.</p>
               <Button onClick={() => void open(run?.id)}>Try again</Button>
+            </div>
+          ) : failed === 'limit' ? (
+            <div className="text-center">
+              <p className="mb-4 text-[18px]">That’s 30 games for fun today. More tomorrow.</p>
+              <ButtonLink href="#/">Back to home</ButtonLink>
             </div>
           ) : finished ? (
             <Finished daily={daily} run={run!} />
