@@ -26,8 +26,8 @@ export type CountryArt = {
   none: string;
   /** Squares left open on Home before playing, to show what is underneath. */
   teaser: number[];
-  /** Common to Legendary. `scene` is the square picture for the row under the map, `paper` the pattern of its level. */
-  stamps: { name: string; src: string; small: string; scene: string; paper: string }[];
+  /** Common to Legendary. `scene` is the square picture for the row under the map, `paper` the pattern of its level, `tale` the whole painting. */
+  stamps: { name: string; src: string; small: string; scene: string; paper: string; tale: string }[];
 };
 
 const base = `${import.meta.env.BASE_URL}art`;
@@ -48,6 +48,7 @@ const COUNTRIES: Record<string, CountryArt> = {
       small: `${base}/jp/stamp-${i + 1}-small.webp`,
       scene: `${base}/jp/scene-${i + 1}.webp`,
       paper: `${base}/jp/pattern-${i + 1}.svg`,
+      tale: `${base}/jp/tale-${i + 1}.webp`,
     })),
   },
 };
@@ -66,7 +67,7 @@ export const COMING_SOON = [
 
 /** The three shown on Home. */
 export const NEXT_UP = [
-  ['Egypt', 'eg'],
-  ['Italy', 'it'],
-  ['Peru', 'pe'],
-].map(([name, file]) => ({ name, src: `${base}/soon/${file}-wide.webp` }));
+  ['Egypt', 'eg', 'Kings who packed for the next life.'],
+  ['Italy', 'it', 'Where crowds once roared for gladiators.'],
+  ['Peru', 'pe', 'A stone town, high in the clouds.'],
+].map(([name, file, line]) => ({ name, line, src: `${base}/soon/${file}-wide.webp` }));
