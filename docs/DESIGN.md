@@ -18,3 +18,9 @@ The owner's mockups and stamp sheet (24 Dec 2026) are the reference. Match them;
 **Sizes:** play must fit without scrolling at 390×844, 375×667 and 360×740. From 860 px wide the map stands beside the questions.
 
 **Honesty:** never show a stamp in colour that the player hasn't earned. Say "we expect" until an answer's share comes from at least 100 real answers. Countries without questions are faded and say "coming soon".
+
+## Wide screens, ranking and passport
+
+- From 860px up, a faint world map sits behind every page, the map grows to the height of the window, and the question sits on its own postcard with a place for the stamp.
+- **Ranking**: the top three stand on plinths cut from the country's picture; empty places say "Could be you". Beside or below it is the player's own stamp with its rank, the points needed to pass the next player, and the time left today.
+- **Passport** (`components/Book.tsx`): a booklet. The cover opens by itself, pages turn (buttons, arrow keys, swipe), and stamps land the first time a page is opened. Order: identity, one page per country played, places visited (nine to a page), then pages kept for coming countries. Two pages at a time on wide screens, one on phones.

@@ -22,7 +22,7 @@ export function Home({ daily }: { daily: Daily }) {
         <div className="map-box">
           <MapGrid art={art} explored={exploredBy(run)} teaser={run ? [] : art.teaser} />
         </div>
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3 min-[860px]:gap-5">
           <div className="text-center">
             <BrandLine />
             <h1 className="font-serif text-[clamp(34px,10vw,42px)] leading-[1.08] font-bold min-[860px]:text-[52px]">{run?.finished ? `${daily.country} explored` : `Explore ${daily.country}`}</h1>

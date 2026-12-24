@@ -62,7 +62,7 @@ export default function App() {
   if (route.startsWith('/passport')) return <Passport passport={passport} been={route.endsWith('/been')} />;
   if (route.startsWith('/ranking')) {
     const board = route.endsWith('/world') ? 'world' : route.endsWith('/week') ? 'week' : 'today';
-    return <Ranking key={board} board={board} country={daily.country} />;
+    return <Ranking key={board} board={board} country={daily.country} iso={daily.country_iso} />;
   }
   if (route.startsWith('/share/last') || (route.startsWith('/share') && daily.run?.finished)) {
     const view = route.endsWith('/last') ? 'last' : route.endsWith('/stamp') ? 'stamp' : 'postcard';

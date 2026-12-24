@@ -1,10 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
-import { Button } from '../components/ui';
 import { getVisited, setVisited } from '../lib/api';
 
-type Country = { iso: string; name: string; continent: string; d: string; x: number; y: number; small: boolean; shape: string };
-type World = { w: number; h: number; land: string; countries: Country[] };
+export type Country = { iso: string; name: string; continent: string; d: string; x: number; y: number; small: boolean; shape: string };
+export type World = { w: number; h: number; land: string; countries: Country[] };
 
 /** Each continent has its ink. */
 const INK: Record<string, string> = {
@@ -16,11 +15,11 @@ const INK: Record<string, string> = {
   Oceania: '#55237f',
 };
 
-export function Been() {
+/** The countries a player says they have been to, with the map they are drawn on. */
+export function useBeen() {
   const [world, setWorld] = useState<World | null>(null);
   const [visited, setIsos] = useState<string[]>([]);
   const [note, setNote] = useState('');
-  const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     fetch(`${import.meta.env.BASE_URL}art/world.json`)
@@ -42,52 +41,12 @@ export function Been() {
     });
   }
 
-  if (!world) {
-    return (
-      <p role="status" className="py-10 text-center text-[17px] text-navy-soft">
-        {note || 'Unrolling the map…'}
-      </p>
-    );
-  }
-  const been = visited.flatMap((iso) => world.countries.find((c) => c.iso === iso) ?? []);
-  const continents = new Set(been.map((c) => c.continent)).size;
-
-  return (
-    <div className="mx-auto w-full max-w-[940px]">
-      <WorldStamp world={world} been={been} />
-      <p className="mt-3 text-center text-[17px]">
-        {been.length === 0 ? (
-          'Add the countries you’ve been to and ink them on your map.'
-        ) : (
-          <>
-            <strong>
-              {been.length} of {world.countries.length} countries
-            </strong>
-            , {continents} of 6 continents
-          </>
-        )}
-      </p>
-      <Button onClick={() => dialog.current?.showModal()} className="mx-auto mt-3 max-w-[400px]">
-        {been.length ? 'Add or remove countries' : 'Add countries'}
-      </Button>
-      <p role="status" className="mt-2 text-center text-[16px] font-semibold text-red-deep empty:hidden">
-        {note}
-      </p>
-
-      <ul className="mt-6 grid grid-cols-3 gap-2.5 min-[560px]:grid-cols-4 min-[860px]:grid-cols-6 min-[860px]:gap-4">
-        {been.map((c) => (
-          <li key={c.iso} className="lands drop-shadow-[0_2px_2px_rgba(70,45,10,0.3)]">
-            <CountryStamp c={c} />
-          </li>
-        ))}
-      </ul>
-      <Picker ref={dialog} world={world} visited={visited} onToggle={toggle} />
-    </div>
-  );
+  const been = world ? visited.flatMap((iso) => world.countries.find((c) => c.iso === iso) ?? []) : [];
+  return { world, visited, been, note, toggle, continents: new Set(been.map((c) => c.continent)).size };
 }
 
 /** The world as one big stamp. Countries take on ink as they are visited. */
-function WorldStamp({ world, been }: { world: World; been: Country[] }) {
+export function WorldStamp({ world, been }: { world: World; been: Country[] }) {
   const rest = useMemo(() => {
     const done = new Set(been.map((c) => c.iso));
     return world.countries.filter((c) => !done.has(c.iso));
@@ -159,7 +118,7 @@ const Rosette = ({ x, y }: { x: number; y: number }) => (
 );
 
 /** One visited country: its own shape, inked on stamp paper. */
-function CountryStamp({ c }: { c: Country }) {
+export function CountryStamp({ c }: { c: Country }) {
   const ink = INK[c.continent];
   return (
     <div className="perforated p-[7%]">
@@ -175,7 +134,7 @@ function CountryStamp({ c }: { c: Country }) {
   );
 }
 
-function Picker({ ref, world, visited, onToggle }: { ref: React.Ref<HTMLDialogElement>; world: World; visited: string[]; onToggle: (iso: string) => void }) {
+export function Picker({ ref, world, visited, onToggle }: { ref: React.Ref<HTMLDialogElement>; world: World; visited: string[]; onToggle: (iso: string) => void }) {
   const [find, setFind] = useState('');
   const plain = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
   const list = world.countries.filter((c) => plain(c.name).includes(plain(find.trim())));

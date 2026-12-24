@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 
-import { ButtonLink, Page, Rule, Switch } from '../components/ui';
-import { getRankings, newName, type RankBoard, type RankRow, type Rankings } from '../lib/api';
+import { ButtonLink, Page, Switch } from '../components/ui';
+import { getDayResult, getRankings, newName, type RankBoard, type RankRow, type Rankings } from '../lib/api';
+import { countryArt } from '../lib/countries';
+import { drawStamp } from '../lib/postcard';
 
-export function Ranking({ board, country }: { board: RankBoard; country: string }) {
+export function Ranking({ board, country, iso }: { board: RankBoard; country: string; iso: string }) {
   const [data, setData] = useState<Rankings | null>(null);
   const [failed, setFailed] = useState(false);
   const [naming, setNaming] = useState(false);
@@ -30,38 +32,36 @@ export function Ranking({ board, country }: { board: RankBoard; country: string 
     }
   }
 
+  const art = countryArt(iso)!;
+  const podium = data?.top.slice(0, 3) ?? [];
+  const rest = data?.top.slice(3) ?? [];
   const outside = data?.me && !data.top.some((r) => r.me) ? data.me : null;
+  const about = { today: `Points for exploring ${country} today`, week: 'Your best two days, starting again every Monday', world: 'Your best day in every country, added up' }[board];
 
   return (
     <Page tab="Ranking">
-      <div className="mx-auto w-full max-w-[620px]">
-        <Rule as="h1" className="mb-4 font-serif text-[27px]">
-          Ranking
-        </Rule>
-        <Switch
-          options={[
-            { href: '#/ranking', name: 'Today', on: board === 'today' },
-            { href: '#/ranking/week', name: 'This week', on: board === 'week' },
-            { href: '#/ranking/world', name: 'World', on: board === 'world' },
-          ]}
-        />
-        <p className="mb-4 text-center text-[16px] text-navy-soft">
-          {board === 'today' ? `Points for exploring ${country} today.` : board === 'week' ? 'Your best two days, added up. Starts again every Monday.' : 'Your best day in every country, added up.'}
-        </p>
-
-        {failed ? (
-          <p className="text-center text-[17px]">The ranking didn’t load. Check your connection and reload.</p>
-        ) : !data ? (
-          <p role="status" className="py-10 text-center text-[17px] text-navy-soft">
-            Counting stamps…
-          </p>
-        ) : (
-          <>
-            {data.top.length === 0 ? (
-              <p className="py-6 text-center text-[18px]">No one has finished yet. Be the first on the board.</p>
-            ) : (
-              <ol className="flex flex-col gap-2">
-                {data.top.map((r, i) => (
+      <h1 className="sr-only">Ranking</h1>
+      <Switch
+        options={[
+          { href: '#/ranking', name: 'Today', on: board === 'today' },
+          { href: '#/ranking/week', name: 'This week', on: board === 'week' },
+          { href: '#/ranking/world', name: 'World', on: board === 'world' },
+        ]}
+      />
+      <div className="ranking">
+        <section aria-label="Players">
+          <p className="mb-3 text-center text-[16px] text-navy-soft">{about}</p>
+          {failed ? (
+            <p className="text-center text-[17px]">The ranking didn’t load. Check your connection and reload.</p>
+          ) : !data ? (
+            <p role="status" className="py-10 text-center text-[17px] text-navy-soft">
+              Counting stamps…
+            </p>
+          ) : (
+            <>
+              <Podium rows={podium} picture={art.colour} />
+              <ol start={4} className="mt-4 flex flex-col gap-2">
+                {rest.map((r, i) => (
                   <Row key={`${r.name}-${i}`} row={r} />
                 ))}
                 {outside && (
@@ -73,24 +73,117 @@ export function Ranking({ board, country }: { board: RankBoard; country: string 
                   </>
                 )}
               </ol>
-            )}
-            {!data.me && board !== 'world' && (
-              <ButtonLink href="#/play" className="mt-5">
-                Play today
-              </ButtonLink>
-            )}
-            <div className="mt-6 flex items-center justify-between gap-4 border-t border-line pt-4">
-              <p className="text-[16px]">
-                You travel as <strong className="block text-[18px]">{data.name}</strong>
-              </p>
-              <button type="button" onClick={rename} disabled={naming} className="min-h-11 shrink-0 rounded-full border-2 border-navy px-4 text-[15px] font-bold disabled:opacity-50">
-                {naming ? 'Choosing…' : 'Another name'}
-              </button>
-            </div>
-          </>
-        )}
+            </>
+          )}
+        </section>
+        {data && <Mine data={data} iso={iso} country={country} onRename={rename} naming={naming} />}
       </div>
     </Page>
+  );
+}
+
+/** The top three on plinths cut from the country's own picture. Empty places are invitations. */
+function Podium({ rows, picture }: { rows: RankRow[]; picture: string }) {
+  return (
+    <ol className="podium">
+      {[1, 0, 2].map((n) => {
+        const r = rows[n];
+        return (
+          <li key={n} value={n + 1} className="flex min-w-0 flex-col items-center justify-end" style={{ order: [1, 0, 2].indexOf(n) }}>
+            <p className={`w-full px-1 text-center text-[clamp(15px,4.2vw,20px)] leading-tight font-bold ${r ? '' : 'text-navy-soft'}`}>
+              {r ? r.name : 'Could be you'}
+              {r?.me && <span className="block text-[14px] font-semibold text-red">That’s you</span>}
+            </p>
+            {r && (
+              <p className="mt-0.5 mb-2 text-[15px] tabular-nums">
+                <strong className="text-[19px]">{r.points}</strong> points
+              </p>
+            )}
+            <div className="plinth perforated" style={{ height: `${[100, 74, 54][n]}%`, animationDelay: `${[260, 130, 0][n]}ms` }}>
+              <div className={`grid size-full place-items-start justify-center pt-[9%] ${r ? '' : 'opacity-30'}`} style={{ background: `url(${picture}) ${[46, 4, 98][n]}% ${[72, 26, 88][n]}% / 330%` }}>
+                <span className="grid size-[clamp(44px,13vw,64px)] place-items-center rounded-full border-[3px] bg-page font-serif text-[clamp(22px,6vw,32px)] font-bold" style={{ borderColor: MEDALS[n], color: MEDALS[n] }}>
+                  {n + 1}
+                </span>
+              </div>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/** The player's own side: today's stamp with its rank, how close the next place is, and what's coming. */
+function Mine({ data, iso, country, onRename, naming }: { data: Rankings; iso: string; country: string; onRename: () => void; naming: boolean }) {
+  const [card, setCard] = useState('');
+  useEffect(() => {
+    let url = '';
+    let gone = false;
+    getDayResult(true)
+      .then((r) => (r && !gone ? drawStamp(countryArt(iso)!, r) : null))
+      .then((blob) => {
+        if (!blob || gone) return;
+        url = URL.createObjectURL(blob);
+        setCard(url);
+      })
+      .catch(() => {});
+    return () => {
+      gone = true;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [iso, data.name]);
+
+  const above = data.me && data.top.filter((r) => r.points > data.me!.points).at(-1);
+  return (
+    <aside aria-label="You" className="mine">
+      {card ? (
+        <a href="#/share/stamp" className="turns block w-[min(66%,250px)] shrink-0 drop-shadow-[0_6px_14px_rgba(70,45,10,0.25)] min-[860px]:w-[min(100%,300px)]">
+          <img src={card} alt={`Your stamp from ${country} today, with your rank. Open to share.`} className="aspect-[4/5] w-full rounded-lg" />
+        </a>
+      ) : (
+        <img src={countryArt(iso)!.stamps[0].src} alt="" className="unearned h-[210px] w-auto -rotate-3" />
+      )}
+      <div className="w-full text-center">
+        <p className="font-serif text-[23px] leading-tight font-bold">
+          {!data.me ? 'Your place is waiting' : above ? `${above.points - data.me.points + 1} more points to pass ${above.name}` : data.players > 1 ? 'You’re in the lead' : 'You’re first on the board'}
+        </p>
+        <Next country={country} />
+        <ButtonLink href={card ? '#/share/stamp' : '#/play'} className="mt-3">
+          {card ? 'Share your stamp' : 'Play today'}
+        </ButtonLink>
+        <p className="mt-3 text-[16px]">
+          You travel as <strong>{data.name}</strong>
+        </p>
+        <button type="button" onClick={onRename} disabled={naming} className="min-h-11 px-3 text-[15px] font-semibold text-teal underline underline-offset-4 disabled:opacity-50">
+          {naming ? 'Choosing…' : 'Get another name'}
+        </button>
+      </div>
+    </aside>
+  );
+}
+
+/** Time left until midnight in India, when the next questions open. */
+function Next({ country }: { country: string }) {
+  const left = () => {
+    const day = 86_400_000;
+    const india = Date.now() + 5.5 * 3_600_000;
+    return Math.ceil((day - (india % day)) / 60_000);
+  };
+  const [min, setMin] = useState(left);
+  useEffect(() => {
+    const t = setInterval(() => setMin(left()), 20_000);
+    return () => clearInterval(t);
+  }, []);
+  const h = Math.floor(min / 60);
+  return (
+    <p className="mt-1 text-[16px] text-navy-soft">
+      {country} closes in{' '}
+      <span className="font-semibold tabular-nums">
+        {h > 0 && `${h} h `}
+        {min % 60} min
+      </span>
+      , then five new questions
+    </p>
   );
 }
 

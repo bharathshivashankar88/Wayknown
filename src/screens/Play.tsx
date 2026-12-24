@@ -101,7 +101,7 @@ export function Play({ daily, practice, onRun }: Props) {
           <StampRow art={art} counts={counts} />
         </div>
 
-        <div className="flex flex-col">
+        <div className="desk-card flex flex-col">
           {failed === 'open' ? (
             <div className="text-center">
               <p className="mb-4 text-[18px]">The question didn’t load. Check your connection.</p>
@@ -121,7 +121,7 @@ export function Play({ daily, practice, onRun }: Props) {
               </Button>
             </Result>
           ) : (
-            <form onSubmit={submit} className="arrives flex flex-col gap-[clamp(8px,1.5dvh,16px)]">
+            <form onSubmit={submit} className="on-card arrives flex flex-col gap-[clamp(8px,1.5dvh,16px)]">
               <Clock key={`${round}-${!!words}`} from={words ? (question!.seconds_left ?? 0) : null} onOver={() => setSlow(round)} />
               <label htmlFor="answer" className="min-h-[29px] font-serif text-[clamp(22px,6.4vw,27px)] leading-[1.15] font-bold text-balance">
                 <span key={words ?? round} className="turns block">

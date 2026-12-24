@@ -49,10 +49,48 @@
 @media (min-width: 860px) {
   .screen {
     flex: 1;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 470px);
     align-items: center;
-    gap: 64px;
-    --rest: 250px !important;
+    gap: clamp(36px, 5vw, 80px);
+    --rest: 190px !important;
+  }
+  .screen.playing {
+    --rest: 262px !important;
+  }
+  .map-box {
+    max-width: none !important;
+  }
+  /* The question on its own postcard, with room for the stamp it can earn */
+  .desk-card {
+    position: relative;
+    justify-content: center;
+    min-height: min(66dvh, 620px);
+    padding: 44px 38px;
+    border: 2px solid var(--color-teal);
+    outline: 1px solid var(--color-teal);
+    outline-offset: -9px;
+    border-radius: 6px;
+    background: #fffdf8;
+    box-shadow: 0 10px 28px rgb(70 45 10 / 0.13);
+  }
+  .on-card::before {
+    content: 'Your stamp';
+    position: absolute;
+    top: 30px;
+    right: 30px;
+    display: grid;
+    place-items: center;
+    width: 84px;
+    height: 104px;
+    border: 1.5px dashed rgb(12 90 86 / 0.45);
+    border-radius: 4px;
+    color: var(--color-teal);
+    font: 600 14px/1.2 var(--font-sans);
+    text-align: center;
+  }
+  /* a faint map of the world behind wide pages */
+  body {
+    background: var(--world) center 58% / max(1500px, 104vw) auto no-repeat fixed;
   }
 }
 
@@ -254,5 +292,185 @@
   *::after {
     animation: none !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Ranking: the board and the player's own side */
+.ranking {
+  display: grid;
+  gap: 28px;
+  width: 100%;
+  max-width: 620px;
+  margin-inline: auto;
+}
+.mine {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.podium {
+  display: grid;
+  grid-template-columns: 1fr 1.12fr 1fr;
+  gap: clamp(8px, 2.4vw, 18px);
+  height: clamp(300px, 44dvh, 480px);
+}
+.podium > li {
+  height: 100%;
+}
+.plinth {
+  --r: 3px;
+  --g: 9px;
+  flex-shrink: 1;
+  width: 100%;
+  padding: 7px;
+  animation: rises 0.7s var(--ease-soft) backwards;
+}
+@keyframes rises {
+  0% {
+    transform: translateY(60%);
+    opacity: 0;
+  }
+}
+@media (min-width: 860px) {
+  .ranking {
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr) 350px;
+    gap: 64px;
+    max-width: 1100px;
+    align-items: center;
+  }
+  .mine {
+    padding: 30px 26px 18px;
+    border: 2px solid var(--color-line);
+    border-radius: 14px;
+    background: #fffdf8;
+  }
+}
+
+/* The passport: a booklet whose pages turn */
+.book-wrap {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  align-items: center;
+  justify-items: center;
+}
+.turner {
+  display: grid;
+  place-items: center;
+  order: 1;
+  width: 52px;
+  height: 48px;
+  border: 2px solid var(--color-navy);
+  border-radius: 99px;
+  background: var(--color-page);
+  justify-self: end;
+}
+.turner.next {
+  order: 2;
+  justify-self: start;
+}
+.turner.next svg {
+  rotate: 180deg;
+}
+.turner:disabled {
+  opacity: 0.28;
+}
+.book {
+  --page-h: min(calc(100dvh - 292px), calc((100vw - 40px) / 0.72));
+  position: relative;
+  grid-column: 1 / -1;
+  width: calc(max(var(--page-h), 430px) * 0.72);
+  max-width: 100%;
+  height: max(var(--page-h), 430px);
+  perspective: 2200px;
+  touch-action: pan-y;
+  transition: translate 0.85s cubic-bezier(0.45, 0.05, 0.25, 1);
+}
+.half,
+.leaf,
+.leaf-side,
+.leaf-page {
+  position: absolute;
+  inset: 0;
+}
+.leaf {
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+  transition: transform 0.85s cubic-bezier(0.45, 0.05, 0.25, 1);
+}
+.leaf[data-turned='true'] {
+  transform: rotateY(-180deg);
+}
+.leaf-side {
+  backface-visibility: hidden;
+}
+.leaf-side.back {
+  transform: rotateY(180deg);
+}
+.leaf-page {
+  container-type: inline-size;
+  overflow: hidden;
+  padding: 22px 20px 18px;
+  border: 1px solid #d8c8a4;
+  background:
+    linear-gradient(90deg, rgb(90 60 20 / 0.2), transparent 7%),
+    repeating-radial-gradient(circle at 78% 18%, transparent 0 13px, rgb(12 90 86 / 0.045) 13px 14px),
+    #fbf1da;
+  box-shadow: 0 8px 22px rgb(60 40 10 / 0.22);
+}
+.leaf-page.right {
+  border-radius: 3px 12px 12px 3px;
+}
+.leaf-page.left {
+  border-radius: 12px 3px 3px 12px;
+  background:
+    linear-gradient(270deg, rgb(90 60 20 / 0.2), transparent 7%),
+    repeating-radial-gradient(circle at 22% 82%, transparent 0 13px, rgb(12 90 86 / 0.045) 13px 14px),
+    #fbf1da;
+}
+.leaf-page.cover {
+  border-color: #06182b;
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.4), transparent 6%), radial-gradient(circle at 30% 20%, #17406b, #0b2540 70%);
+}
+.lands.held {
+  animation-fill-mode: backwards;
+}
+/* a place for a stamp still to come */
+.slot {
+  border: 1.5px dashed rgb(12 90 86 / 0.28);
+  border-radius: 3px;
+}
+@media (min-width: 860px) {
+  .book-wrap {
+    flex: 1;
+    grid-template-columns: 60px auto 60px;
+    justify-content: center;
+    gap: 22px;
+  }
+  .turner,
+  .turner.next {
+    order: 0;
+    justify-self: center;
+  }
+  .book {
+    --page-h: min(calc(100dvh - 262px), calc((100vw - 260px) / 1.44), 860px);
+    grid-column: auto;
+    width: calc(var(--page-h) * 1.44);
+    height: var(--page-h);
+  }
+  .book[data-closed='true'] {
+    translate: -25% 0;
+  }
+  .half.left {
+    right: 50%;
+  }
+  .half.right,
+  .leaf {
+    left: 50%;
+  }
+  .leaf-page {
+    padding: clamp(22px, 3.4vw, 40px) clamp(22px, 3vw, 36px) clamp(18px, 2.4vw, 28px);
   }
 }
