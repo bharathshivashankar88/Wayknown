@@ -7,6 +7,11 @@ export const LEVELS = [
   { name: 'Legendary', colour: 'var(--color-legendary)' },
 ];
 
+/** Behind the share page: the ink each stamp is printed in. */
+export const INKS = ['#4c5a63', '#0c6a5c', '#17479a', '#5d2590', '#1b1611'];
+/** Folds of cloth, laid over a flag. */
+export const CLOTH = `${import.meta.env.BASE_URL}art/cloth.webp`;
+
 /** A playable country: one picture under faded squares, and five stamps. */
 export type CountryArt = {
   name: string;
@@ -15,10 +20,14 @@ export type CountryArt = {
   /** The full picture, and the same picture faded for squares still closed. */
   colour: string;
   faded: string;
+  /** The flag, on a square with its emblem in the middle third. */
+  flag: string;
+  /** For a day without a stamp. */
+  none: string;
   /** Squares left open on Home before playing, to show what is underneath. */
   teaser: number[];
-  /** Common to Legendary. `scene` is the square picture for the row under the map. */
-  stamps: { name: string; src: string; small: string; scene: string }[];
+  /** Common to Legendary. `scene` is the square picture for the row under the map, `paper` the pattern of its level. */
+  stamps: { name: string; src: string; small: string; scene: string; paper: string }[];
 };
 
 const base = `${import.meta.env.BASE_URL}art`;
@@ -30,12 +39,15 @@ const COUNTRIES: Record<string, CountryArt> = {
     height: 1267,
     colour: `${base}/jp/colour.webp`,
     faded: `${base}/jp/faded.webp`,
+    flag: `${base}/jp/flag.svg`,
+    none: `${base}/jp/stamp-0.webp`,
     teaser: [10, 13],
     stamps: ['Mount Fuji', 'Tokyo Tower', 'Fushimi Inari', 'Shirakawa-go', 'Yakushima'].map((name, i) => ({
       name,
       src: `${base}/jp/stamp-${i + 1}.webp`,
       small: `${base}/jp/stamp-${i + 1}-small.webp`,
       scene: `${base}/jp/scene-${i + 1}.webp`,
+      paper: `${base}/jp/pattern-${i + 1}.svg`,
     })),
   },
 };

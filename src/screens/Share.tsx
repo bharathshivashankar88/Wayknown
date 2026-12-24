@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 
-import { Button, Page, Rule, Switch, TextLink } from '../components/ui';
+import { Page } from '../components/ui';
 import { exploredBy, getDayResult, stampsOf, type Daily, type DayResult } from '../lib/api';
 import { BRAND, LINK, TAGLINE } from '../lib/brand';
-import { countryArt, LEVELS } from '../lib/countries';
+import { countryArt, INKS, LEVELS } from '../lib/countries';
 import { drawPostcard, drawStamp } from '../lib/postcard';
 import { describe, markSeen } from '../lib/result';
 
@@ -75,34 +75,44 @@ export function Share({ daily, view }: { daily: Daily; view: ShareView }) {
     }
   }
 
+  const level = view === 'map' ? 0 : (result?.stamp ?? 0);
+  const title =
+    view === 'map'
+      ? 'Your map'
+      : view === 'last' && result
+        ? `Final result, ${new Date(`${result.date}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}`
+        : level
+          ? `Your ${LEVELS[level - 1].name} stamp`
+          : 'Your stamp';
+
   return (
-    <Page>
-      <div className="mx-auto flex w-full max-w-[460px] flex-1 flex-col gap-3">
-        <Rule as="h1" className="font-serif text-[23px] italic">
-          {view === 'last' && result ? `Result for ${new Date(`${result.date}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : view === 'map' ? 'Your map' : 'Your stamp'}
-        </Rule>
-        {view !== 'last' && (
-          <Switch
-            options={[
-              { href: '#/share', name: 'My stamp', on: view === 'stamp' },
-              { href: '#/share/map', name: 'My map', on: view === 'map' },
-            ]}
-          />
-        )}
-        <div className="mx-auto aspect-[4/5] w-[min(100%,calc(48dvh*0.8))]">
-          {card && <img src={card.url} alt={`${view === 'map' ? 'Map' : 'Stamp'}: ${line}`} className="size-full" />}
+    <Page className="on-ink">
+      <div aria-hidden="true" className="wrapping" style={{ ['--ink' as string]: level ? INKS[level - 1] : '#0b2540', ['--paper' as string]: `url(${art.stamps[level ? level - 1 : 1].paper})` }} />
+      <div className="share">
+        <div className="share-card">{card && <img key={card.url} src={card.url} alt={`${view === 'map' ? 'Map' : 'Stamp'}: ${line}`} className="lands size-full" />}</div>
+        <div className="flex w-full max-w-[400px] flex-col gap-3 text-center">
+          <h1 className="font-serif text-[clamp(25px,7vw,40px)] leading-tight font-bold text-balance">{title}</h1>
+          {view === 'stamp' && <p className="-mt-1 text-[15px] min-[860px]:mb-3 min-[860px]:text-[17px]">Your rank can still move. The final postmark comes tomorrow.</p>}
+          <button type="button" onClick={share} disabled={!card} className="min-h-14 rounded-xl bg-page text-[19px] font-bold text-navy hover:bg-stamp disabled:opacity-60">
+            {view === 'map' ? 'Share my map' : 'Share my stamp'}
+          </button>
+          <div className="flex flex-wrap justify-center gap-x-7 text-[16px] font-semibold">
+            <button type="button" onClick={copy} className="min-h-11 underline underline-offset-4">
+              Copy link
+            </button>
+            {view !== 'last' && (
+              <a href={view === 'map' ? '#/share' : '#/share/map'} className="flex min-h-11 items-center underline underline-offset-4">
+                {view === 'map' ? 'See my stamp' : 'See my map'}
+              </a>
+            )}
+            <a href="#/" className="flex min-h-11 items-center underline underline-offset-4">
+              Home
+            </a>
+          </div>
+          <p role="status" className="min-h-6 text-[16px] font-semibold">
+            {note}
+          </p>
         </div>
-        <Button onClick={share} disabled={!card}>
-          {view === 'map' ? 'Share my map' : 'Share my stamp'}
-        </Button>
-        <Button outline onClick={copy}>
-          Copy link
-        </Button>
-        {view === 'stamp' && <p className="text-center text-[15px] text-navy-soft">Your rank can still move today. The final postmark arrives tomorrow.</p>}
-        <p role="status" className="min-h-6 text-center text-[16px] font-semibold text-teal">
-          {note}
-        </p>
-        <TextLink href="#/">Back to home</TextLink>
       </div>
     </Page>
   );

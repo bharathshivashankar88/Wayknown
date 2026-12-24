@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { flushSync } from 'react-dom';
 
 import { MapGrid, StampRow } from '../components/Board';
 import { BrandLine, Button, ButtonLink, Page, TextLink } from '../components/ui';
 import { answerDaily, exploredBy, getRankings, openQuestion, overLimit, stampsOf, startDaily, type Daily, type Reply, type Run } from '../lib/api';
-import { countryArt, LEVELS, type CountryArt } from '../lib/countries';
+import { CLOTH, countryArt, LEVELS, type CountryArt } from '../lib/countries';
 import { flyTo } from '../lib/fly';
 
 type Props = { daily: Daily; practice: boolean; onRun: (run: Run) => void };
@@ -92,7 +92,7 @@ export function Play({ daily, practice, onRun }: Props) {
   // How much height everything but the map needs, so the map takes what is left
   const rest = finished ? '520px' : '466px';
   return (
-    <Page right={!finished && <p key={round} className="turns font-serif text-[21px] font-bold">{`${round} of ${daily.questions}`}</p>}>
+    <Page className={finished && best > 0 ? 'on-flag' : ''} right={!finished && <p key={round} className="turns font-serif text-[21px] font-bold">{`${round} of ${daily.questions}`}</p>}>
       <div className={`screen ${finished ? '' : 'playing'}`} style={{ ['--rest' as string]: rest }}>
         <div>
           <h1 className={`country-title font-serif text-[34px] leading-none font-bold ${finished ? 'sr-only' : ''}`}>{daily.country}</h1>
@@ -236,21 +236,37 @@ function Result({ reply, art, children }: { reply: Reply; art: CountryArt; child
   );
 }
 
-/** The end of a game: the rarest stamp of the day, with the map as a small keepsake beside it. */
+/** The end of a game: the rarest stamp of the day on the country's flag, with the map as a small print beside it. */
 function Won({ art, level, run }: { art: CountryArt; level: number; run: Run }) {
   const stamp = art.stamps[level - 1];
+  const spot = useRef<HTMLDivElement>(null);
+  const [flag, setFlag] = useState<CSSProperties>();
+
+  // the flag fills the page, with its emblem right behind the stamp
+  useLayoutEffect(() => {
+    const place = () => {
+      const { left, top, width, height } = spot.current!.getBoundingClientRect();
+      const size = height * 2.8;
+      const y = top + scrollY + height / 2;
+      setFlag({ backgroundPosition: `center, ${left + width / 2 - size / 2}px ${y - size / 2}px`, backgroundSize: `cover, ${size}px` });
+    };
+    place();
+    const seen = new ResizeObserver(place);
+    seen.observe(document.body);
+    seen.observe(spot.current!);
+    return () => seen.disconnect();
+  }, []);
+
   return (
     <div className="won">
-      <img src={stamp.src} alt={`${stamp.name} stamp`} className="lands won-stamp" style={{ aspectRatio: '560 / 1130' }} />
-      <div className="arrives flex min-w-0 flex-col items-center text-center">
-        <p className="font-serif text-[clamp(27px,8vw,52px)] leading-none font-bold" style={{ color: LEVELS[level - 1].colour }}>
-          {LEVELS[level - 1].name}
-        </p>
-        <p className="mt-1 mb-3 text-[16px] min-[860px]:text-[19px]">your rarest stamp today</p>
-        <div className="won-map">
-          <MapGrid art={art} explored={exploredBy(run)} />
+      <div aria-hidden="true" className="flag" style={{ backgroundImage: `url(${CLOTH}), url(${art.flag})`, ...flag }} />
+      <div ref={spot} className="won-stamp">
+        <div className={`lands size-full ${level === 5 ? 'foil' : ''}`} style={{ ['--shape' as string]: `url(${stamp.src})` }}>
+          <img src={stamp.src} alt={`${LEVELS[level - 1].name} stamp: ${stamp.name}`} className="size-full" />
         </div>
-        <p className="mt-1.5 text-[14px] text-navy-soft">{run.score} of 5 found</p>
+      </div>
+      <div className="won-map arrives" role="img" aria-label={`Your map, ${run.score} of 5 found`}>
+        <MapGrid art={art} explored={exploredBy(run)} />
       </div>
     </div>
   );

@@ -72,9 +72,9 @@ const TABS: { href: string; name: Tab; icon: ReactNode }[] = [
 ];
 
 /** Header, content and, away from the game, the three tabs */
-export function Page({ tab, children, right }: { tab?: Tab; children: ReactNode; right?: ReactNode }) {
+export function Page({ tab, children, right, className = '' }: { tab?: Tab; children: ReactNode; right?: ReactNode; className?: string }) {
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[460px] flex-col px-5 min-[860px]:max-w-[1240px] min-[860px]:px-10">
+    <div className={`mx-auto flex min-h-dvh w-full max-w-[460px] flex-col px-5 min-[860px]:max-w-[1240px] min-[860px]:px-10 ${className}`}>
       <header className="flex h-[clamp(52px,8dvh,72px)] shrink-0 items-center justify-between">
         <Logo />
         <div className="flex items-center gap-3.5">

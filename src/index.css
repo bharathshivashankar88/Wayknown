@@ -181,31 +181,125 @@
   }
 }
 
-/* The end of a game: the stamp large, the map small */
+/* The end of a game: the stamp on the country's flag, the map a small print beside it */
+.flag {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-color: #fffdfa;
+  background-repeat: no-repeat;
+  background-blend-mode: multiply;
+  animation: arrives 0.6s ease-out;
+}
+body:has(.flag, .wrapping) {
+  background: none;
+}
 .won {
+  position: relative;
   display: flex;
-  align-items: center;
   justify-content: center;
-  gap: clamp(18px, 5vw, 56px);
-  padding-block: 6px;
+  padding-block: 4px 10px;
 }
 .won-stamp {
-  height: clamp(190px, calc(100dvh - 526px), 660px);
-  width: auto;
+  height: clamp(210px, calc(100dvh - 519px), 660px);
+  aspect-ratio: 560 / 1130;
   flex-shrink: 0;
   rotate: -2.5deg;
-  filter: drop-shadow(0 8px 12px rgb(70 45 10 / 0.35));
+  filter: drop-shadow(0 12px 18px rgb(60 8 8 / 0.42));
 }
 .won-map {
-  width: clamp(84px, 13dvh, 150px);
+  position: absolute;
+  bottom: 14px;
+  right: 2px;
+  width: clamp(58px, 9dvh, 96px);
+  padding: 4px;
+  rotate: 4deg;
+  background: #fffdfa;
+  box-shadow: 0 4px 12px rgb(60 8 8 / 0.28);
 }
 .won-map .map-grid {
   width: 100%;
-  gap: 2px;
+  gap: 1px;
+}
+.on-flag .desk-card {
+  min-height: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  box-shadow: none;
 }
 @media (min-width: 860px) {
   .won-stamp {
-    height: clamp(320px, calc(100dvh - 270px), 760px);
+    height: clamp(340px, calc(100dvh - 230px), 780px);
+  }
+  .won-map {
+    right: auto;
+    left: calc(50% + 27dvh);
+  }
+}
+
+/* A light passes over the gold of a Legendary stamp */
+.foil {
+  position: relative;
+}
+.foil::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(112deg, #0000 40%, rgb(255 236 170 / 0.75) 49%, rgb(255 255 255 / 0.85) 51%, #0000 60%) 130% 0 / 260% 100% no-repeat;
+  mix-blend-mode: soft-light;
+  -webkit-mask: var(--shape) center / 100% 100%;
+  mask: var(--shape) center / 100% 100%;
+  animation: foil 4.2s 0.9s ease-in-out infinite;
+}
+@keyframes foil {
+  0% {
+    background-position: 130% 0;
+  }
+  45%,
+  100% {
+    background-position: -40% 0;
+  }
+}
+
+/* The share page: wrapped in the ink and pattern of the stamp's level */
+.wrapping {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--ink);
+  background-image: radial-gradient(90% 60% at 50% 38%, rgb(255 255 255 / 0.16), #0000 70%), var(--paper);
+  transition: background-color 0.4s;
+}
+.on-ink,
+.on-ink header a {
+  color: #fffdfa;
+}
+.share {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(12px, 2dvh, 20px);
+}
+.share-card {
+  width: min(100%, calc((100dvh - 345px) * 0.8));
+  min-width: 250px;
+  aspect-ratio: 4 / 5;
+}
+.share-card img {
+  border-radius: 10px;
+  box-shadow: 0 18px 44px rgb(0 0 0 / 0.42);
+}
+@media (min-width: 860px) {
+  .share {
+    grid-template-columns: minmax(0, auto) 380px;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(40px, 7vw, 110px);
+  }
+  .share-card {
+    width: min(46vw, calc((100dvh - 130px) * 0.8));
   }
 }
 
