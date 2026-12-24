@@ -64,9 +64,16 @@ export const PersonIcon = () => (
   </svg>
 );
 
-export type Tab = 'Today' | 'Ranking' | 'Passport' | 'Profile';
+export const HomeIcon = () => (
+  <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M3.500 11 12 3.800 20.500 11M5.800 9.300V20h12.400V9.300M10 20v-5.500h4V20" />
+  </svg>
+);
+
+export type Tab = 'Home' | 'Today' | 'Ranking' | 'Passport' | 'Profile';
 const TABS: { href: string; name: Tab; icon: ReactNode }[] = [
-  { href: '#/', name: 'Today', icon: <CalendarIcon /> },
+  { href: '#/', name: 'Home', icon: <HomeIcon /> },
+  { href: '#/today', name: 'Today', icon: <CalendarIcon /> },
   { href: '#/ranking', name: 'Ranking', icon: <RankingIcon /> },
   { href: '#/passport', name: 'Passport', icon: <PassportIcon /> },
 ];
@@ -88,7 +95,7 @@ export function Page({ tab, children, right, className = '' }: { tab?: Tab; chil
       </header>
       <main className="flex flex-1 flex-col pb-4">{children}</main>
       {tab && (
-        <nav aria-label="Main" className="sticky bottom-0 -mx-5 z-10 grid grid-cols-3 border-t border-line bg-page px-5 pb-[env(safe-area-inset-bottom)] min-[860px]:mx-0">
+        <nav aria-label="Main" className="sticky bottom-0 -mx-5 z-10 tabs grid grid-cols-4 border-t border-line bg-page px-5 pb-[env(safe-area-inset-bottom)] min-[860px]:mx-0">
           {TABS.map((t) => (
             <a
               key={t.name}

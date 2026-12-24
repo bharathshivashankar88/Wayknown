@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { Countdown } from '../components/Countdown';
 import { ButtonLink, Page, Switch } from '../components/ui';
 import { getDayResult, getRankings, newName, type RankBoard, type RankRow, type Rankings } from '../lib/api';
 import { countryArt } from '../lib/countries';
@@ -147,7 +148,9 @@ function Mine({ data, explored, iso, country, onRename, naming }: { data: Rankin
         <p className="font-serif text-[23px] leading-tight font-bold">
           {!data.me ? 'Your place is waiting' : above ? `${above.points - data.me.points + 1} more points to pass ${above.name}` : data.players > 1 ? 'You’re in the lead' : 'You’re first on the board'}
         </p>
-        <Next country={country} />
+        <p className="mt-1 text-[16px] text-navy-soft">
+          {country} closes in <Countdown className="font-semibold" />, then five new questions
+        </p>
         <ButtonLink href={card ? '#/share' : '#/play'} className="mt-3">
           {card ? 'Share your stamp' : 'Play today'}
         </ButtonLink>
@@ -159,31 +162,6 @@ function Mine({ data, explored, iso, country, onRename, naming }: { data: Rankin
         </button>
       </div>
     </aside>
-  );
-}
-
-/** Time left until midnight in India, when the next questions open. */
-function Next({ country }: { country: string }) {
-  const left = () => {
-    const day = 86_400_000;
-    const india = Date.now() + 5.5 * 3_600_000;
-    return Math.ceil((day - (india % day)) / 60_000);
-  };
-  const [min, setMin] = useState(left);
-  useEffect(() => {
-    const t = setInterval(() => setMin(left()), 20_000);
-    return () => clearInterval(t);
-  }, []);
-  const h = Math.floor(min / 60);
-  return (
-    <p className="mt-1 text-[16px] text-navy-soft">
-      {country} closes in{' '}
-      <span className="font-semibold tabular-nums">
-        {h > 0 && `${h} h `}
-        {min % 60} min
-      </span>
-      , then five new questions
-    </p>
   );
 }
 

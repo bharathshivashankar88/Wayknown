@@ -5,24 +5,6 @@ import { talesOf } from '../lib/tales';
 
 const show = () => document.getElementById('tales')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 
-/** Today's story in one line, on the first screen. */
-export function TaleCard({ art, iso, n }: { art: CountryArt; iso: string; n: number }) {
-  const tale = talesOf(iso)[n];
-  if (!tale) return null;
-  return (
-    <button type="button" onClick={show} className="flex w-full items-center gap-4 rounded-xl p-2 pr-4 text-left text-page" style={{ backgroundColor: INKS[n], backgroundImage: `url(${art.stamps[n].paper})` }}>
-      <img src={art.stamps[n].scene} alt="" className="size-[76px] shrink-0 rounded-lg" />
-      <span className="min-w-0 flex-1">
-        <span className="block text-[15px]">Today’s story</span>
-        <span className="block font-serif text-[20px] leading-tight font-bold">{tale.title}</span>
-      </span>
-      <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 5v14M6 13l6 6 6-6" />
-      </svg>
-    </button>
-  );
-}
-
 /** Every stamp has a story. The painting and the tale on one side, the five stamps to choose from below. */
 export function Tales({ art, iso, today, open, played }: { art: CountryArt; iso: string; today: number; open: boolean[]; played: boolean }) {
   const tales = talesOf(iso);
@@ -61,8 +43,8 @@ export function Tales({ art, iso, today, open, played }: { art: CountryArt; iso:
               <p>
                 This story opens with the {level} stamp of {stamp.name}. {n > 1 ? 'Give an answer few others think of to earn it.' : 'Play to earn it.'}
               </p>
-              {played ? <p className="mt-3">Five new questions come at midnight in India.</p> : <a href="#/play" className="mt-5 inline-flex min-h-14 items-center rounded-xl bg-page px-8 text-[19px] font-bold text-navy hover:bg-stamp">
-                Play today
+              {played ? <p className="mt-3">Five new questions come at midnight in India.</p> : <a href="#/today" className="mt-5 inline-flex min-h-14 items-center rounded-xl bg-page px-8 text-[19px] font-bold text-navy hover:bg-stamp">
+                {`Explore ${art.name}`}
               </a>}
             </div>
           )}

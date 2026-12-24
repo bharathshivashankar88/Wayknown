@@ -10,8 +10,9 @@ import { Play } from './screens/Play';
 import { Profile } from './screens/Profile';
 import { Ranking } from './screens/Ranking';
 import { Share } from './screens/Share';
+import { Today } from './screens/Today';
 
-/** Hash routes keep every screen working on static hosting: #/, #/play, #/play/again, #/ranking, #/ranking/week, #/ranking/world, #/passport, #/passport/been, #/profile, #/share, #/share/map, #/share/last */
+/** Hash routes keep every screen working on static hosting: #/, #/today, #/play, #/play/again, #/ranking, #/ranking/week, #/ranking/world, #/passport, #/passport/been, #/profile, #/share, #/share/map, #/share/last */
 const subscribe = (cb: () => void) => {
   window.addEventListener('hashchange', cb);
   return () => window.removeEventListener('hashchange', cb);
@@ -72,5 +73,6 @@ export default function App() {
     const again = route.startsWith('/play/again') && !!daily.run?.finished;
     return <Play key={again ? 'again' : 'today'} daily={daily} practice={again} onRun={onRun} />;
   }
+  if (route.startsWith('/today')) return <Today daily={daily} />;
   return <Home daily={daily} />;
 }

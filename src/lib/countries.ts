@@ -20,6 +20,8 @@ export type CountryArt = {
   /** The full picture, and the same picture faded for squares still closed. */
   colour: string;
   faded: string;
+  /** The large map stamp on Home. */
+  cover: string;
   /** The flag, on a square with its emblem in the middle third. */
   flag: string;
   /** For a day without a stamp. */
@@ -39,6 +41,7 @@ const COUNTRIES: Record<string, CountryArt> = {
     height: 1267,
     colour: `${base}/jp/colour.webp`,
     faded: `${base}/jp/faded.webp`,
+    cover: `${base}/jp/cover.webp`,
     flag: `${base}/jp/flag.svg`,
     none: `${base}/jp/stamp-0.webp`,
     teaser: [10, 13],
@@ -67,7 +70,7 @@ export const COMING_SOON = [
 
 /** The three shown on Home. */
 export const NEXT_UP = [
+  ['India', 'in', 'A white palace, built for a lost queen.'],
   ['Egypt', 'eg', 'Kings who packed for the next life.'],
   ['Italy', 'it', 'Where crowds once roared for gladiators.'],
-  ['Peru', 'pe', 'A stone town, high in the clouds.'],
-].map(([name, file, line]) => ({ name, line, src: `${base}/soon/${file}-wide.webp` }));
+].map(([name, file, line]) => ({ name, line, src: `${base}/soon/${file}.webp` }));

@@ -28,6 +28,8 @@ Matching ignores accents, case and punctuation, accepts aliases, and forgives sm
 
 **The stamps** are built by `python3 art/build_stamps.py jp` from the paintings in `art/jp/`: every level has its own ink, pattern, printed value and name plate (Legendary is black and gold), plus `stamp-0` for a day without one. The finish screen and the shared picture put the stamp on the country's flag (`flag.svg` under `cloth.webp`); the share page is wrapped in the ink and pattern of the level.
 
+**The screens**: Home (`#/`) is the front door: the promise, today's country, how it works, the stories and what comes next. Today (`#/today`) is the challenge: the whole map and the way into the questions.
+
 **The stories** (`lib/tales.ts`, `components/Tales.tsx`): every stamp has a short checked story on Home. One is open to everyone each day (`ORDER`, kept clear of that day's questions); the others open for good once their stamp is earned. A new country needs five stories and its own order.
 
 **What players share** (`day_result`, `lib/postcard.ts`): the day's rarest stamp, large, with its level name and a postmark for their rank. The map is only a small detail on it; a full map picture is the second choice on the Share page. Winner (red), top 10% (gold), 25% (silver), 50% (bronze), otherwise Explorer (navy). With fewer than 20 players it says "3rd of 8" instead. It can be shared at once as "so far"; the final one waits on Home the next day until it is opened.
