@@ -32,20 +32,19 @@ One coral action per screen. Sun is reserved for light and reward, so it keeps m
 
 ## Signature elements
 
-- **The hero.** Home shows `heroFor(iso)` from `src/lib/countries.ts`: today a crop of the journey painting. A dedicated `public/scenes/<iso>/hero.webp` (landscape, about 16:10) can replace it with one line.
-- **The stamp.** Reserved for Result and the share card (Home no longer uses it). Perforated edge (`.perforated`), country painting inside, postmark ring with date and score. Its light goes from dusk to fully lit in layers: dusk → landmarks → streets → lit → stars. This is the hero of Home and the share card.
-- **The trail.** On Play, the journey painting is fixed and the path drawn on it is the progress bar. Four flags mark Tourist, Explorer, Insider, Wayfinder. The walked part glows sun; a marker walks forward on each correct answer with a small sparkle.
-- **Light as reward.** Rare answers make more light. Every animation should feel like a light coming on, not a score ticking.
+- **The map stamp.** One object everywhere: Home hero, the game's progress, and the thing you share. A perforated stamp holding the country's living map, closed under a cover in the flag's colours (Japan: red sun on washi). `UnfoldMap` folds the cover back in 24 square pieces, with a flash of `sun` beneath. The famous places open first; the best detail opens last (Japan's rising sun).
+- **Before playing**, Home shows 7 pieces open as a taste. Afterwards it shows exactly what the player opened.
+- **Covers use a flag's colours and a national motif**, not the flag itself: some countries restrict commercial use of their flag.
 
 ## Motion
 
 - Ease: `ease-soft` (cubic-bezier(.22,1,.36,1)), 200–600 ms.
-- Motion answers the player: an answer lands, the marker walks, a flag is reached, a stamp is inked. No ambient motion except the gentle float of the Home stamp and star twinkle.
+- Motion answers the player: an answer lands, a piece folds open, a stamp is inked. No ambient motion.
 - Everything honours `prefers-reduced-motion`: swap movement for a fade or show the end state.
 
 ## Layout
 
-- Mobile first, single column, max width about 440 px centred on larger screens.
+- Mobile first, single column, max width about 440 px. From 900 px wide, Home puts the stamp beside everything else.
 - On 375×667 the Home Start button and the whole Play screen must be visible without scrolling; the board may sit below the fold. Use `dvh` and clamp sizes to height.
 - Safe areas: `viewport-fit=cover`, pad with `env(safe-area-inset-*)`.
 - Keyboard open on Play: the input stays visible (`interactive-widget=resizes-content`).
@@ -55,7 +54,7 @@ One coral action per screen. Sun is reserved for light and reward, so it keeps m
 | Screen | Status | Notes |
 |---|---|---|
 | Home | built | "Thursday's travel quiz", "How well do you know Japan?", hero painting with postmark, the 6 round topics, Start button, then Today's travellers board (stage ladder, your rank, rarest answer) |
-| Play | built | trail on the journey art, 6 rounds × 15 s, timer, chips of found answers |
+| Play | built | the map stamp opens as you answer, 6 rounds × 15 s, timer, chips of found answers |
 | Result | next | stage reached, stamp inked with rarity tier, best rare answer, share card, challenge a friend |
 | Atlas | later | the passport: every stamp collected, by continent, World Score |
 | You | later | World Score (Been × Know), streak, settings, sign-in |

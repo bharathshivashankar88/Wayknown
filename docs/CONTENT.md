@@ -2,15 +2,9 @@
 
 ## A new country
 
-1. **Art from the owner** (made in ChatGPT, never generated here):
-   - `journey.webp`: portrait painting (about 2:3) with a clear winding path from bottom to top.
-   - `scene.png`: one lit painting of the country for the stamp.
-2. **Stamp layers.** From the lit painting, produce in `public/scenes/<iso>/`:
-   - `lit.webp`: the painting as is
-   - `dusk.webp`: lights off, desaturated, blue-hour grade
-   - `lights-landmarks.webp` and `lights-streets.webp`: RGBA masks of warm light only (warm, saturated, bright pixels; exclude snow and clouds), split by image band
-   Register the country in `src/lib/countries.ts`.
-3. **Trail.** Trace the painted path into `points` (image pixel space) and choose 4 `gates` on it (Tourist, Explorer, Insider, Wayfinder) plus `flags` positions `[x, y, width, height]`. Add to `src/lib/trails.ts`. The Japan path was traced with a shortest-path search over a mask of the path colour; check it by overlaying the SVG on the image.
+1. **Art from the owner** (never generated here): the open map as a stamp, about 1024×1536, on a plain dark background. Check the shape and borders of the country against a real map.
+2. **Prepare it.** Cut out the background, export `public/scenes/<iso>/map.webp` about 900 px wide, and add `cover.webp` with the proportions of the picture area.
+3. **Register it** in `src/lib/maps.ts`: size, picture area in % (inside the frame) and the opening order. Lay a 4×6 grid over the art to choose it: famous landmarks first, the best surprise last.
 4. **Prompts.** A migration that adds 6 prompts (15 s each) and a journey with rounds 1–6, then schedules a date. See `supabase/migrations/20261222100100_japan_journey_content.sql` as the template.
 
 ## Writing answer lists

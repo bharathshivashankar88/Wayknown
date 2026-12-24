@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 
 import { verdict } from '../components/TodayBoard';
-import { Trail } from '../components/Trail';
+import { UnfoldMap } from '../components/UnfoldMap';
 import {
   finishJourney,
   startJourney,
@@ -14,8 +14,9 @@ import {
   type JourneySummary,
   type RoundStart,
 } from '../lib/game';
-import { lightOf, nextStep, STAGES, stageOf, towardNext } from '../lib/stages';
-import { trailFor } from '../lib/trails';
+import { isRare, mapFor, PIECES, piecesOpen } from '../lib/maps';
+import { lightOf, nextStep, STAGES, stageOf } from '../lib/stages';
+
 
 type Feedback = { text: string; tone: 'good' | 'rare' | 'quiet' };
 type RoundFind = Find & { round: number };
@@ -35,7 +36,6 @@ export function Play({ practice = false }: { practice?: boolean }) {
   const [left, setLeft] = useState(15);
   const [guess, setGuess] = useState('');
   const [feedback, setFeedback] = useState<Feedback | null>(null);
-  const [pulse, setPulse] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const advancing = useRef<number | null>(null);
 
@@ -121,9 +121,8 @@ export function Play({ practice = false }: { practice?: boolean }) {
       const r = await submitGuess(current.play_id, g);
       if (r.status === 'found') {
         setFinds((f) => [...f, { ...r, round: current.round }]);
-        setPulse((n) => n + 1);
-        const rare = Number(r.share) <= 0.05;
-        setFeedback({ text: `${r.answer}  +${r.points} light${rare ? ' · rare find' : ''}`, tone: rare ? 'rare' : 'good' });
+        const rare = isRare(r);
+        setFeedback({ text: rare ? `Rare! ${r.answer} opens two` : `${r.answer} opens a piece`, tone: rare ? 'rare' : 'good' });
       } else if (r.status === 'duplicate') {
         setFeedback({ text: `You already have ${r.answer}`, tone: 'quiet' });
       } else if (r.status === 'not_found') {
@@ -136,10 +135,10 @@ export function Play({ practice = false }: { practice?: boolean }) {
     }
   }
 
-  const trail = trailFor(journey?.country_iso ?? 'JP');
+  const map = mapFor(journey?.country_iso ?? 'JP');
+  const open = piecesOpen(finds);
   // Once finished, the stage is the one the server awarded
   const stage = summary && typeof summary.stage === 'number' ? summary.stage : stageOf(finds);
-  const toward = towardNext(finds);
   const light = lightOf(finds);
   const country = journey?.country_name ?? 'Japan';
   const rounds = journey?.rounds ?? [];
@@ -163,13 +162,12 @@ export function Play({ practice = false }: { practice?: boolean }) {
       </header>
 
       <div className="relative min-h-0 flex-1 [container-type:size]">
-        {trail && (
+        {map && (
           <div
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[18px]"
-            style={{ width: `min(100cqw - 16px, calc((100cqh - 8px) * ${trail.width} / ${trail.height}))`, aspectRatio: `${trail.width} / ${trail.height}` }}
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
+            style={{ width: `min(100cqw - 32px, calc((100cqh - 24px) * ${map.width} / ${map.height}))` }}
           >
-            <img src={trail.image} alt={`Illustrated journey through ${country}`} className="absolute inset-0 size-full object-cover" />
-            <Trail trail={trail} stage={stage} toward={toward} pulse={pulse} />
+            <UnfoldMap art={map} country={country} open={open} className="w-full" />
           </div>
         )}
         <p className="sr-only" aria-live="polite">
@@ -179,7 +177,7 @@ export function Play({ practice = false }: { practice?: boolean }) {
 
       <section className="shrink-0 rounded-t-[28px] bg-paper px-5 pt-4 pb-[max(14px,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_rgba(23,46,60,0.12)]">
         {phase === 'done' && summary ? (
-          <Done summary={summary} stage={stage} light={light} country={country} board={board} />
+          <Done summary={summary} stage={stage} light={light} open={open} country={country} board={board} />
         ) : phase === 'error' ? (
           <div className="flex flex-col gap-3 py-2">
             <p className="text-[16px] text-ink">Today’s journey couldn’t load. Check your connection, then try again.</p>
@@ -194,7 +192,7 @@ export function Play({ practice = false }: { practice?: boolean }) {
                 {phase === 'between' ? 'Next up' : round ? (CATEGORY[round.category] ?? 'Round') : 'Getting ready'}
               </p>
               <p className="text-[14px] text-ink-soft">
-                {STAGES[stage].name} · {light} light
+                {STAGES[stage].name}, {open} of {PIECES} open
               </p>
             </div>
             <h2 className="display mt-0.5 min-h-[34px] text-[26px] leading-tight text-ink italic">{round?.prompt ?? ' '}</h2>
@@ -277,7 +275,7 @@ function Answers({ finds }: { finds: Find[] }) {
       {[...finds].reverse().map((f) => (
         <li
           key={f.answer_id}
-          className={`flex shrink-0 items-center rounded-full px-3 text-[14px] font-semibold text-ink ${Number(f.share) <= 0.05 ? 'bg-sun' : 'bg-paper-deep'}`}
+          className={`flex shrink-0 items-center rounded-full px-3 text-[14px] font-semibold text-ink ${isRare(f) ? 'bg-sun' : 'bg-paper-deep'}`}
         >
           {f.answer}
         </li>
@@ -317,12 +315,14 @@ function Done({
   summary,
   stage,
   light,
+  open,
   country,
   board,
 }: {
   summary: JourneySummary;
   stage: number;
   light: number;
+  open: number;
   country: string;
   board: Board | null;
 }) {
@@ -331,11 +331,11 @@ function Done({
   if (summary.practice) {
     return (
       <div className="flex flex-col gap-3 pb-1">
-        <p className="text-[14px] font-semibold text-lagoon-deep">Practice run: {summary.find_count} answers</p>
+        <p className="text-[14px] font-semibold text-lagoon-deep">Practice run: {summary.find_count} answers, {open} of {PIECES} pieces open</p>
         <h2 className="display text-[30px] leading-tight text-ink">
           You reached {STAGES[stage].name} this time
         </h2>
-        <p className="text-[15px] text-ink-soft">{light} light. Practice never changes your place on today’s board.</p>
+        <p className="text-[15px] text-ink-soft">{light} points. Practice never changes your place on today’s board.</p>
         <a
           href={practiceAgain}
           className="flex min-h-14 items-center justify-center rounded-full bg-coral text-[19px] font-bold text-white shadow-[0_4px_0_var(--color-coral-deep)]"
@@ -351,13 +351,13 @@ function Done({
   return (
     <div className="flex flex-col gap-3 pb-1">
       <p className="text-[14px] font-semibold text-lagoon-deep">
-        Journey complete: {summary.find_count} answers across {summary.rounds.length} rounds
+        {summary.find_count} answers opened {open} of {PIECES} pieces
       </p>
       <h2 className="display text-[30px] leading-tight text-ink">
         You reached {STAGES[stage].name} in {country}
       </h2>
       <p className="min-h-[22px] text-[15px] text-ink-soft" aria-live="polite">
-        {v ? v.title + '.' : `${light} light earned.`}
+        {v ? v.title + '.' : `${light} points earned.`}
       </p>
       <a
         href={HOME}

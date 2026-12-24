@@ -48,48 +48,67 @@ body {
   letter-spacing: -0.015em;
 }
 
-/* Perforated stamp edge: holes cut along all four sides */
-.perforated {
-  --hole: 5px;
-  --gap: 14px;
-  --edge: radial-gradient(circle var(--hole) at center, #0000 97%, #000);
-  -webkit-mask:
-    var(--edge) 50% 0 / var(--gap) calc(var(--hole) * 2) repeat-x,
-    var(--edge) 50% 100% / var(--gap) calc(var(--hole) * 2) repeat-x,
-    var(--edge) 0 50% / calc(var(--hole) * 2) var(--gap) repeat-y,
-    var(--edge) 100% 50% / calc(var(--hole) * 2) var(--gap) repeat-y,
-    linear-gradient(#000 0 0) center / calc(100% - var(--hole) * 2) calc(100% - var(--hole) * 2) no-repeat;
-  mask:
-    var(--edge) 50% 0 / var(--gap) calc(var(--hole) * 2) repeat-x,
-    var(--edge) 50% 100% / var(--gap) calc(var(--hole) * 2) repeat-x,
-    var(--edge) 0 50% / calc(var(--hole) * 2) var(--gap) repeat-y,
-    var(--edge) 100% 50% / calc(var(--hole) * 2) var(--gap) repeat-y,
-    linear-gradient(#000 0 0) center / calc(100% - var(--hole) * 2) calc(100% - var(--hole) * 2) no-repeat;
+/* The map stamp: each piece of the cover folds back like paper, with a flash of light beneath */
+.map-piece {
+  position: relative;
+  perspective: 500px;
+}
+.map-piece[data-open='true'] {
+  z-index: 1;
+}
+.map-cover {
+  position: absolute;
+  inset: 0;
+  backface-visibility: visible;
+  box-shadow:
+    inset 0 0 0 0.5px color-mix(in srgb, var(--color-ink) 20%, transparent),
+    inset 1px 1px 0 0.5px color-mix(in srgb, white 70%, transparent);
+  transition:
+    transform 0.75s var(--ease-soft),
+    opacity 0.3s ease-in 0.3s,
+    visibility 0s 0.75s;
+}
+.map-piece[data-open='true'] .map-cover {
+  transform: rotateY(var(--turn));
+  opacity: 0;
+  visibility: hidden;
+}
+.map-piece::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle, var(--color-sun), transparent 75%);
+}
+.map-piece[data-open='true']::after {
+  animation: piece-lit 1.1s ease-out;
+}
+@keyframes piece-lit {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 
-/* Gentle float for the daily stamp */
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0) rotate(-2.5deg);
-  }
-  50% {
-    transform: translateY(-7px) rotate(-1.5deg);
-  }
+/* Home: one column on phones; on wide screens the stamp stands beside everything else */
+.home-hero {
+  display: grid;
+  grid-template: 'head head' auto 'stamp aside' auto 'rounds rounds' auto 'start start' auto / auto 1fr;
+  align-content: center;
+  column-gap: 20px;
+  row-gap: clamp(10px, 2.2dvh, 22px);
 }
-.float {
-  animation: float 6s ease-in-out infinite;
-  transform: rotate(-2.5deg);
-}
-
-/* Stars in a stamp's sky twinkle softly once they are lit */
-@keyframes twinkle {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.45;
+@media (min-width: 900px) {
+  .home-hero {
+    grid-template: 'stamp .' 1fr 'stamp head' auto 'stamp aside' auto 'stamp rounds' auto 'stamp start' auto 'stamp .' 1fr / auto minmax(0, 440px);
+    justify-content: center;
+    column-gap: 72px;
   }
 }
 

@@ -61,3 +61,7 @@ Four test players: scores, stages, ranks and percentages correct; finishing twic
 ## Practice replays
 
 The first journey of the day is the ranked one. Once it is finished, `start_journey(p_practice => true)` starts a fresh practice run of the same journey, as often as the player likes. Practice runs (`practice = true` on `dig_journey_plays` and `dig_plays`) never count on the board, in Home's status, or towards how rare an answer is.
+
+## Opening the map
+
+Each right answer opens 1 of 24 pieces; an answer with share ≤ 0.05 opens 2 (`src/lib/maps.ts`). This is display only and derived from the server's finds. Stages and rank still come from points, so a fully open map does not guarantee Wayfinder.

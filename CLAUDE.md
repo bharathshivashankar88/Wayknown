@@ -1,6 +1,6 @@
 # Wayknown
 
-A daily travel trivia game. Each day the player takes a short journey through one country: 6 rounds of 15 seconds, each asking them to name things from that country (dishes, cities, places, festivals, words, arts and sports). Common answers count a little; rare answers count a lot. Every answer moves them up a trail drawn on a painting of the country, and lights up a collectible stamp. Later, the game grows into a travel network (see `docs/ROADMAP.md`).
+A daily travel trivia game. Each day the player takes a short journey through one country: 6 rounds of 15 seconds, each asking them to name things from that country (dishes, cities, places, festivals, words, arts and sports). Common answers count a little; rare answers count a lot. Every right answer folds open a piece of the country's map stamp (24 pieces; a rare answer opens two), and the open stamp is what they collect. Later, the game grows into a travel network (see `docs/ROADMAP.md`).
 
 The bar for this project is high: it should feel like a premium, playful, hand-made product, not a generated app. Read `docs/DESIGN.md` before touching any screen.
 
@@ -30,15 +30,14 @@ npm run preview    # serve the production build
 src/
   App.tsx            hash router: #/ Home, #/play Play
   index.css          design tokens, fonts, shared keyframes
-  components/        Stamp, Trail, Postmark, Button, Wordmark, TodayBoard
+  components/        UnfoldMap, Postmark, Button, Wordmark, TodayBoard
   screens/           Home, Play (one file per screen)
   lib/
     supabase.ts      client + ensureSession()
     game.ts          typed RPC calls (journey and single-prompt)
     today.ts         today's journey for Home
     stages.ts        Newcomer → Tourist → Explorer → Insider → Wayfinder
-    trails.ts        per-country trail geometry on the journey art
-    countries.ts     per-country stamp art (dusk, light layers, lit)
+    maps.ts          per-country map stamp: images, picture area, opening order
 public/scenes/<iso>/ art per country (webp)
 supabase/migrations/ every database change, in order
 docs/                DESIGN, GAME, CONTENT, ROADMAP
@@ -59,8 +58,8 @@ docs/                DESIGN, GAME, CONTENT, ROADMAP
 ## Art
 
 The owner makes all illustrations (in ChatGPT) and drops them in. Do not generate or redraw art; build around the supplied images. Each country needs:
-- a journey painting (portrait, about 2:3) with a visible path, for the Play screen trail
-- one lit scene painting, from which `dusk`, `lights-landmarks`, `lights-streets` and `lit` webp layers are derived (see `docs/CONTENT.md`)
+- `map.webp`: the open map as a perforated stamp (portrait, about 2:3), background cut out
+- `cover.webp`: the closed cover in the flag's colours with a national motif (see `docs/CONTENT.md`)
 
 ## Tools to use
 
@@ -72,8 +71,8 @@ The owner makes all illustrations (in ChatGPT) and drops them in. Do not generat
 
 ## Known shortcuts (fix before public beta)
 
-- Demo auto-login: `ensureSession()` signs in with `VITE_DEMO_EMAIL` / `VITE_DEMO_PASSWORD`, which sit in the public repo. Replace with Supabase anonymous sign-in, then rotate the demo password.
-- `oxlint` warns about refs read during render in `Play.tsx` and `Trail.tsx`; refactor to state or effects.
+- Demo auto-login: `ensureSession()` tries anonymous sign-in, then falls back to `VITE_DEMO_EMAIL` / `VITE_DEMO_PASSWORD`, which sit in the public repo. Once anonymous sign-ins are switched on in Supabase, remove the fallback and rotate the demo password.
+- `oxlint` warns about refs read during render in `Play.tsx`; refactor to state or effects.
 - `game.ts` still exports the old single-prompt calls (`startPlay`, `submitGuess`, `finishPlay`); `submitGuess` is still used by journeys, the other two can go once nothing uses them.
 
 ## What to build next

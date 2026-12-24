@@ -9,10 +9,10 @@ export function verdict(board: Board): { title: string; detail: string } | null 
   if (!me) return null;
   const stage = STAGES[me.stage]?.name ?? 'Newcomer';
   if (board.players <= 1 || me.beat_pct === null) {
-    return { title: 'You’re the first to finish today', detail: `You reached ${stage} with ${me.points} light. Everyone after you is chasing your score.` };
+    return { title: 'You’re the first to finish today', detail: `You reached ${stage} with ${me.points} points. Everyone after you is chasing your score.` };
   }
   const title = me.rank === 1 ? 'You’re top of today’s board' : `You beat ${me.beat_pct}% of travellers today`;
-  return { title, detail: `Rank ${me.rank.toLocaleString('en-IN')} of ${board.players.toLocaleString('en-IN')}. You reached ${stage} with ${me.points} light.` };
+  return { title, detail: `Rank ${me.rank.toLocaleString('en-IN')} of ${board.players.toLocaleString('en-IN')}. You reached ${stage} with ${me.points} points.` };
 }
 
 /** How far today's travellers got up the trail, with this player's place when they've finished. */

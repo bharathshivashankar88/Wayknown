@@ -30,18 +30,6 @@ export function stageOf(finds: Find[]): StageIndex {
   return stage;
 }
 
-/** How far toward the next stage, 0 to 1. The slowest requirement sets the pace. */
-export function towardNext(finds: Find[]): number {
-  const stage = stageOf(finds);
-  if (stage === 4) return 1;
-  const next = STAGES[stage + 1];
-  const parts: number[] = [];
-  if (next.minFinds) parts.push(finds.length / next.minFinds);
-  if (next.light) parts.push(lightOf(finds) / next.light);
-  if (next.deep) parts.push(deepCount(finds, next.maxShare) / next.deep);
-  return Math.min(1, ...parts);
-}
-
 /** What the next stage still needs, in plain words. */
 export function nextStep(finds: Find[]): string | null {
   const stage = stageOf(finds);
@@ -53,7 +41,7 @@ export function nextStep(finds: Find[]): string | null {
   }
   const parts: string[] = [];
   const light = lightOf(finds);
-  if (light < next.light) parts.push(`${Math.ceil(next.light - light)} more light`);
+  if (light < next.light) parts.push(`${Math.ceil(next.light - light)} more points`);
   const deep = next.deep - deepCount(finds, next.maxShare);
   if (deep > 0) parts.push(`${deep} rarer answer${deep > 1 ? 's' : ''}`);
   return `${parts.join(' and ')} to reach ${next.name}`;
