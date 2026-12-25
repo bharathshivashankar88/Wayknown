@@ -11,7 +11,7 @@ The bar for this project is high: it should feel like a premium, playful, hand-m
 - Vite 8, React 19, TypeScript, Tailwind CSS v4 (tokens in `src/index.css` under `@theme`)
 - Supabase (Postgres + auth + RPCs). The client is lazy-loaded so first paint stays fast.
 - Fonts: Figtree (text), Source Serif 4 (logo, titles), self-hosted via `@fontsource-variable`
-- No animation library: CSS keyframes and SVG. Add one only if CSS genuinely cannot do it.
+- No animation library: CSS keyframes and SVG. The one exception is OGL (WebGL, about 16 kB gzip, loaded after the first paint) for the globe on Home, with a flat CSS globe where WebGL is missing.
 - Hosted on GitHub Pages: https://bharathshivashankar88.github.io/Wayknown/ (every push to `main` deploys)
 
 ## Commands
@@ -32,17 +32,19 @@ npm run preview    # serve the production build
 src/
   App.tsx            loads today and the passport; hash routes #/ #/play #/play/again #/ranking(/week, /world) #/passport(/been) #/profile #/share(/map, /last) #/today #/c/IN(/play, /share, /share/map)
   index.css          design tokens, layout, perforated paper
-  components/        Board (map grid and stamp row), Book (page-turning passport), Been (visited countries), ui (buttons, header, tabs, icons)
+  components/        Board (map grid and stamp row), Book (page-turning passport), Been (visited countries), Globe (the Earth on Home, drawn by lib/earth.ts), Route (plane between the five questions), Crowd (why rare answers score more), ui (buttons, header, tabs, icons)
   screens/           Home, Play, Ranking, Passport, Profile, Share
   lib/
     brand.ts         name, tagline, link
     api.ts           typed server calls
     countries.ts     picture, faded picture and five stamps per country; the levels
+    earth.ts         the WebGL Earth: drag, flick, tap a country
     postcard.ts      draws the 1080x1350 share picture
     supabase.ts      client + ensureSession()
 public/art/<iso>/    art per country (webp)
 public/art/world.json  world map and country shapes, built by scripts/world
 supabase/migrations/ every database change, in order
+art/                 paintings and the scripts that build stamps, landmarks and the Earth from them
 docs/                DESIGN, GAME, CONTENT, ROADMAP, PRODUCTION (path to a public launch)
 ```
 

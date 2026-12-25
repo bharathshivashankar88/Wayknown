@@ -3,7 +3,7 @@
 1. **Art from the owner** (never generated here): one map of the country in full colour (portrait, about 5:6, no text or markers), and five tall stamps, one per level, from the famous to the hidden. Large files, one image each.
 2. **Prepare it** in `public/art/<iso>/`: `colour.webp` (1080 wide), `faded.webp` (the same picture, pale and warm), `stamp-1..5.webp` (560x1130), `-small` copies (168x339) and `scene-1..5.webp` (220 square, cut from the stamp).
 3. **Register it** in `src/lib/countries.ts`: size, two teaser squares, five stamp names.
-4. **Questions.** A migration with five prompts (`seconds` 86400), 25 to 45 answers each with aliases, a journey, and a `dig_schedule` date. Template: `supabase/migrations/20261224160000_daily_five.sql`. Leave out any answer the question itself gives away.
+4. **Questions.** Five prompts (`seconds` 86400), 45 to 85 answers each with other spellings, a journey, and a `dig_schedule` date. Leave out any answer the question or a stamp gives away; put a place question first. This repository is public, so load questions straight into the database and never commit them. When the schedule runs out, the last scheduled day keeps showing, so add days before then.
 5. Remove it from `COMING_SOON`.
 
 Check country shapes and borders on stamps against a reliable map, India's above all: showing its borders incorrectly is a legal matter in India.

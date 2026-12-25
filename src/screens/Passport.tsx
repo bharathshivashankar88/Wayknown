@@ -26,12 +26,18 @@ export function Passport({ passport, been: startAtBeen }: { passport: PassportCo
       .catch(() => {});
   }, []);
 
+  // the country explored last comes first, then the ones still to explore
+  const countries = useMemo(() => {
+    const last = (iso: string) => passport.find((p) => p.country_iso === iso)?.date ?? '';
+    return [...playable].sort((a, b) => last(b.iso).localeCompare(last(a.iso)));
+  }, [passport]);
+
   const sheets = useMemo<Sheet[]>(() => {
     const home = world?.countries.find((c) => c.iso === me?.home);
     const list: Sheet[] = [
       { id: 'cover', label: 'Cover', draw: () => <Cover /> },
       { id: 'me', label: 'Traveller', draw: () => <Identity me={me} home={home} /> },
-      ...playable.map(({ iso, art }) => ({
+      ...countries.map(({ iso, art }) => ({
         id: iso,
         label: art.name,
         draw: (m: Moment) => <CountryPage art={art} held={passport.find((p) => p.country_iso === iso)} moment={m} />,
@@ -95,12 +101,12 @@ export function Passport({ passport, been: startAtBeen }: { passport: PassportCo
     // a booklet has an even number of page sides after its cover
     if (list.length % 2 === 0) list.push({ id: 'end', label: 'Last page', draw: () => <LastPage /> });
     return list;
-  }, [me, passport, world, been, continents]);
+  }, [me, passport, countries, world, been, continents]);
 
   const index = (id: string) => sheets.findIndex((s) => s.id === id);
   const [open, setOpen] = useState<string | null>(null);
   const tabs = [
-    { name: 'Stamps', id: playable[0].iso, from: 0 },
+    { name: 'Stamps', id: countries[0].iso, from: 0 },
     { name: 'Been there', id: 'been', from: index('been') },
     ...COMING_SOON.slice(0, 1).map((c) => ({ name: 'Coming soon', id: c.name, from: index(c.name) })),
   ];
@@ -209,7 +215,7 @@ function CountryPage({ art, held, moment }: { art: (typeof playable)[number]['ar
   const counts = held?.stamps ?? [0, 0, 0, 0, 0];
   return (
     <div className="flex h-full flex-col">
-      <Heading title={art.name} side={held ? `${counts.filter(Boolean).length} of 5 stamps, best ${held.points} points` : 'Play today to earn stamps'} />
+      <Heading title={art.name} side={held ? `${counts.filter(Boolean).length} of 5 stamps, best ${held.points} points` : 'No stamps yet'} />
       <ol className="flex flex-1 flex-wrap content-center justify-center gap-x-[4.5cqw] gap-y-[2.6cqw]" aria-label={`Stamps of ${art.name}`}>
         {art.stamps.map((s, i) => (
           <li key={i} className="w-[26.5cqw] text-center">
