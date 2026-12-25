@@ -49,11 +49,11 @@ void main() {
   vec3 m = marks(vUv);
   float lum = dot(col, vec3(0.3, 0.55, 0.15));
   lum = min(lum, 0.85);
-  col = mix(col, vec3(1.0, 0.68, 0.16) * (0.56 + lum * 0.56), m.r * 0.8);
-  col = mix(col, vec3(1.0, 0.84, 0.44) * (0.74 + lum * 0.42), m.g * 0.8);
+  col = mix(col, vec3(1.0, 0.74, 0.2) * (0.42 + lum * 0.72), m.r * 0.45);
+  col = mix(col, min(col * 1.12 + 0.14, vec3(1.0)), m.g);
   vec3 L = normalize(vec3(-0.48, 0.52, 0.72));
   float day = smoothstep(-0.25, 0.85, dot(N, L));
-  col *= mix(vec3(0.3, 0.4, 0.56), vec3(1.1, 1.07, 1.02), day);
+  col *= mix(vec3(0.42, 0.48, 0.66), vec3(1.12, 1.09, 1.04), day);
   col += vec3(0.75, 0.9, 0.95) * pow(max(dot(reflect(-L, N), vec3(0, 0, 1)), 0.0), 22.0) * 0.26 * (1.0 - m.b);
   float air = pow(1.0 - N.z, 3.0);
   col = mix(col, vec3(0.45, 0.8, 0.92) * (0.45 + 0.6 * day), air * 0.75);
