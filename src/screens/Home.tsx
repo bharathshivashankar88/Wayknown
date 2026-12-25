@@ -55,7 +55,7 @@ export function Home({ daily }: { daily: Daily }) {
             )}
           </div>
         </div>
-        <World today={daily.country_iso} packs={packs} />
+        <Globe today={daily.country_iso} packs={packs} />
       </section>
 
       {last && <LastResult result={last} />}
@@ -66,26 +66,6 @@ export function Home({ daily }: { daily: Daily }) {
     </Page>
   );
 }
-
-/** Around the globe: three on each side. */
-const RING = ['IT', 'EG', 'BR', 'JP', 'IN', 'MX'];
-
-/** The turning globe with its flags, and every country's stamp around it. */
-const World = ({ today, packs }: { today: string; packs: Pack[] }) => (
-  <div className="world">
-    <Globe />
-    <ul>
-      {RING.map((iso) => (
-        <li key={iso}>
-          <a href={iso === today ? '#/today' : `#/c/${iso}`} aria-label={`${countryArt(iso)!.name}${iso === today ? ', today’s country' : ''}`} tabIndex={iso === today || packs.some((p) => p.country_iso === iso) ? undefined : -1}>
-            <img src={countryArt(iso)!.cover} alt="" />
-            {iso === today && <span>Today</span>}
-          </a>
-        </li>
-      ))}
-    </ul>
-  </div>
-);
 
 /** The whole game in three pictures. */
 const How = ({ art }: { art: CountryArt }) => {

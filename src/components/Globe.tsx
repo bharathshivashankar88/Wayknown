@@ -1,190 +1,263 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import { flagOf } from '../lib/countries';
+import type { Pack } from '../lib/api';
+import { countryArt, flagOf } from '../lib/countries';
+import type { Earth } from '../lib/earth';
+import { calm } from '../lib/seen';
 
 /** The countries that can be played, and where their flag stands. */
-const PINS: Record<string, [lon: number, lat: number]> = { JP: [138, 37], IN: [79, 22], IT: [12.5, 42.5], EG: [30, 27], BR: [-52, -10], MX: [-102, 23.5] };
-const TILT = 0.32; // seen a little from the north
-const TURN = 48_000; // one turn, in milliseconds
+const PINS: Record<string, [lon: number, lat: number]> = { JP: [138, 36.5], IN: [79, 22], IT: [12.5, 42.5], EG: [30, 27], BR: [-52, -10], MX: [-102, 23.5] };
+const OPEN = Object.keys(PINS);
+const RADIUS = 0.8; // of half the canvas
+const TILT = 0.3; // seen a little from the north
+const TURN = (2 * Math.PI) / 75; // once around in 75 seconds
+const rad = Math.PI / 180;
 
-type Land = { iso: string; rings: Float32Array[] };
-const unit = (lon: number, lat: number) => {
-  const [l, p] = [(lon * Math.PI) / 180, (lat * Math.PI) / 180];
-  return [Math.cos(p) * Math.sin(l), Math.sin(p), Math.cos(p) * Math.cos(l)];
-};
+const names = new Intl.DisplayNames(['en'], { type: 'region' });
+const nameOf = (iso: string) => (iso.length === 2 ? names.of(iso) : undefined);
+const ease = (dt: number, speed: number) => 1 - Math.exp(-dt * speed);
 
-/** A turning globe drawn from the map itself, with a flag on every country that is open. Only decoration. */
-export function Globe() {
+/** The Earth. It turns by itself, follows a finger, and every country on it can be tapped. */
+export function Globe({ today, packs }: { today: string; packs: Pack[] }) {
+  const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const label = useRef<HTMLSpanElement>(null);
+  const [pick, setPick] = useState<string | null>(null);
+  const [flat, setFlat] = useState(false);
+  const steer = useRef<(iso: string | null) => void>(() => {});
+  const choose = (iso: string | null) => {
+    setPick(iso);
+    steer.current(iso);
+  };
+
   useEffect(() => {
-    const el = canvas.current!;
-    const x = el.getContext('2d')!;
-    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let land: Land[] = [];
-    let frame = 0;
-    let last = 0;
-    let seen = true;
-    let size = 0;
-    const flags = Object.keys(PINS).map((iso) => {
-      const img = new Image();
-      img.src = flagOf(iso);
-      return { iso, img, at: unit(...PINS[iso]) };
-    });
-
-    const draw = (now: number) => {
-      const R = size / 2 - size * 0.055;
-      const c = size / 2;
-      // starts over the Indian Ocean, with Italy, Egypt, India and Japan in view
-      const spin = ((calm ? 0 : -now / TURN) + 0.19) * Math.PI * 2;
-      const [cs, sn, ct, st] = [Math.cos(spin), Math.sin(spin), Math.cos(TILT), Math.sin(TILT)];
-      const turn = (ux: number, uy: number, uz: number): [number, number, number] => {
-        const a = ux * cs - uz * sn;
-        const b = ux * sn + uz * cs;
-        return [a, uy * ct - b * st, uy * st + b * ct];
-      };
-      x.clearRect(0, 0, size, size);
-
-      const sea = x.createRadialGradient(c - R * 0.35, c - R * 0.4, R * 0.1, c, c, R);
-      sea.addColorStop(0, '#2f9db0');
-      sea.addColorStop(0.62, '#166a86');
-      sea.addColorStop(1, '#0c3f5f');
-      x.fillStyle = sea;
-      x.beginPath();
-      x.arc(c, c, R, 0, Math.PI * 2);
-      x.fill();
-      x.save();
-      x.clip();
-
-      // lines of latitude and longitude
-      x.strokeStyle = 'rgba(255,253,250,.13)';
-      x.lineWidth = size / 640;
-      x.beginPath();
-      const line = (pts: number[][]) => {
-        let pen = false;
-        for (const p of pts) {
-          const [a, b, z] = turn(p[0], p[1], p[2]);
-          if (z < 0) pen = false;
-          else if (pen) x.lineTo(c + a * R, c - b * R);
-          else {
-            x.moveTo(c + a * R, c - b * R);
-            pen = true;
-          }
-        }
-      };
-      for (let lon = -180; lon < 180; lon += 30) line(Array.from({ length: 33 }, (_, i) => unit(lon, -80 + i * 5)));
-      for (let lat = -60; lat <= 60; lat += 30) line(Array.from({ length: 73 }, (_, i) => unit(-180 + i * 5, lat)));
-      x.stroke();
-
-      for (const { iso, rings } of land) {
-        x.beginPath();
-        for (const r of rings) {
-          let front = false;
-          for (let i = 2; i < r.length && !front; i += 9) front = turn(r[i - 2], r[i - 1], r[i])[2] > 0;
-          if (!front) continue;
-          for (let i = 0; i < r.length; i += 3) {
-            let [a, b] = [0, 0];
-            const t = turn(r[i], r[i + 1], r[i + 2]);
-            [a, b] = t;
-            if (t[2] < 0) {
-              // behind the edge: slide to the edge, so the shape stays closed
-              const d = Math.hypot(a, b) || 1;
-              a /= d;
-              b /= d;
-            }
-            if (i) x.lineTo(c + a * R, c - b * R);
-            else x.moveTo(c + a * R, c - b * R);
-          }
-          x.closePath();
-        }
-        x.fillStyle = PINS[iso] ? '#f2b84b' : '#f3e3bf';
-        x.fill('evenodd');
-        x.strokeStyle = 'rgba(90,61,30,.45)';
-        x.lineWidth = size / 900;
-        x.stroke();
-      }
-
-      // light from the upper left, dark at the far edge
-      const shade = x.createRadialGradient(c - R * 0.38, c - R * 0.45, R * 0.3, c, c, R * 1.04);
-      shade.addColorStop(0, 'rgba(255,255,255,.2)');
-      shade.addColorStop(0.45, 'rgba(255,255,255,0)');
-      shade.addColorStop(1, 'rgba(4,20,40,.62)');
-      x.fillStyle = shade;
-      x.fillRect(0, 0, size, size);
-      x.restore();
-      x.strokeStyle = 'rgba(190,232,236,.5)';
-      x.lineWidth = size / 260;
-      x.beginPath();
-      x.arc(c, c, R, 0, Math.PI * 2);
-      x.stroke();
-
-      // the flags, on little poles; those further back first
-      const w = size * 0.098;
-      for (const f of flags.map((g) => ({ ...g, p: turn(g.at[0], g.at[1], g.at[2]) })).sort((a, b) => a.p[2] - b.p[2])) {
-        const [a, b, z] = f.p;
-        if (z < 0.06 || !f.img.complete || !f.img.naturalWidth) continue;
-        const k = 0.72 + 0.28 * z;
-        const [px, py] = [c + a * R, c - b * R];
-        x.globalAlpha = Math.min(1, (z - 0.06) * 7);
-        const [fw, fh, pole] = [w * k, (w * k * 2) / 3, w * k * 1.12];
-        x.strokeStyle = '#fffdfa';
-        x.lineWidth = size / 210;
-        x.lineCap = 'round';
-        x.beginPath();
-        x.moveTo(px, py);
-        x.lineTo(px, py - pole);
-        x.stroke();
-        x.fillStyle = '#fffdfa';
-        x.fillRect(px - size / 420, py - pole - size / 300, fw + size / 150, fh + size / 150);
-        x.drawImage(f.img, px + size / 420, py - pole, fw, fh);
-        x.fillStyle = '#d4230d';
-        x.beginPath();
-        x.arc(px, py, size / 120, 0, Math.PI * 2);
-        x.fill();
-        x.globalAlpha = 1;
-      }
-    };
-
-    const tick = (now: number) => {
-      frame = requestAnimationFrame(tick);
-      // thirty pictures a second are enough for a slow turn, and kinder to phones
-      if (!seen || now - last < 32) return;
-      last = now;
-      draw(now);
-    };
-    const fit = () => {
-      size = Math.round(el.clientWidth * Math.min(devicePixelRatio, 2));
-      if (!size) return;
-      el.width = el.height = size;
-      draw(calm ? 0 : last);
-    };
-    const resize = new ResizeObserver(fit);
-    resize.observe(el);
-    const view = new IntersectionObserver(([e]) => (seen = e.isIntersecting));
-    view.observe(el);
+    const box = stage.current!;
+    const pins = OPEN.map((iso) => ({ iso, el: box.querySelector<HTMLElement>(`[data-pin="${iso}"]`)!, lon: PINS[iso][0] * rad, lat: PINS[iso][1] * rad }));
+    const still = calm();
+    let earth: Earth | null = null;
     let gone = false;
-    fetch(`${import.meta.env.BASE_URL}art/globe.json`)
-      .then((r) => r.json())
-      .then((all: [string, number[][]][]) => {
-        if (gone) return;
-        land = all.map(([iso, rings]) => ({
-          iso,
-          rings: rings.map((r) => {
-            const out = new Float32Array((r.length / 2) * 3);
-            for (let i = 0; i < r.length / 2; i++) out.set(unit(r[i * 2] / 10, r[i * 2 + 1] / 10), i * 3);
-            return out;
-          }),
-        }));
-        if (calm) draw(0);
+    let [lon, lat] = [62 * rad, TILT];
+    let [spin, nod] = [still ? 0 : -TURN, 0]; // radians a second
+    let aim: { lon: number; lat: number } | null = null;
+    let chosen: string | null = null;
+    let hover: string | null = null;
+    let over = false;
+    let R = 100;
+    let [frame, last, seen] = [0, 0, true];
+    const lit = new Map<string, number>();
+    let drag: { x: number; y: number; t: number; far: boolean } | null = null;
+
+    steer.current = (iso) => {
+      chosen = iso;
+      const p = pins.find((q) => q.iso === iso);
+      // a little below the middle, so its stamp has room above
+      aim = p ? { lon: p.lon, lat: Math.max(-0.5, Math.min(0.95, p.lat + 0.2)) } : null;
+    };
+
+    const step = (now: number) => {
+      frame = requestAnimationFrame(step);
+      const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+      last = now;
+      if (aim) {
+        const way = ((((aim.lon - lon + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI;
+        const k = still ? 1 : ease(dt, 3.6);
+        lon += way * k;
+        lat += (aim.lat - lat) * k;
+        spin = nod = 0;
+      } else if (!drag?.far) {
+        // after a flick it slows down, and slips back into its own pace
+        spin += ((still ? 0 : over ? -TURN * 0.25 : -TURN) - spin) * ease(dt, 1.5);
+        nod += -nod * ease(dt, 3);
+        lon += spin * dt;
+        lat += nod * dt + (TILT - lat) * ease(dt, still ? 0 : 0.35);
+      }
+      lat = Math.max(-1.1, Math.min(1.1, lat));
+
+      for (const iso of new Set([...lit.keys(), hover, chosen])) {
+        if (!iso) continue;
+        const to = iso === chosen || iso === hover ? 1 : 0;
+        const v = (lit.get(iso) ?? 0) + (to - (lit.get(iso) ?? 0)) * ease(dt, 11);
+        if (v < 0.01 && !to) lit.delete(iso);
+        else lit.set(iso, v);
+      }
+      const [sl, cl] = [Math.sin(lat), Math.cos(lat)];
+      if (earth) earth.draw([Math.cos(lon), -Math.sin(lon) * sl, Math.sin(lon) * cl, 0, cl, sl, -Math.sin(lon), -Math.cos(lon) * sl, Math.cos(lon) * cl], lit);
+      else canvas.current!.style.backgroundPositionX = `${-R - (lon / (2 * Math.PI)) * 4 * R}px`;
+
+      for (const p of pins) {
+        let x = Math.cos(p.lat) * Math.sin(p.lon - lon);
+        const [y1, z1] = [Math.sin(p.lat), Math.cos(p.lat) * Math.cos(p.lon - lon)];
+        let [y, z] = [y1 * cl - z1 * sl, y1 * sl + z1 * cl];
+        if (!earth) {
+          // the plain version is a flat map behind a round window
+          x = ((((p.lon - lon + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) - Math.PI) / (Math.PI / 2);
+          y = p.lat / (Math.PI / 2);
+          z = Math.min(1, (1 - Math.hypot(x, y)) * 2);
+        }
+        const show = Math.max(0, Math.min(1, (z - 0.02) / 0.2));
+        const s = p.el.style;
+        s.transform = `translate3d(${x * R}px, ${-y * R}px, 0) scale(${0.7 + 0.3 * Math.max(0, z)})`;
+        s.opacity = `${show}`;
+        s.zIndex = `${p.iso === chosen ? 200 : Math.round(z * 100) + 100}`;
+        s.pointerEvents = show < 0.6 ? 'none' : '';
+        p.el.classList.toggle('near', p.iso === hover);
+      }
+    };
+
+    /** The country under a point of the screen. */
+    const under = (e: PointerEvent) => {
+      const b = canvas.current!.getBoundingClientRect();
+      const r = (b.width / 2) * RADIUS;
+      const [x, y] = [(e.clientX - b.left - b.width / 2) / r, -(e.clientY - b.top - b.height / 2) / r];
+      const q = 1 - x * x - y * y;
+      if (q < 0 || !earth) return null;
+      const z = Math.sqrt(q);
+      const [up, z1] = [y * Math.cos(lat) + z * Math.sin(lat), z * Math.cos(lat) - y * Math.sin(lat)];
+      const iso = earth.at(lon + Math.atan2(x, z1), Math.asin(Math.max(-1, Math.min(1, up))));
+      return iso && nameOf(iso) ? iso : null;
+    };
+    const down = (e: PointerEvent) => {
+      if (e.button) return;
+      drag = { x: e.clientX, y: e.clientY, t: e.timeStamp, far: false };
+    };
+    const move = (e: PointerEvent) => {
+      if (!drag) {
+        if (e.pointerType !== 'mouse') return;
+        over = true;
+        hover = (e.target as Element).closest('[data-pin]')?.getAttribute('data-pin') ?? under(e);
+        box.style.cursor = hover && OPEN.includes(hover) ? 'pointer' : hover || under(e) ? 'default' : 'grab';
+        const tag = label.current!;
+        const b = box.getBoundingClientRect();
+        tag.textContent = hover && !OPEN.includes(hover) ? nameOf(hover)! : '';
+        tag.style.transform = `translate(${e.clientX - b.left}px, ${e.clientY - b.top}px) translate(-50%, -150%)`;
+        return;
+      }
+      const [dx, dy] = [e.clientX - drag.x, e.clientY - drag.y];
+      if (!drag.far) {
+        if (Math.hypot(dx, dy) < 7) return;
+        drag.far = true;
+        box.setPointerCapture(e.pointerId);
+        box.style.cursor = 'grabbing';
+        label.current!.textContent = '';
+        hover = null;
+        if (chosen) choose(null);
+      }
+      const dt = Math.max(0.008, (e.timeStamp - drag.t) / 1000);
+      lon -= dx / R;
+      lat += dy / R;
+      spin += (-dx / R / dt - spin) * 0.4;
+      nod += (dy / R / dt - nod) * 0.4;
+      Object.assign(drag, { x: e.clientX, y: e.clientY, t: e.timeStamp });
+    };
+    const up = (e: PointerEvent) => {
+      const was = drag;
+      drag = null;
+      if (!was) return;
+      if (was.far) {
+        if (e.timeStamp - was.t > 120) spin = nod = 0; // held still before letting go
+        spin = Math.max(-7, Math.min(7, spin));
+        nod = Math.max(-3, Math.min(3, nod));
+        box.style.cursor = '';
+      } else if (e.type === 'pointerup' && !(e.target as Element).closest('a, button')) choose(under(e));
+    };
+    const leave = () => {
+      over = false;
+      hover = null;
+      label.current!.textContent = '';
+    };
+    // a drag that began on a stamp must not also press it
+    let dragged = false;
+    const mark = () => {
+      dragged = !!drag?.far;
+      setTimeout(() => (dragged = false)); // the click, if any, comes right after
+    };
+    const click = (e: MouseEvent) => {
+      if (dragged) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      dragged = false;
+    };
+    box.addEventListener('pointerup', mark, true);
+    box.addEventListener('click', click, true);
+    box.addEventListener('pointerdown', down);
+    box.addEventListener('pointermove', move);
+    box.addEventListener('pointerup', up);
+    box.addEventListener('pointercancel', up);
+    box.addEventListener('pointerleave', leave);
+
+    const fit = () => {
+      const w = canvas.current!.clientWidth;
+      R = (w / 2) * (box.classList.contains('flat') ? 1 : RADIUS);
+      box.style.setProperty('--r', `${R}px`);
+      earth?.resize(w);
+    };
+    const size = new ResizeObserver(fit);
+    size.observe(canvas.current!);
+    fit();
+    const eye = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting === seen && frame) return;
+      seen = e.isIntersecting;
+      cancelAnimationFrame(frame);
+      last = performance.now();
+      frame = seen ? requestAnimationFrame(step) : 0;
+    });
+    eye.observe(box);
+
+    const lost = () => {
+      earth = null;
+      setFlat(true);
+    };
+    import('../lib/earth')
+      .then(({ createEarth }) => createEarth(canvas.current!, RADIUS, OPEN, box.clientWidth * Math.min(devicePixelRatio, 2) > 900))
+      .then((made) => {
+        if (gone) return made.end();
+        earth = made;
+        canvas.current!.addEventListener('webglcontextlost', lost);
+        fit();
+        box.dataset.ready = '';
       })
-      .catch(() => {});
-    for (const f of flags) f.img.onload = () => calm && draw(0);
-    if (!calm) frame = requestAnimationFrame(tick);
+      .catch(() => !gone && setFlat(true));
+    const node = canvas.current!;
     return () => {
       gone = true;
       cancelAnimationFrame(frame);
-      resize.disconnect();
-      view.disconnect();
+      size.disconnect();
+      eye.disconnect();
+      node.removeEventListener('webglcontextlost', lost);
+      earth?.end();
     };
   }, []);
-  return <canvas ref={canvas} aria-hidden="true" className="globe" />;
+
+  const pack = packs.find((p) => p.country_iso === pick);
+  const hrefOf = (iso: string) => (iso === today ? '#/today' : `#/c/${iso}`);
+  return (
+    <div className="world">
+      <div ref={stage} className={`earth ${flat ? 'flat' : ''}`}>
+        <canvas ref={canvas} aria-hidden="true" />
+        <ul aria-label="Countries to explore">
+          {OPEN.map((iso) => (
+            <li key={iso} data-pin={iso} className={pick === iso ? 'chosen' : ''}>
+              <button type="button" aria-pressed={pick === iso} aria-label={`${countryArt(iso)!.name}${iso === today ? ', today’s country' : ''}`} onClick={() => (pick === iso ? (location.hash = hrefOf(iso)) : choose(iso))}>
+                <img src={flagOf(iso)} alt="" draggable={false} className="pin-flag" />
+                {iso === today && <span className="pin-today">Today</span>}
+                <img src={countryArt(iso)!.cover} alt="" draggable={false} className="pin-stamp" />
+              </button>
+            </li>
+          ))}
+        </ul>
+        <span ref={label} aria-hidden="true" className="earth-name" />
+        <div aria-live="polite" className="earth-ask">
+          {pick && OPEN.includes(pick) ? (
+            <a key={pick} href={hrefOf(pick)} className="earth-go">
+              <img src={flagOf(pick)} alt="" />
+              {pack?.finished ? `${pack.country}: ${pack.points} points` : `${pack?.started ? 'Carry on in' : 'Explore'} ${countryArt(pick)!.name}`}
+            </a>
+          ) : (
+            <p key={pick ?? ''}>{pick ? `${nameOf(pick)} isn’t open yet. Try a gold one.` : flat ? 'Spin the world. Tap a flag.' : 'Spin the world. Tap a gold country.'}</p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
 }
