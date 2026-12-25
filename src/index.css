@@ -583,6 +583,123 @@ body:has(.flag, .wrapping) {
   }
 }
 
+/* 400 travellers and one question: who else would say it? */
+.crowd {
+  margin: 34px -20px 0;
+  padding: 40px 20px 34px;
+  background: var(--color-stamp);
+}
+.crowd-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.crowd-people {
+  width: 100%;
+  fill: rgb(11 37 64 / 0.17);
+}
+.crowd-people path {
+  transition: fill 0.35s;
+}
+.crowd-people .me {
+  fill: var(--ink);
+}
+.crowd-people .alone {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: found 0.6s var(--ease-soft) both;
+  stroke: var(--color-stamp);
+  stroke-width: 2;
+  paint-order: stroke;
+}
+@keyframes found {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(2.1);
+  }
+}
+.crowd-q {
+  margin-top: 8px;
+}
+.crowd-say {
+  font-size: 17px;
+}
+.crowd-list {
+  display: grid;
+  gap: 6px;
+}
+.crowd-list button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 50px;
+  padding: 3px 8px 3px 16px;
+  text-align: left;
+  border: 2px solid #0000;
+  border-radius: 12px;
+  background: #fffdf8;
+  cursor: pointer;
+}
+.crowd-list button:hover {
+  border-color: rgb(11 37 64 / 0.25);
+}
+.crowd-list button[aria-pressed='true'] {
+  border-color: var(--ink);
+}
+.crowd-points {
+  flex-shrink: 0;
+  width: 54px;
+  height: 42px;
+  padding: 5px;
+}
+.crowd-points > span {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: #fffdfa;
+  font: 700 21px/1 var(--font-serif);
+  background: var(--paper) var(--tile);
+}
+@media (min-width: 860px) {
+  .crowd {
+    margin: 64px calc(50% - 50vw) 0;
+    padding: 64px 40px 60px;
+  }
+  .crowd-in {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    grid-template-areas: 'words words' 'people q' 'people list' 'say list';
+    grid-template-rows: auto auto 1fr auto;
+    gap: 14px 64px;
+  }
+  .crowd-words {
+    grid-area: words;
+    margin-bottom: 14px;
+  }
+  .crowd-q {
+    grid-area: q;
+  }
+  .crowd-people {
+    grid-area: people;
+  }
+  .crowd-say {
+    grid-area: say;
+    font-size: 19px;
+  }
+  .crowd-list {
+    grid-area: list;
+    align-content: start;
+    gap: 9px;
+  }
+  .crowd-list button {
+    min-height: 62px;
+  }
+}
+
 .tales {
   position: relative;
   scroll-margin-top: 0;

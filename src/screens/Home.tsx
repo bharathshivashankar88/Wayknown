@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Atlas } from '../components/Atlas';
 import { MapGrid } from '../components/Board';
 import { Countdown } from '../components/Countdown';
+import { Crowd } from '../components/Crowd';
 import { Globe } from '../components/Globe';
 import { Tales } from '../components/Tales';
 import { ButtonLink, Page } from '../components/ui';
@@ -68,6 +69,7 @@ export function Home({ daily }: { daily: Daily }) {
 
       {last && <LastResult result={last} />}
       <How art={art} />
+      <Crowd />
       {packs.length > 0 && <Shelf packs={packs} />}
       <Tales art={art} iso={daily.country_iso} today={today} open={open} played={!!run?.finished} />
       <Atlas />
@@ -128,7 +130,7 @@ const How = ({ art }: { art: CountryArt }) => (
           ))}
         </div>
         <h3>Bring home a stamp</h3>
-        <p>The fewer people who think of your answer, the rarer your stamp.</p>
+        <p>Five kinds, from Common to Legendary. Fill your passport with them.</p>
       </li>
     </ol>
   </section>
