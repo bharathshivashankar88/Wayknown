@@ -426,48 +426,42 @@ body:has(.flag, .wrapping) {
 }
 .earth li button {
   position: absolute;
-  bottom: -5px;
-  left: -14px;
-  min-width: 46px;
-  height: max(46px, calc(var(--r) * 0.24));
+  bottom: calc(var(--r) * -0.045);
+  left: 0;
+  width: max(46px, calc(var(--r) * 0.36));
+  translate: -50% 0;
   touch-action: pan-y;
   cursor: pointer;
 }
-/* the pole, with a red foot */
+/* a landmark from the paintings, standing in its country with its shadow on the ground */
 .earth li button::before {
   content: '';
   position: absolute;
-  bottom: 5px;
-  left: 13px;
-  width: 2px;
-  height: calc(var(--r) * 0.19);
-  background: #fffdfa;
-}
-.earth li button::after {
-  content: '';
-  position: absolute;
-  bottom: 1px;
-  left: 10px;
-  width: 8px;
-  height: 8px;
+  inset: auto 2% -3%;
+  height: 22%;
   border-radius: 50%;
-  background: var(--color-red);
-  box-shadow: 0 0 0 1.5px #fffdfa;
+  background: radial-gradient(closest-side, rgb(30 18 4 / 0.6), #0000);
 }
-.pin-flag {
-  position: absolute;
-  left: 13px;
-  bottom: calc(var(--r) * 0.19 - 5px);
-  width: calc(var(--r) * 0.17);
-  max-width: none;
-  border: 1.5px solid #fffdfa;
-  box-shadow: 0 2px 6px rgb(2 14 28 / 0.45);
-  transition: opacity 0.2s;
+.landmark {
+  position: relative;
+  display: block;
+  width: 100%;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 3px 4px rgb(30 18 4 / 0.4));
+  transition:
+    opacity 0.2s,
+    scale 0.35s var(--ease-soft);
+}
+[data-pin='JP'] .landmark,
+[data-pin='MX'] .landmark {
+  width: 80%;
+  margin-inline: auto;
 }
 .pin-today {
   position: absolute;
-  left: 13px;
-  bottom: calc(var(--r) * 0.19 + var(--r) * 0.115);
+  left: 50%;
+  bottom: calc(100% + 3px);
+  translate: -50% 0;
   padding: 1px 9px 2px;
   border-radius: 99px;
   background: var(--color-red);
@@ -478,8 +472,8 @@ body:has(.flag, .wrapping) {
 /* the stamp grows out of its country when that is pointed at or chosen */
 .pin-stamp {
   position: absolute;
-  bottom: calc(var(--r) * 0.09);
-  left: 14px;
+  bottom: calc(var(--r) * 0.1);
+  left: 50%;
   width: calc(var(--r) * 0.72);
   max-width: none;
   transform-origin: 50% 100%;
@@ -492,18 +486,15 @@ body:has(.flag, .wrapping) {
     rotate 0.45s var(--ease-soft);
   pointer-events: none;
 }
-.near .pin-stamp {
-  scale: 0.72;
-  rotate: -3deg;
-}
 .chosen .pin-stamp {
   scale: 1;
   rotate: -2deg;
   pointer-events: auto;
 }
-.near .pin-flag,
-.chosen .pin-flag,
-.near .pin-today,
+.near .landmark {
+  scale: 1.18;
+}
+.chosen .landmark,
 .chosen .pin-today {
   opacity: 0;
 }

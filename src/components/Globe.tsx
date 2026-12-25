@@ -5,7 +5,7 @@ import { countryArt, flagOf } from '../lib/countries';
 import type { Earth } from '../lib/earth';
 import { calm } from '../lib/seen';
 
-/** The countries that can be played, and where their flag stands. */
+/** The countries that can be played, and where their landmark stands. */
 const PINS: Record<string, [lon: number, lat: number]> = { JP: [138, 36.5], IN: [79, 22], IT: [12.5, 42.5], EG: [30, 27], BR: [-52, -10], MX: [-102, 23.5] };
 const OPEN = Object.keys(PINS);
 const RADIUS = 0.8; // of half the canvas
@@ -239,7 +239,7 @@ export function Globe({ today, packs }: { today: string; packs: Pack[] }) {
           {OPEN.map((iso) => (
             <li key={iso} data-pin={iso} className={pick === iso ? 'chosen' : ''}>
               <button type="button" aria-pressed={pick === iso} aria-label={`${countryArt(iso)!.name}${iso === today ? ', today’s country' : ''}`} onClick={() => (pick === iso ? (location.hash = hrefOf(iso)) : choose(iso))}>
-                <img src={flagOf(iso)} alt="" draggable={false} className="pin-flag" />
+                <img src={countryArt(iso)!.landmark} alt="" draggable={false} className="landmark" />
                 {iso === today && <span className="pin-today">Today</span>}
                 <img src={countryArt(iso)!.cover} alt="" draggable={false} className="pin-stamp" />
               </button>
@@ -254,7 +254,7 @@ export function Globe({ today, packs }: { today: string; packs: Pack[] }) {
               {pack?.finished ? `${pack.country}: ${pack.points} points` : `${pack?.started ? 'Carry on in' : 'Explore'} ${countryArt(pick)!.name}`}
             </a>
           ) : (
-            <p key={pick ?? ''}>{pick ? `${nameOf(pick)} isn’t open yet. Try a gold one.` : flat ? 'Spin the world. Tap a flag.' : 'Spin the world. Tap a gold country.'}</p>
+            <p key={pick ?? ''}>{pick ? `${nameOf(pick)} isn’t open yet. Try a gold one.` : 'Spin the world. Tap a landmark.'}</p>
           )}
         </div>
       </div>

@@ -22,6 +22,8 @@ export type CountryArt = {
   faded: string;
   /** The country's stamp on Home, in the same design for all. */
   cover: string;
+  /** Its best known sight, cut out of the painting, for the globe. */
+  landmark: string;
   /** The flag, on a square with its emblem in the middle third. */
   flag: string;
   /** How tall the flag is drawn, in stamp heights. */
@@ -58,6 +60,7 @@ const fromPainting = ({ iso, name, places, height }: (typeof PACKS)[number]): [s
       colour: `${at}/colour.webp`,
       faded: `${at}/faded.webp`,
       cover: `${base}/cover/${iso.toLowerCase()}.webp`,
+      landmark: `${at}/landmark.webp`,
       flag: `${at}/flag.svg`,
       flagSize: 5.6,
       bold: true,
@@ -82,6 +85,7 @@ const COUNTRIES: Record<string, CountryArt> = {
     colour: `${base}/jp/colour.webp`,
     faded: `${base}/jp/faded.webp`,
     cover: `${base}/cover/jp.webp`,
+    landmark: `${base}/jp/landmark.webp`,
     flag: `${base}/jp/flag.svg`,
     flagSize: 2.8,
     none: `${base}/jp/stamp-0.webp`,

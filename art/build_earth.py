@@ -1,38 +1,32 @@
-"""Paints the picture-book Earth for the globe on Home: every country in one of the stamp inks, wave patterns in the sea,
-and small illustrations.
-  python3 art/build_earth.py ne_10m_admin_0_countries_ind.geojson earth-topology.png icons.json
+"""Paints the Earth for the globe on Home, in the look of the owner's Japan map stamp: its own sea, waves, boats, whale and
+compass, green and ochre land with raised mountains, and coasts of raised gold.
+  python3 art/build_earth.py ne_10m_admin_0_countries_ind.geojson earth-topology.png earth-blue-marble.jpg japan-map-stamp.png
 Writes public/art/earth/: earth.webp (4096 wide), earth-small.webp (2048), ids.webp and ids-small.webp (which country is
 where, one grey per country) and ids.json (the codes, in the order of the greys).
 Borders: Natural Earth's India-view file, so India has its official border (github.com/nvkelso/natural-earth-vector).
-Mountains: NASA heights, from the npm package three-globe. Illustrations: Microsoft Fluent Emoji (MIT), from the npm
-package @iconify-json/fluent-emoji-flat."""
+Mountains and climate: NASA, from the npm package three-globe. The stamp (1024 by 1536) is the owner's painting."""
 import json, os, sys
 import cairocffi as cairo
 import cv2
 import numpy as np
-from playwright.sync_api import sync_playwright
 
 W, H = 4096, 2048
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../public/art/earth')
 os.makedirs(OUT, exist_ok=True)
-geo, topo, icons = sys.argv[1:4]
-OPEN = ['JP', 'IN', 'IT', 'EG', 'BR', 'MX']  # these turn gold in the app
-INKS = ['#e2583e', '#2f9f82', '#8a4fa3', '#d9577f', '#5fa646', '#3f7fc4', '#b23a48']
-# neighbours never share an ink; these big ones choose first
-FIRST = {'RU': 2, 'CA': 1, 'US': 0, 'CN': 3, 'AU': 6, 'KZ': 4, 'AR': 2, 'DZ': 0, 'CD': 4, 'SA': 5, 'MN': 5, 'IR': 6, 'ID': 1, 'PK': 1, 'SE': 3, 'FR': 5, 'ZA': 3, 'SD': 2, 'LY': 1, 'PE': 6, 'CO': 3}
-ICE = {'AQ', 'GL', 'SJ'}
-# what, longitude, latitude, size in degrees
-PICTURES = [
-    ('bear', -152, 65.5, 8), ('moose', -119, 56, 8.5), ('polar-bear', -93, 63, 8), ('beaver', -74, 51, 7), ('maple-leaf', -101, 53, 7), ('eagle', -114, 43, 8), ('bison', -99, 41, 8.5), ('cactus', -110, 33.5, 6), ('statue-of-liberty', -80, 38, 7.5), ('seal', -42, 72, 7),
-    ('parrot', -73.5, 4.5, 7), ('llama', -75, -10, 7), ('flamingo', -64.5, -17, 6.5), ('horse', -64.5, -34, 8), ('penguin', -69, -49.5, 6.5), ('moai', -109, -27, 6),
-    ('volcano', -18.8, 65, 5), ('castle', -2, 53.5, 5), ('ox', -4, 40, 5.5), ('rooster', 2.6, 46.8, 5), ('evergreen-tree', 10.5, 51, 4.6), ('deer', 15.5, 64, 6), ('sunflower', 31.5, 49, 5.4), ('tulip', 34.5, 39, 5),
-    ('evergreen-tree', 58, 61, 7), ('bear', 93, 62, 10), ('wolf', 124, 64, 8.5), ('tiger', 134, 50, 6.5),
-    ('camel', 3, 28, 8.5), ('palm-tree', 17.5, 27, 7), ('hut', -2, 17.5, 6.5), ('giraffe', 17, 13, 8), ('hippopotamus', 7.5, 9.3, 5.6), ('crocodile', 30, 15.5, 7), ('gorilla', 23, -2, 9), ('lion', 38, 1, 7.5), ('elephant', 34.5, -6.5, 7.5), ('zebra', 17, -21, 7), ('rhinoceros', 25, -21.5, 6.5), ('leopard', 23, -30.5, 6.5), ('monkey', 46.6, -19.5, 6),
-    ('camel', 45, 23.5, 8), ('leopard', 54, 32, 6.5), ('horse', 67, 48.5, 9), ('two-hump-camel', 104, 46.5, 8), ('snow-capped-mountain', 88, 33.5, 8), ('panda', 105, 31, 8), ('elephant', 101, 16.5, 6), ('orangutan', 114, 0, 7),
-    ('kangaroo', 134, -24, 11), ('koala', 146.5, -32.5, 6.5), ('crocodile', 133, -14.8, 5), ('ewe', 172, -42.5, 5),
-    ('penguin', 0, -75, 9), ('seal', 60, -72, 8), ('penguin', 110, -74, 9), ('penguin', -120, -77, 9),
-    ('spouting-whale', -33, -30, 13), ('sailboat', -42, 36, 10), ('dolphin', -24, 8, 9), ('turtle', -62, 27, 6.5), ('octopus', -130, -32, 12), ('squid', -160, 44, 10), ('desert-island', -157, 20, 8), ('canoe', -140, -8, 9), ('sailboat', -168, -32, 9), ('spouting-whale', -128, 14, 10),
-    ('dolphin', 74, -17, 11), ('sailboat', 63, 8, 7.5), ('spouting-whale', 92, -40, 12), ('turtle', 90, 6, 6), ('tropical-fish', 152, 6, 8), ('blowfish', 148, 22, 7.5), ('shark', 108, -29, 8), ('whale', -20, 74, 7), ('octopus', 20, -45, 10), ('tropical-fish', 170, -17, 6), ('sailboat', 160, 38, 9),
+geo, topo, marble, stamp = sys.argv[1:5]
+OPEN = ['JP', 'IN', 'IT', 'EG', 'BR', 'MX']  # these are covered in gold leaf
+DEG = W / 360
+# pieces of the stamp's sea: box on the stamp, longitude and latitude on the globe, size, mirrored or not
+BOAT1, BOAT2, BOAT3, BOAT4, BOAT5 = (338, 438, 408, 502), (205, 484, 285, 556), (860, 616, 946, 692), (862, 908, 958, 980), (462, 938, 558, 1012)
+WHALE, COMPASS, SHOAL, TURTLE = (638, 986, 876, 1148), (768, 1126, 924, 1290), (495, 1080, 612, 1126), (250, 1266, 324, 1318)
+CREST1, CREST2, CREST3, CREST4, SWIRL1, SWIRL2, SWIRL3 = (62, 582, 224, 702), (392, 334, 590, 432), (570, 862, 700, 936), (494, 1160, 622, 1230), (872, 1036, 964, 1124), (598, 1252, 766, 1350), (800, 838, 966, 908)
+SEA_ART = [
+    (WHALE, -36, -26, .82, 0), (WHALE, 86, -34, .8, 1), (WHALE, -140, 30, .85, 0), (WHALE, 172, -52, .8, 0),
+    (COMPASS, -125, -28, 1.15, 0), (COMPASS, 72, -14, .8, 0), (COMPASS, -33, 33, .85, 0),
+    (BOAT5, 63, 9, .95, 0), (BOAT4, -45, 20, 1, 0), (BOAT5, -28, 46, .9, 1), (BOAT3, -15, -10, 1, 0), (BOAT4, -160, 5, 1.05, 1), (BOAT2, 156, 28, 1, 0), (BOAT1, 91, 7, .8, 0), (BOAT5, -100, 5, 1, 0), (BOAT3, 100, -20, 1, 1), (BOAT4, 5, -40, 1, 0), (BOAT1, 154, -36, .9, 0), (BOAT2, -165, 45, 1, 0), (BOAT5, -82, -40, .95, 1),
+    (CREST1, -60, 40, .8, 0), (CREST1, 80, -48, .95, 0), (CREST2, -20, 18, .85, 0), (CREST2, 60, -30, .9, 0), (CREST1, -150, -8, 1, 1), (CREST2, 150, 12, .85, 0), (CREST3, -110, 20, 1, 0), (CREST3, 88, -8, .9, 0), (CREST4, -15, -48, 1, 0), (CREST4, -165, -45, 1, 1), (CREST1, 170, 40, .9, 1), (CREST2, -135, 48, .9, 0), (CREST4, 115, -42, 1, 0), (CREST3, 3, -20, .9, 1),
+    (SWIRL1, -48, 4, .9, 0), (SWIRL2, -95, -48, 1, 0), (SWIRL3, -155, 18, .9, 0), (SWIRL2, 35, -47, .9, 1), (SWIRL1, 165, 5, .9, 1), (SWIRL3, -178, -28, .8, 0), (SWIRL2, -40, -52, .9, 0),
+    (SHOAL, 57, -8, .9, 0), (SHOAL, -150, -20, 1, 0), (SHOAL, -22, 2, .9, 1), (TURTLE, -152, 22, .8, 0), (TURTLE, 78, 2, .7, 1), (TURTLE, -98, -10, .8, 0), (SHOAL, 135, 5, .8, 0),
 ]
 lands = []
 for f in json.load(open(geo))['features']:
@@ -68,94 +62,102 @@ cv2.imwrite(f'{OUT}/ids-small.webp', cv2.merge([ids[1::2, 1::2]] * 3), [cv2.IMWR
 codes = [l[0] for l in lands]
 json.dump(codes, open(f'{OUT}/ids.json', 'w'), separators=(',', ':'))
 
-# an ink for every country, different from its neighbours'
-near = {n: set() for n in range(1, len(lands) + 1)}
-for a, b in ((ids[:, :-3], ids[:, 3:]), (ids[:-3], ids[3:])):
-    for x, y in np.unique(np.stack([a[a != b], b[a != b]], 1), axis=0):
-        if x and y: near[int(x)].add(int(y)); near[int(y)].add(int(x))
-size = np.bincount(ids.ravel(), minlength=256)
-ink = {codes.index(k) + 1: v for k, v in FIRST.items()}
-for n in sorted(near, key=lambda n: -size[n]):
-    if n in ink: continue
-    used = [ink[m] for m in near[n] if m in ink]
-    count = [sum(size[m] ** .5 for m in ink if ink[m] == k) for k in range(len(INKS))]
-    ink[n] = min(range(len(INKS)), key=lambda k: (used.count(k), count[k]))
 
 hexed = lambda s: np.array([int(s[i:i + 2], 16) for i in (5, 3, 1)], np.float32)
-CREAM = hexed('#fdf0d5')
-rng = np.random.default_rng(3)
-land = sheet(lambda c: [(trace(c, p), c.fill()) for _, p in lands])
-shore = sheet(lambda c: [(c.set_line_width(6.5), trace(c, p), c.stroke()) for _, p in lands])
-edge = sheet(lambda c: [(c.set_line_width(2.8), trace(c, p), c.stroke()) for _, p in lands])
+rng = np.random.default_rng(5)
 unit = lambda a: (a / 255.).astype(np.float32)[..., None]
-
-# land: flat inks, a little lighter towards the middle, with engraved mountains
-paint = np.zeros((256, 3), np.float32)
-for n, code in enumerate(codes, 1): paint[n] = hexed('#f7ecd6' if code in ICE else '#efb544' if code in OPEN else INKS[ink[n]])
-grown = ids.copy()
-for _ in range(3): grown = np.where(grown == 0, cv2.dilate(grown, np.ones((3, 3), np.uint8)), grown)
-body = paint[grown]
-inside = np.zeros((H, W), np.float32)
-border = (cv2.morphologyEx(ids, cv2.MORPH_GRADIENT, np.ones((3, 3), np.uint8)) == 0).astype(np.uint8)
-inside = np.clip(cv2.distanceTransform(border, cv2.DIST_L2, 5) / 70, 0, 1)[..., None]
-body = body * (.9 + .16 * inside) + 10 * inside
-high = cv2.GaussianBlur(cv2.resize(cv2.imread(topo, 0), (W, H), interpolation=cv2.INTER_CUBIC).astype(np.float32), (0, 0), 1.6)
-slope = cv2.Sobel(high, cv2.CV_32F, 1, 0) + cv2.Sobel(high, cv2.CV_32F, 0, 1)
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-hatch = .5 + .5 * np.sin((yy - xx * .35) * 2 * np.pi / 6.5)
-body *= np.clip(1 + np.clip(slope * .0045, -.2, .12) - (np.clip(-slope - 14, 0, 45) / 45) * hatch * .3, .55, 1.15)[..., None]
+land = sheet(lambda c: [(trace(c, p), c.fill()) for _, p in lands])
+edge = sheet(lambda c: [(c.set_line_width(2.2), trace(c, p), c.stroke()) for _, p in lands])
 
-# sea: the wave scales of the stamps, in blues that shift from ocean to ocean
-s = cairo.ImageSurface(cairo.FORMAT_A8, W, H); c = cairo.Context(s)
-r = W / 96
-for row in range(-1, int(H / (r * .5)) + 3):
-    for col in range(-1, 49):
-        x, y = (col * 2 + row % 2) * r, row * r * .5
-        c.arc(x, y + r, r, 0, 7); c.set_operator(cairo.OPERATOR_CLEAR); c.fill()
-        c.set_operator(cairo.OPERATOR_OVER)
-        for k, w in ((.95, 2.6), (.66, 2.1), (.37, 1.8)):
-            c.arc(x, y + r, r * k, 0, 7); c.set_line_width(w); c.stroke()
-s.flush()
-scales = np.frombuffer(bytes(s.get_data()), np.uint8).reshape(H, s.get_stride())[:, :W]
-calm = np.clip((np.abs(yy / H - .5) - .36) / .07, 0, 1)[..., None]  # plain near the poles, where the picture is pinched
-t = (.5 + .5 * np.sin(xx * 2 * np.pi / W * 2 + 1.1 + np.sin(yy / 330) * .9))[..., None]
-t = t * (1 - calm) + .6 * calm
-sea = hexed('#1b8fa8') * t + hexed('#1c5fa3') * (1 - t)
-sea = sea + (hexed('#a9e4e0') - sea) * unit(scales) * .34 * (1 - calm)
-shade = cv2.GaussianBlur(cv2.warpAffine(land, np.float32([[1, 0, 6], [0, 1, 7]]), (W, H)), (0, 0), 7)
-sea = sea * (1 - unit(shade) * .5)
+# the sea, woven from plain pieces of the stamp's own water
+card = cv2.imread(stamp)
+f = card.astype(np.float32)
+plain = ((f[..., 2] < 95) & (f[..., 1] > 85) & (f[..., 1] < 190) & (f[..., 0] > 75)).astype(np.uint8)
+plain[:80] = plain[1445:] = 0; plain[:, :64] = plain[:, 958:] = 0
+B, O = 72, 22
+from_here = lambda m: cv2.boxFilter(m.astype(np.float32), -1, (B, B), anchor=(0, 0), normalize=False, borderType=cv2.BORDER_CONSTANT)
+whole = (from_here(f[..., 2] > 122) <= 6) & (from_here(cv2.morphologyEx(plain, cv2.MORPH_CLOSE, np.ones((5, 5))) == 0) == 0)
+ys, xs = np.where(whole[:-B, :-B]); print('pieces of plain sea', len(ys))
+level = cv2.GaussianBlur(f, (0, 0), 40)
+even = f - level + hexed('#1b8d8c')
+step = B - O
+sea = np.zeros((H + B, W + B, 3), np.float32)
+ramp = np.minimum(np.arange(B) + 1, O + 1) / (O + 1.)
+for y in range(0, H, step):
+    for x in range(0, W, step):
+        pick = rng.integers(0, len(ys), 28); best = None
+        for k in pick:
+            q = even[ys[k]:ys[k] + B, xs[k]:xs[k] + B]
+            e = (np.abs(sea[y:y + B, x:x + O] - q[:, :O]).mean() if x else 0) + (np.abs(sea[y:y + O, x:x + B] - q[:O]).mean() if y else 0)
+            if best is None or e < best[0]: best = (e, q)
+        m = (ramp[None] if x else np.ones((1, B))) * (ramp[:, None] if y else np.ones((B, 1)))
+        m = m[..., None].astype(np.float32)
+        sea[y:y + B, x:x + B] = sea[y:y + B, x:x + B] * (1 - m) + best[1] * m
+sea = sea[:H, :W].copy()
+fade = np.linspace(0, 1, 60)[None, :, None].astype(np.float32); left = sea[:, :60].copy()
+sea[:, -60:] = sea[:, -60:] * (1 - fade) + left[:, ::-1] * fade
+
+# the boats, waves, whales and compasses, laid into water of the same painting
+for (x0, y0, x1, y1), lon, lat, size, flip in SEA_ART:
+    q = even[y0:y1, x0:x1].copy(); h, w = q.shape[:2]
+    away = np.abs(q - hexed('#1b8d8c')).max(2)
+    m = cv2.dilate((away > 42).astype(np.uint8) * 255, np.ones((5, 5))); m = cv2.GaussianBlur(m, (0, 0), 2.2)
+    box = np.zeros((h, w), np.float32); box[8:-8, 8:-8] = 1; m = np.clip(m / 200., 0, 1) * cv2.GaussianBlur(box, (0, 0), 4)
+    if flip: q, m = q[:, ::-1], m[:, ::-1]
+    hh = round(h * size); ww = round(w * size / np.cos(np.radians(lat)))
+    q, m = cv2.resize(q, (ww, hh), interpolation=cv2.INTER_AREA), cv2.resize(m.copy(), (ww, hh))[..., None]
+    X, Y = np.arange(round((lon + 180) * DEG - ww / 2), round((lon + 180) * DEG - ww / 2) + ww) % W, np.arange(round((90 - lat) * DEG - hh / 2), round((90 - lat) * DEG - hh / 2) + hh)
+    at = np.ix_(Y, X); sea[at] = sea[at] * (1 - m) + q * m
+far = cv2.distanceTransform((land < 128).astype(np.uint8), cv2.DIST_L2, 5)
+sea *= (1.1 - .3 * np.clip(far / 420, 0, 1) ** .7)[..., None] * np.array([.98, 1, 1], np.float32)
+calm = np.clip((np.abs(yy / H - .5) - .385) / .06, 0, 1)[..., None]  # plain near the poles, where the picture is pinched
+sea = sea * (1 - calm) + hexed('#1a7f86') * calm
+shade = cv2.GaussianBlur(cv2.warpAffine(land, np.float32([[1, 0, 6], [0, 1, 8]]), (W, H)), (0, 0), 6)
+sea *= 1 - unit(shade) * .55
+
+# land: forests, plains, deserts and snow where they really are, in the stamp's greens and ochres
+real = cv2.GaussianBlur(cv2.resize(cv2.imread(marble), (W, H), interpolation=cv2.INTER_AREA), (0, 0), 4).astype(np.float32) / 255
+lum = real.mean(2, keepdims=True)
+green = np.clip((real[..., 1:2] - real[..., 2:3]) * 11 + .66, 0, 1)
+snow = np.clip((lum - .66) * 5, 0, 1)
+tone = np.clip(1 + (real / np.maximum(lum, .05) - np.array([.62, .98, 1.4], np.float32)) * np.array([.25, .12, .55], np.float32), .8, 1.2)  # red earth, pale sand
+body = hexed('#e4b672') * tone * np.clip(.68 + lum * .72, 0, 1.12) * (1 - green) + (hexed('#5c8a3c') * np.clip(.8 + lum * .9, 0, 1.25)) * green
+body = body * (1 - snow) + hexed('#f7f1e3') * snow
+high = cv2.GaussianBlur(cv2.resize(cv2.imread(topo, 0), (W, H), interpolation=cv2.INTER_CUBIC).astype(np.float32), (0, 0), 1.5)
+slope = cv2.Sobel(high, cv2.CV_32F, 1, 0) + cv2.Sobel(high, cv2.CV_32F, 0, 1)
+leaf = np.zeros((H, W), np.float32)
+for n, code in enumerate(codes, 1):
+    if code in OPEN: leaf[ids == n] = 1
+# tree tops, thick in the forests and thin on the plains
+wood = green[..., 0] * (1 - snow[..., 0]) * (land > 200) * (1 - leaf)
+trees = np.zeros((H, W, 3), np.float32); has = np.zeros((H, W), np.uint8)
+ty, tx = rng.integers(60, H - 60, 260000), rng.integers(0, W, 260000)
+ok = rng.random(260000) < np.clip(wood[ty, tx] * 1.25 - .42, 0, 1) ** 1.4; order = np.argsort(ty[ok]); ty, tx = ty[ok][order], tx[ok][order]
+inks = [hexed(c) for c in ('#2f5a2b', '#3f7034', '#53863a', '#6d9a3f', '#37653a')]
+for x, y in zip(tx.tolist(), ty.tolist()):
+    c = inks[rng.integers(5)]; r = 3 + int(rng.random() * 2.4)
+    cv2.circle(trees, (x, y), r, (c * .62).tolist(), -1); cv2.circle(trees, (x - 1, y - 1), r - 1, c.tolist(), -1); cv2.circle(trees, (x - 1, y - 2), 1, (c * 1.45 + 18).tolist(), -1)
+    cv2.circle(has, (x, y), r, 255, -1)
+print('trees', len(tx)); t = unit(cv2.GaussianBlur(has, (0, 0), .6)); body = body * (1 - t) + cv2.GaussianBlur(trees, (0, 0), .5) * t
+gold = hexed('#f3aa22') * (1 + .07 * cv2.GaussianBlur(rng.normal(0, 1, (H, W)).astype(np.float32), (0, 0), 5)[..., None] * 5)
+g = cv2.GaussianBlur(leaf, (0, 0), .8)[..., None]
+body = body * (1 - g) + gold * g
+body *= np.clip(1 + slope * .0085, .5, 1.32)[..., None]
 
 L = unit(land)
-img = sea * (1 - unit(shore)) + CREAM * unit(shore)
-img = img * (1 - L) + body * L
-img = img * (1 - unit(edge)) + CREAM * unit(edge)
+img = sea * (1 - L) + body * L
+img = img * (1 - unit(edge) * .75) + hexed('#8a6426') * unit(edge) * .75
 
-# the pictures, cut out of cream paper; wider towards the poles, so they look right on the ball
-art = json.load(open(icons))
-with sync_playwright() as p:
-    page = p.chromium.launch().new_page(viewport={'width': 300, 'height': 300})
-    cut = {}
-    for name in sorted({q[0] for q in PICTURES}):
-        i = art['icons'][name]; w = i.get('width', art.get('width', 32))
-        page.set_content(f'<style>*{{margin:0}}body{{background:transparent}}svg{{display:block;margin:30px}}</style><svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 {w} {w}">{i["body"]}</svg>')
-        a = cv2.imdecode(np.frombuffer(page.screenshot(omit_background=True), np.uint8), cv2.IMREAD_UNCHANGED)
-        cut[name] = a
-for name, lon, lat, deg in PICTURES:
-    a = cut[name]
-    h = round(deg * 1.25 / 180 * H); w = round(h / max(.2, np.cos(np.radians(lat))))
-    rim = cv2.dilate(a[..., 3], cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (21, 21)))
-    pre = np.dstack([a[..., :3].astype(np.float32) * (a[..., 3:] / 255.), a[..., 3]]).astype(np.float32)
-    pre, rim = (cv2.resize(m, (w, h), interpolation=cv2.INTER_AREA) for m in (pre, rim))
-    rim = (rim / 255.).astype(np.float32)[..., None]; al = pre[..., 3:] / 255.
-    x0, y0 = round((lon + 180) / 360 * W - w / 2), round((90 - lat) / 180 * H - h / 2)
-    cols, rows = np.arange(x0, x0 + w) % W, np.arange(y0, y0 + h)
-    keep = (rows >= 0) & (rows < H); rows = rows[keep]; at = np.ix_(rows, cols)
-    img[np.ix_(np.clip(rows + 5, 0, H - 1), (cols + 4) % W)] *= 1 - rim[keep] * .3
-    img[at] = img[at] * (1 - rim[keep]) + CREAM * rim[keep]
-    img[at] = img[at] * (1 - al[keep]) + pre[keep][..., :3]
-
+# the coast: a raised gold rim, lit from the north-west
+near = cv2.GaussianBlur(cv2.distanceTransform((land > 127).astype(np.uint8), cv2.DIST_L2, 5) - far, (0, 0), 1.2)
+ridge = np.clip(1 - np.abs(near) / 4.6, 0, 1); bump = np.sqrt(np.clip(1 - (1 - ridge) ** 2, 0, 1))
+lit = np.clip(.52 + (cv2.Sobel(bump, cv2.CV_32F, 1, 0) + cv2.Sobel(bump, cv2.CV_32F, 0, 1)) * .3, 0, 1)[..., None]
+rim = hexed('#96610a') * (1 - lit) + hexed('#ffe27c') * lit
+a = np.clip(ridge * 2.4, 0, 1)[..., None]
+img = img * (1 - a) + rim * a
 grain = cv2.GaussianBlur(rng.normal(0, 1, (H, W)).astype(np.float32), (0, 0), .9)[..., None] * (1 - calm)
-img = np.clip(img * (1 + grain * .06), 0, 255).astype(np.uint8)
-cv2.imwrite(f'{OUT}/earth.webp', img, [cv2.IMWRITE_WEBP_QUALITY, 74])
-cv2.imwrite(f'{OUT}/earth-small.webp', cv2.resize(img, (W // 2, H // 2), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_WEBP_QUALITY, 78])
+img = np.clip(img * (1 + grain * .05), 0, 255).astype(np.uint8)
+cv2.imwrite(f'{OUT}/earth.webp', img, [cv2.IMWRITE_WEBP_QUALITY, 72])
+cv2.imwrite(f'{OUT}/earth-small.webp', cv2.resize(img, (W // 2, H // 2), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_WEBP_QUALITY, 74])
 for f in sorted(os.listdir(OUT)): print(f, os.path.getsize(f'{OUT}/{f}') // 1024, 'KB')

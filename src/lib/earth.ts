@@ -21,7 +21,7 @@ precision highp float;
 in vec2 p; out vec4 c; uniform float uR;
 void main() {
   float d = length(p) / uR - 1.0;
-  float glow = d < 0.0 ? 1.0 : exp(-d * 17.0) * 0.62 + exp(-d * 5.0) * 0.16;
+  float glow = d < 0.0 ? 1.0 : exp(-d * 19.0) * 0.4 + exp(-d * 5.0) * 0.12;
   float side = 0.62 + 0.38 * dot(normalize(p + 1e-5), normalize(vec2(-0.6, 0.75)));
   glow *= smoothstep(1.0, 0.9, max(abs(p.x), abs(p.y)));
   c = vec4(vec3(0.55, 0.86, 0.95) * glow * side, glow * side * 0.35);
@@ -56,7 +56,7 @@ void main() {
   col *= mix(vec3(0.42, 0.48, 0.66), vec3(1.12, 1.09, 1.04), day);
   col += vec3(0.75, 0.9, 0.95) * pow(max(dot(reflect(-L, N), vec3(0, 0, 1)), 0.0), 22.0) * 0.26 * (1.0 - m.b);
   float air = pow(1.0 - N.z, 3.0);
-  col = mix(col, vec3(0.45, 0.8, 0.92) * (0.45 + 0.6 * day), air * 0.75);
+  col = mix(col, vec3(0.55, 0.82, 0.88) * (0.4 + 0.55 * day), air * 0.55);
   c = vec4(col, 1.0);
 }`;
 
