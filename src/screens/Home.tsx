@@ -1,6 +1,5 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 
-import { Atlas } from '../components/Atlas';
 import { MapGrid } from '../components/Board';
 import { Countdown } from '../components/Countdown';
 import { Crowd } from '../components/Crowd';
@@ -62,7 +61,6 @@ export function Home({ daily }: { daily: Daily }) {
       <How art={art} />
       <Crowd />
       {packs.length > 0 && <Shelf packs={packs} />}
-      <Atlas />
     </Page>
   );
 }
