@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { flushSync } from 'react-dom';
 
 import { MapGrid, StampRow } from '../components/Board';
+import { Route } from '../components/Route';
 import { BrandLine, Button, ButtonLink, Page, TextLink } from '../components/ui';
 import { answerDaily, at, exploredBy, getPackResult, getPacks, getRankings, openQuestion, overLimit, stampsOf, startDaily, startPack, type Daily, type Pack, type Reply, type Run } from '../lib/api';
 import { CLOTH, countryArt, LEVELS, type CountryArt } from '../lib/countries';
@@ -92,7 +93,7 @@ export function Play({ daily, practice, onRun }: Props) {
   // How much height everything but the map needs, so the map takes what is left
   const rest = finished ? '520px' : '466px';
   return (
-    <Page className={finished && best > 0 ? `on-flag ${art.bold ? 'bold' : ''}` : ''} right={!finished && <p key={round} className="turns font-serif text-[21px] font-bold">{`${round} of ${daily.questions}`}</p>}>
+    <Page className={finished && best > 0 ? `on-flag ${art.bold ? 'bold' : ''}` : ''} right={!finished && <Route run={run} round={round} total={daily.questions} />}>
       <div className={`screen ${finished ? '' : 'playing'}`} style={{ ['--rest' as string]: rest }}>
         <div>
           <h1 className={`country-title font-serif text-[34px] leading-none font-bold ${finished ? 'sr-only' : ''}`}>{daily.country}</h1>

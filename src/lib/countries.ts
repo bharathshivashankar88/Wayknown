@@ -32,8 +32,8 @@ export type CountryArt = {
   none: string;
   /** Squares left open on Home before playing, to show what is underneath. */
   teaser: number[];
-  /** Common to Legendary. `scene` is the square picture for the row under the map, `paper` the pattern of its level, `tale` the whole painting. */
-  stamps: { name: string; src: string; small: string; scene: string; paper: string; tale: string }[];
+  /** Common to Legendary. `scene` is the square picture for the row under the map, `paper` the pattern of its level. */
+  stamps: { name: string; src: string; small: string; scene: string; paper: string }[];
 };
 
 const base = `${import.meta.env.BASE_URL}art`;
@@ -69,7 +69,6 @@ const fromPainting = ({ iso, name, places, height }: (typeof PACKS)[number]): [s
         small: `${at}/stamp-${n}-small.webp`,
         scene: `${at}/scene-${n}.webp`,
         paper: `${base}/jp/pattern-${n}.svg`,
-        tale: `${at}/colour.webp`,
       })),
     },
   ];
@@ -93,7 +92,6 @@ const COUNTRIES: Record<string, CountryArt> = {
       small: `${base}/jp/stamp-${i + 1}-small.webp`,
       scene: `${base}/jp/scene-${i + 1}.webp`,
       paper: `${base}/jp/pattern-${i + 1}.svg`,
-      tale: `${base}/jp/tale-${i + 1}.webp`,
     })),
   },
   ...Object.fromEntries(PACKS.map(fromPainting)),

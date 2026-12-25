@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 
+import { useSeen } from '../lib/seen';
 import { CITIES, COUNTRIES_ON_MAP, spot } from '../lib/cities';
 
 const CONTINENTS = [...new Set(CITIES.map((c) => c.continent))];
@@ -8,6 +9,7 @@ const LAND = `${import.meta.env.BASE_URL}art/land.svg`;
 /** The world, with a light on every city. Pick one on the map, or swipe through the cards. */
 export function Atlas() {
   const [n, setN] = useState(0);
+  const [map, lit] = useSeen<HTMLDivElement>();
   const rail = useRef<HTMLUListElement>(null);
   const settle = useRef(0);
   const city = CITIES[n];
@@ -46,12 +48,12 @@ export function Atlas() {
           {CITIES.length} cities in {COUNTRIES_ON_MAP} countries, and one thing to know about each.
         </p>
       </div>
-      <div className="atlas-map" style={{ ['--x' as string]: at.x / 1000, ['--y' as string]: at.y / 436 } as CSSProperties}>
+      <div ref={map} className={`atlas-map ${lit ? 'lit' : ''}`} style={{ ['--x' as string]: at.x / 1000, ['--y' as string]: at.y / 436 } as CSSProperties}>
         <div className="atlas-world">
           <img src={LAND} alt="" loading="lazy" />
           {CITIES.map((c, i) => {
             const p = spot(c);
-            return <button key={c.name} type="button" tabIndex={-1} aria-hidden="true" onClick={() => pick(i)} className={i === n ? 'pin on' : 'pin'} style={{ left: `${p.x / 10}%`, top: `${(p.y / 436) * 100}%` }} />;
+            return <button key={c.name} type="button" tabIndex={-1} aria-hidden="true" onClick={() => pick(i)} className={i === n ? 'pin on' : 'pin'} style={{ left: `${p.x / 10}%`, top: `${(p.y / 436) * 100}%`, transitionDelay: `${Math.round(p.x * 1.1)}ms` }} />;
           })}
           <span aria-hidden="true" className="pin-name" style={{ left: `${at.x / 10}%`, top: `${(at.y / 436) * 100}%` }}>
             {city.name}

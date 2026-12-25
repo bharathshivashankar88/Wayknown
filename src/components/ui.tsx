@@ -85,8 +85,8 @@ export function Page({ tab, children, right, className = '' }: { tab?: Tab; chil
       <header className="flex h-[clamp(52px,8dvh,72px)] shrink-0 items-center justify-between">
         <Logo />
         {DEMO && (
-          <a href={LINK} title="Open the real game" className="sample rounded-full bg-amber px-3 py-1 text-[13px] font-bold text-navy">
-            Sample data
+          <a href={LINK} title="Open the real game" className={`sample ${right ? 'max-[560px]:hidden' : ''} rounded-full bg-amber px-3 py-1 text-[13px] font-bold text-navy`}>
+            {tab ? 'Sample data' : 'Sample'}
           </a>
         )}
         <div className="flex items-center gap-3.5">

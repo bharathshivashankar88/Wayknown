@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { countryArt, INKS, LEVELS } from '../lib/countries';
+import { calm, useSeen } from '../lib/seen';
 
 /** 400 travellers answer one question. The shares follow the real levels: 10%, 4%, 1.5% and 0.5%. Norway can't be played, so nothing is given away. */
 const ANSWERS = [
@@ -25,10 +26,18 @@ const CROWD = Array.from({ length: ALL }, (_, i) => {
 
 /** Why a rare answer is worth more: tap an answer and see who else would give it. */
 export function Crowd() {
-  const [n, setN] = useState(4);
+  const [ref, seen] = useSeen<HTMLElement>();
+  const [n, setN] = useState(() => (calm() ? 4 : 0));
+  const [touched, setTouched] = useState(false);
+  // on its own the crowd goes from the answer everybody gives to the one nobody does
+  useEffect(() => {
+    if (!seen || touched || n === 4) return;
+    const t = setTimeout(() => setN(n + 1), n ? 800 : 1300);
+    return () => clearTimeout(t);
+  }, [seen, touched, n]);
   const { city, people } = ANSWERS[n];
   return (
-    <section aria-labelledby="crowd" className="crowd" style={{ ['--ink' as string]: LEVELS[n].colour }}>
+    <section ref={ref} aria-labelledby="crowd" className="crowd" style={{ ['--ink' as string]: LEVELS[n].colour }}>
       <div className="crowd-in">
         <div className="crowd-words">
           <h2 id="crowd" className="font-serif text-[clamp(28px,7.8vw,44px)] leading-tight font-bold text-balance">
@@ -44,13 +53,16 @@ export function Crowd() {
             <path key={p.place} d={`M${p.x} ${p.y - 9}a4.2 4.2 0 1 1-.01 0ZM${p.x - 6} ${p.y + 11}v-4.5a6 6 0 0 1 12 0v4.5z`} className={p.says === n ? (people === 1 ? 'me alone' : 'me') : ''} />
           ))}
         </svg>
-        <p aria-live="polite" className="crowd-say">
+        <p aria-live={touched ? 'polite' : 'off'} className="crowd-say">
           <strong>{people === 1 ? 'Only 1' : people}</strong> of 400 travellers {people === 1 ? 'says' : 'say'} {city}.
         </p>
         <ul aria-labelledby="crowd-ask" className="crowd-list">
             {ANSWERS.map((a, i) => (
               <li key={a.city}>
-                <button type="button" aria-pressed={i === n} onClick={() => setN(i)} style={{ ['--ink' as string]: LEVELS[i].colour, ['--tile' as string]: INKS[i], ['--paper' as string]: `url(${countryArt('JP')!.stamps[i].paper})` }}>
+                <button type="button" aria-pressed={i === n} onClick={() => {
+                  setTouched(true);
+                  setN(i);
+                }} style={{ ['--ink' as string]: LEVELS[i].colour, ['--tile' as string]: INKS[i], ['--paper' as string]: `url(${countryArt('JP')!.stamps[i].paper})` }}>
                   <span className="flex min-w-0 flex-1 items-baseline justify-between gap-3">
                     <span className="text-[19px] leading-tight font-bold">{a.city}</span>
                     <span className="text-[16px] font-semibold text-(--ink)">{LEVELS[i].name}</span>

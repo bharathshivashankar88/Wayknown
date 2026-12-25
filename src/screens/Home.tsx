@@ -1,25 +1,22 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 
 import { Atlas } from '../components/Atlas';
 import { MapGrid } from '../components/Board';
 import { Countdown } from '../components/Countdown';
 import { Crowd } from '../components/Crowd';
 import { Globe } from '../components/Globe';
-import { Tales } from '../components/Tales';
 import { ButtonLink, Page } from '../components/ui';
-import { getDayResult, getPacks, getPassport, stampsOf, type Daily, type DayResult, type Pack } from '../lib/api';
+import { getDayResult, getPacks, type Daily, type DayResult, type Pack } from '../lib/api';
 import { TAGLINE } from '../lib/brand';
 import { countryArt, PACK_LINES, type CountryArt } from '../lib/countries';
 import { describe, isNew } from '../lib/result';
-import { taleToday } from '../lib/tales';
+import { useSeen } from '../lib/seen';
 
-/** The front door: what roamly is, today's country, the stories and the road ahead. */
+/** The front door: what roamly is, today's country, how it works and the road ahead. */
 export function Home({ daily }: { daily: Daily }) {
   const art = countryArt(daily.country_iso)!;
   const { run } = daily;
   const [last, setLast] = useState<DayResult | null>(null);
-  // a story opens for good once its stamp is earned; one more is open to everyone each day
-  const [held, setHeld] = useState<number[]>([]);
   const [packs, setPacks] = useState<Pack[]>([]);
   useEffect(() => {
     getPacks()
@@ -28,14 +25,8 @@ export function Home({ daily }: { daily: Daily }) {
     getDayResult(false)
       .then((r) => r && isNew(r) && setLast(r))
       .catch(() => {});
-    getPassport()
-      .then((all) => setHeld(all.find((c) => c.country_iso === daily.country_iso)?.stamps ?? []))
-      .catch(() => {});
-  }, [daily.country_iso]);
-  const now = stampsOf(run);
-  const today = taleToday();
+  }, []);
   const next = packs.find((p) => !p.finished);
-  const open = art.stamps.map((_, i) => i === today || !!held[i] || !!now[i]);
 
   return (
     <Page tab="Home" className="front">
@@ -71,7 +62,6 @@ export function Home({ daily }: { daily: Daily }) {
       <How art={art} />
       <Crowd />
       {packs.length > 0 && <Shelf packs={packs} />}
-      <Tales art={art} iso={daily.country_iso} today={today} open={open} played={!!run?.finished} />
       <Atlas />
     </Page>
   );
@@ -98,33 +88,37 @@ const World = ({ today, packs }: { today: string; packs: Pack[] }) => (
 );
 
 /** The whole game in three pictures. */
-const How = ({ art }: { art: CountryArt }) => (
+const How = ({ art }: { art: CountryArt }) => {
+  const [type, typing] = useSeen<HTMLLIElement>();
+  const [map, waking] = useSeen<HTMLLIElement>();
+  const [fan, dealt] = useSeen<HTMLLIElement>();
+  return (
   <section aria-labelledby="how" className="mx-auto w-full max-w-[1100px] pt-12 pb-6 min-[860px]:pt-20 min-[860px]:pb-10">
     <h2 id="how" className="font-serif text-[clamp(28px,7.8vw,44px)] leading-tight font-bold text-balance">
       A small trip, every day
     </h2>
     <ol className="how">
-      <li>
+      <li ref={type}>
         <div className="how-pic">
           <div className="how-card">
             <p className="font-serif text-[21px] leading-tight font-bold">Name a city in Norway.</p>
-            <p className="how-typed">Bergen</p>
+            <Typed word="Bergen" go={typing} />
           </div>
         </div>
         <h3>Say what you know</h3>
         <p>Five questions, two tries each. There is never only one right answer.</p>
       </li>
-      <li>
+      <li ref={map}>
         <div className="how-pic">
-          <div className="w-[190px]">
-            <MapGrid art={art} explored={[2, 3, 5]} />
+          <div className="waking w-[190px]">
+            <MapGrid art={art} explored={waking ? [2, 3, 5] : []} />
           </div>
         </div>
         <h3>Watch the map wake up</h3>
         <p>Every right answer brings a part of the country back in colour.</p>
       </li>
-      <li>
-        <div className="how-pic">
+      <li ref={fan}>
+        <div className={`how-pic fan ${dealt ? 'dealt' : ''}`}>
           {[0, 3, 4].map((i) => (
             <img key={i} src={art.stamps[i].src} alt="" loading="lazy" className="how-stamp" />
           ))}
@@ -134,7 +128,25 @@ const How = ({ art }: { art: CountryArt }) => (
       </li>
     </ol>
   </section>
-);
+  );
+};
+
+/** An answer being typed, letter by letter, once it is on screen. */
+function Typed({ word, go }: { word: string; go: boolean }) {
+  const [n, setN] = useState(() => (go ? word.length : 0));
+  useEffect(() => {
+    if (!go || n >= word.length) return;
+    const t = setTimeout(() => setN(n + 1), n ? 130 : 450);
+    return () => clearTimeout(t);
+  }, [go, n, word]);
+  return (
+    <p className="how-typed">
+      <span className="sr-only">{word}</span>
+      <span aria-hidden="true">{word.slice(0, n)}</span>
+      <span aria-hidden="true" className="caret" />
+    </p>
+  );
+}
 
 /** Every open country, with how far the player got. */
 const Shelf = ({ packs }: { packs: Pack[] }) => (
@@ -144,8 +156,8 @@ const Shelf = ({ packs }: { packs: Pack[] }) => (
     </h2>
     <p className="mt-1.5 text-[17px] min-[860px]:text-[19px]">Open any day. Play each one once, and fill your passport.</p>
     <ul className="mt-6 grid gap-x-7 gap-y-8 min-[560px]:grid-cols-2 min-[860px]:grid-cols-3">
-      {packs.map((p) => (
-        <li key={p.country_iso}>
+      {packs.map((p, i) => (
+        <ShelfItem key={p.country_iso} i={i}>
           <a href={`#/c/${p.country_iso}`} className="group block">
             <img src={countryArt(p.country_iso)!.cover} alt="" loading="lazy" className="aspect-[560/500] w-full object-contain drop-shadow-[0_5px_9px_rgba(70,45,10,0.28)] transition-transform duration-300 group-hover:-rotate-1" />
             <span className="mt-3 flex items-baseline justify-between gap-3">
@@ -154,11 +166,21 @@ const Shelf = ({ packs }: { packs: Pack[] }) => (
             </span>
             <span className="mt-0.5 block text-[17px] leading-snug">{PACK_LINES[p.country_iso]}</span>
           </a>
-        </li>
+        </ShelfItem>
       ))}
     </ul>
   </section>
 );
+
+/** A stamp that is pressed onto the page as it comes into view. */
+function ShelfItem({ i, children }: { i: number; children: ReactNode }) {
+  const [ref, seen] = useSeen<HTMLLIElement>();
+  return (
+    <li ref={ref} className={seen ? 'shelf-item pressed' : 'shelf-item'} style={{ ['--i' as string]: i % 3 } as CSSProperties}>
+      {children}
+    </li>
+  );
+}
 
 /** Waiting for the player the next morning, until they have looked at it. */
 function LastResult({ result }: { result: DayResult }) {
