@@ -3,8 +3,8 @@ import type { AnchorHTMLAttributes, ComponentProps, ReactNode } from 'react';
 import { ACCOUNTS, BRAND, DEMO, LINK, PROMISE } from '../lib/brand';
 
 const SHAPE = 'flex min-h-14 w-full items-center justify-center rounded-[18px] px-6 text-[22px] font-bold transition-[transform,background-color] duration-150 active:scale-[0.98]';
-const MAIN = `${SHAPE} bg-red text-page hover:bg-red-deep disabled:opacity-60`;
-const OUTLINE = `${SHAPE} border-2 border-navy text-navy hover:bg-navy/5`;
+const MAIN = `${SHAPE} bg-red font-serif text-page hover:bg-red-deep disabled:opacity-60`;
+const OUTLINE = `${SHAPE} border-2 border-navy font-serif text-navy hover:bg-navy/5`;
 
 type Look = { outline?: boolean };
 export const Button = ({ outline, className = '', ...p }: ComponentProps<'button'> & Look) => (
@@ -119,12 +119,47 @@ export function Page({ tab, children, right, className = '' }: { tab?: Tab; chil
 }
 
 /** Views of the same page */
-export const Switch = ({ options }: { options: { href: string; name: string; on: boolean }[] }) => (
-  <div className="mx-auto mb-5 grid w-full max-w-[400px] auto-cols-fr grid-flow-col rounded-full border-2 border-navy p-[3px]">
-    {options.map((o) => (
-      <a key={o.name} href={o.href} aria-current={o.on ? 'page' : undefined} className={`flex min-h-10 items-center justify-center rounded-full text-[16px] font-bold ${o.on ? 'bg-navy text-page' : 'text-navy'}`}>
-        {o.name}
-      </a>
-    ))}
+export const Switch = ({ options }: { options: { name: string; on: boolean; href?: string; go?: () => void }[] }) => (
+  <div className="switch">
+    {options.map(({ name, on, href, go }) =>
+      href ? (
+        <a key={name} href={href} aria-current={on ? 'page' : undefined}>
+          {name}
+        </a>
+      ) : (
+        <button key={name} type="button" onClick={go} aria-current={on ? 'page' : undefined}>
+          {name}
+        </button>
+      ),
+    )}
   </div>
+);
+
+/** The page's name between two flourishes, as on the title page of an atlas */
+export const Heading = ({ children, className = '' }: { children: ReactNode; className?: string }) => (
+  <h1 className={`heading ${className}`}>
+    <Flourish />
+    <span>{children}</span>
+    <Flourish />
+  </h1>
+);
+const Flourish = () => (
+  <svg viewBox="0 0 54 16" aria-hidden="true">
+    <path d="M12 3h30M0 8h54M12 13h30" />
+  </svg>
+);
+
+const ANIMALS = 'albatross camel condor crane dolphin falcon fox gecko heron ibex koala otter panda pelican tiger toucan turtle whale'.split(' ');
+/** Every traveller's animal, engraved. Animals not drawn yet carry a compass. */
+export const emblemOf = (name: string) => {
+  const animal = name.split(' ').at(-2)?.toLowerCase() ?? '';
+  return `${import.meta.env.BASE_URL}art/emblems/${ANIMALS.includes(animal) ? animal : 'compass'}.webp`;
+};
+export const Emblem = ({ name, className = '' }: { name: string; className?: string }) => <img src={emblemOf(name)} alt="" width="240" height="240" className={`emblem ${className}`} />;
+
+export const ClockIcon = () => (
+  <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="#9a6a14" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="9.5" />
+    <path d="M12 6.500V12l3.500 2.500" />
+  </svg>
 );

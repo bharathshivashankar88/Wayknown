@@ -10,7 +10,7 @@ The owner's mockups and stamp sheet (24 Dec 2026) are the reference. Match them;
 - **The reward moment:** the stamp lands large, with its level, points and how many travellers say the same.
 - **Been there** is a second, separate board: a world map printed as one big stamp, plus one small stamp per visited country in its continent's ink. Its shapes come from map data, never drawn by hand.
 - **One red button per screen.** Second choices are outlined; third choices are teal text links.
-- **Colours** are tokens in `src/index.css`. Navy text on warm white, red for action, amber for "now", teal for links.
+- **Colours** are tokens in `src/index.css`. Navy text on ivory, red for action, amber for "now", teal for links.
 - **Type:** Figtree for everything, Source Serif 4 for the logo and titles. No all-caps labels.
 - **Motion** only answers the player: a part gains colour, a small stamp pops, a wrong answer nudges the box. All of it respects reduced motion.
 - **Words:** short and warm. "Correct! Destination unlocked." "Not on our list. One more try."
@@ -22,8 +22,20 @@ The owner's mockups and stamp sheet (24 Dec 2026) are the reference. Match them;
 ## Wide screens, ranking and passport
 
 - From 860px up, a faint world map sits behind every page, the map grows to the height of the window, and the question sits on its own postcard with a place for the stamp.
-- **Ranking**: the top three stand on plinths cut from the country's picture; empty places say "Could be you". Beside or below it is the player's own stamp with its rank, the points needed to pass the next player, and the time left today.
-- **Passport** (`components/Book.tsx`): a booklet. The cover opens by itself, pages turn (buttons, arrow keys, swipe), and stamps land the first time a page is opened. Order: identity, one page per country played, places visited (nine to a page), then pages kept for coming countries. Two pages at a time on wide screens, one on phones.
+- **Ranking**: no podium. The player's own card in navy and gold, then every traveller with an engraved animal, then today's journey.
+- **Passport** (`components/Book.tsx`): a ring-bound album on phones, an open booklet on wide screens. The buttons under it carry the name of the page they open. Never use a country's official emblem on its page: its landmark stands there.
+
+## The owner's mockups of 26 December 2026
+
+The principle: every screen should make the player feel like a traveller, not somebody taking a quiz.
+
+- **Palette:** atlas navy #102B40, ivory #FAF3E5, vermilion #CB2919, ocean teal #126D70.
+- **Home order:** globe, today's journey, countries. The instructions stand in between only until the first game; after that they are a closed "How to play" at the bottom.
+- **Ceremony** (`Ceremony` in `screens/Play.tsx`): the four squares turn over, the stamp rises out of the map, flies into the passport page and is cancelled. Continue works at any moment.
+- **Emblems** (`Emblem` in `components/ui.tsx`): `public/art/emblems/<animal>.webp`, 240 px. Dolphin, fox, heron and ibex are the owner's engravings; the others stand in until theirs are painted. Kingfisher, lynx, puffin, quokka, swallow and tern show a compass.
+- **Postcard** (`drawPostcard`): map, score, rarest stamp, every stamp of the day, and who sent it. It is what players share first; the stamp alone is at `#/share/stamp`.
+- **Real shapes only:** outlines come from the map data, stamps from `art/build_covers.py`. Mockups are a guide to mood, not geography.
+- Details cut from the mockups: `art/build_home.py`, `art/build_screens.py`.
 
 ## One stamp design for every country
 

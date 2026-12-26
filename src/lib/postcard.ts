@@ -1,4 +1,5 @@
 import { BRAND, LINK_TEXT, TAGLINE } from './brand';
+import { emblemOf } from '../components/ui';
 import type { DayResult } from './api';
 import { CLOTH, type CountryArt } from './countries';
 import { COLUMNS, ROWS, squaresOf } from './grid';
@@ -36,29 +37,6 @@ function blank() {
   return { x, c, text, done };
 }
 
-/** A blank card: page colour, navy border and logo. */
-function card() {
-  const { x, c, text, done } = blank();
-  const shadow = (on: boolean) => {
-    x.shadowColor = on ? 'rgba(70,45,10,.35)' : 'transparent';
-    x.shadowBlur = on ? 14 : 0;
-    x.shadowOffsetY = on ? 6 : 0;
-  };
-  x.fillStyle = c('page');
-  x.fillRect(0, 0, W, H);
-  x.strokeStyle = c('navy');
-  x.lineWidth = 4;
-  x.beginPath();
-  x.roundRect(34, 34, W - 68, H - 68, 40);
-  x.stroke();
-  x.textAlign = 'left';
-  x.font = `700 68px ${serif}`;
-  const lw = x.measureText(BRAND).width;
-  text(BRAND, W / 2 - lw / 2 - 8, 122, `700 68px ${serif}`, c('navy'));
-  text('.', W / 2 + lw / 2 - 8, 122, `700 68px ${serif}`, c('red'));
-  return { x, c, text, shadow, done };
-}
-
 /** The map as in the game: squares in colour where a question was answered. */
 function drawGrid(x: CanvasRenderingContext2D, colour: HTMLImageElement, faded: HTMLImageElement, explored: number[], left: number, top: number, w: number, h: number, between: number) {
   const open = new Set(explored.flatMap(squaresOf));
@@ -72,51 +50,193 @@ function drawGrid(x: CanvasRenderingContext2D, colour: HTMLImageElement, faded: 
   }
 }
 
-/** Draws the postcard in the browser. The same picture is previewed, shared and saved. */
-export async function drawPostcard(art: CountryArt, day: { explored: number[]; counts: number[]; points: number }): Promise<Blob> {
-  const { x, c, text, shadow, done } = card();
-  const [colour, faded, stamps] = await Promise.all([
+/** A round postmark: words around the edge, a big and a small line in the middle. */
+function postmark(x: CanvasRenderingContext2D, ink: string, R: number, paper: number, words: { over: string; under: string; big: string; small: string }) {
+  const k = R / 176;
+  x.globalAlpha = paper;
+  x.fillStyle = '#fffdfa';
+  x.beginPath();
+  x.arc(0, 0, R + 10 * k, 0, Math.PI * 2);
+  x.fill();
+  x.globalAlpha = 1;
+  x.strokeStyle = ink;
+  for (const [radius, line] of [
+    [R, 7 * k],
+    [R - 50 * k, 3.5 * k],
+  ]) {
+    x.lineWidth = line;
+    x.beginPath();
+    x.arc(0, 0, radius, 0, Math.PI * 2);
+    x.stroke();
+  }
+  x.textAlign = 'center';
+  x.textBaseline = 'middle';
+  x.fillStyle = ink;
+  const at = R - 25 * k;
+  const around = (text: string, outward: 1 | -1) => {
+    x.font = `700 ${30 * k}px ${sans}`;
+    const step = (ch: string) => ((x.measureText(ch).width + 2.5 * k) / at) * outward;
+    let turn = -[...text].reduce((sum, ch) => sum + step(ch), 0) / 2;
+    for (const ch of text) {
+      turn += step(ch) / 2;
+      x.save();
+      x.rotate(turn);
+      x.translate(0, -at * outward);
+      x.fillText(ch, 0, 2);
+      x.restore();
+      turn += step(ch) / 2;
+    }
+  };
+  around(words.over, 1);
+  around(words.under, -1);
+  let px = 74 * k;
+  do x.font = `700 ${(px -= 1)}px ${serif}`;
+  while (x.measureText(words.big).width > 224 * k);
+  x.fillText(words.big, 0, -13 * k);
+  x.font = `700 ${27 * k}px ${sans}`;
+  x.fillText(words.small, 0, 38 * k);
+}
+
+const longDay = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
+/** The postcard home: the map as far as it was coloured in, the rarest stamp, every stamp earned, and who sent it. */
+export async function drawPostcard(art: CountryArt, day: { explored: number[]; counts: number[]; points: number }, r: DayResult): Promise<Blob> {
+  const best = day.counts.reduce((top, n, i) => (n ? i + 1 : top), 0);
+  const [colour, faded, stamp, emblem, scenes] = await Promise.all([
     load(art.colour),
     load(art.faded),
-    Promise.all(art.stamps.map((s) => load(s.src))),
+    load(best ? art.stamps[best - 1].src : art.none),
+    load(emblemOf(r.name)),
+    Promise.all(art.stamps.map((s) => load(s.scene))),
     fonts(),
   ]);
+  const { x, c, text, done } = blank();
+  const shadow = (blur: number) => {
+    x.shadowColor = blur ? 'rgba(70,45,10,.36)' : 'transparent';
+    x.shadowBlur = blur;
+    x.shadowOffsetY = blur / 2.4;
+  };
 
-  // the map on the left, the five stamps in a column on the right
-  // (a wide map fills the card, with the stamps in a row under it)
-  const wide = art.width > art.height;
-  const mw = wide ? 850 : (890 * art.width) / art.height;
+  // card stock with notched double rules
+  x.fillStyle = c('page');
+  x.fillRect(0, 0, W, H);
+  const rule = (inset: number, notch: number, width: number, colour_: string) => {
+    const [l, t, R, b] = [inset, inset, W - inset, H - inset];
+    x.beginPath();
+    x.moveTo(l + notch, t);
+    x.lineTo(R - notch, t);
+    x.arc(R, t, notch, Math.PI, Math.PI / 2, true);
+    x.lineTo(R, b - notch);
+    x.arc(R, b, notch, -Math.PI / 2, Math.PI, true);
+    x.lineTo(l + notch, b);
+    x.arc(l, b, notch, 0, -Math.PI / 2, true);
+    x.lineTo(l, t + notch);
+    x.arc(l, t, notch, Math.PI / 2, 0, true);
+    x.lineWidth = width;
+    x.strokeStyle = colour_;
+    x.stroke();
+  };
+  rule(28, 44, 5, c('red'));
+  rule(42, 46, 2, c('red'));
+
+  // greetings
+  text('Greetings from', 92, 134, `italic 600 50px ${serif}`, c('red'));
+  let size = 132;
+  do x.font = `700 ${(size -= 4)}px ${serif}`;
+  while (x.measureText(art.name).width > 600);
+  text(art.name, 86, 250, `700 ${size}px ${serif}`, c('navy'));
+  x.font = `700 56px ${serif}`;
+  const lw = x.measureText(BRAND).width;
+  text(BRAND, 972 - lw, 134, `700 56px ${serif}`, c('navy'));
+  text('.', 972, 134, `700 56px ${serif}`, c('red'));
+
+  // the map, a print on white paper
+  const mw = 560;
   const mh = (mw * art.height) / art.width;
-  const gap = 12;
-  const sh = wide ? 890 - mh - 22 : (mh - gap * 4) / 5;
-  const sw = (sh * 560) / 1130;
-  const mx = wide ? (W - mw) / 2 : (W - mw - 22 - sw) / 2;
-  const my = 160;
-  drawGrid(x, colour, faded, day.explored, mx, my, mw, mh, 7);
+  const my = 312 + (657 - mh) / 2;
+  x.save();
+  x.translate(92 + mw / 2, my + mh / 2);
+  x.rotate(-0.018);
+  shadow(26);
+  x.fillStyle = '#fffdf8';
+  x.fillRect(-mw / 2 - 18, -mh / 2 - 18, mw + 36, mh + 36);
+  shadow(0);
+  drawGrid(x, colour, faded, day.explored, -mw / 2, -mh / 2, mw, mh, 6);
+  x.restore();
 
-  stamps.forEach((img, i) => {
-    const y = wide ? my + mh + 22 : my + i * (sh + gap);
-    const px = wide ? (W - sw * 5 - 60 * 4) / 2 + i * (sw + 60) : mx + mw + 22;
-    if (!day.counts[i]) x.globalAlpha = 0.2;
-    shadow(day.counts[i] > 0);
-    x.drawImage(img, px, y, sw, sh);
-    x.globalAlpha = 1;
-    shadow(false);
-    if (day.counts[i] > 1) {
+  // the rarest stamp, cancelled
+  const sh = 640;
+  const sw = (sh * stamp.width) / stamp.height;
+  x.save();
+  x.translate(836, 560);
+  x.rotate(0.05);
+  shadow(30);
+  if (!best) x.globalAlpha = 0.5;
+  x.drawImage(stamp, -sw / 2, -sh / 2, sw, sh);
+  x.restore();
+  x.save();
+  x.strokeStyle = c('navy');
+  x.lineWidth = 5;
+  x.globalAlpha = 0.8;
+  for (let n = 0; n < 5; n++) {
+    x.beginPath();
+    for (let px = 0; px <= 226; px += 5) x.lineTo(800 + px, 898 + n * 20 + Math.sin(px / 20) * 7);
+    x.stroke();
+  }
+  x.restore();
+  x.save();
+  x.translate(696, 936);
+  x.rotate(-0.2);
+  postmark(x, c('navy'), 104, 0.9, { over: art.name, under: longDay(r.date), big: `${day.points}`, small: 'points' });
+  x.restore();
+
+  // every stamp of the day
+  const s = 118;
+  scenes.forEach((img, n) => {
+    const px = 92 + n * (s + 18);
+    const py = 1046;
+    if (day.counts[n]) {
+      shadow(10);
+      x.fillStyle = c('stamp');
+      x.fillRect(px, py, s, s);
+      shadow(0);
+      x.drawImage(img, px + 8, py + 8, s - 16, s - 16);
+    } else {
+      x.strokeStyle = c('teal');
+      x.globalAlpha = 0.5;
+      x.lineWidth = 2.5;
+      x.setLineDash([9, 7]);
+      x.strokeRect(px + 2, py + 2, s - 4, s - 4);
+      x.setLineDash([]);
+      x.globalAlpha = 1;
+    }
+    if (day.counts[n] > 1) {
       x.beginPath();
-      x.arc(px + sw - 4, y + sh - 12, 22, 0, Math.PI * 2);
-      x.fillStyle = c('navy');
+      x.arc(px + s - 4, py + 4, 23, 0, Math.PI * 2);
+      x.fillStyle = c('red');
       x.fill();
       x.textAlign = 'center';
-      text(`×${day.counts[i]}`, px + sw - 4, y + sh - 3, `700 25px ${sans}`, c('page'));
+      text(`×${day.counts[n]}`, px + s - 4, py + 13, `700 26px ${sans}`, c('page'));
+      x.textAlign = 'left';
     }
   });
+  x.textAlign = 'right';
+  text(`${day.explored.length} of ${ROWS}`, 984, 1108, `700 58px ${serif}`, c('navy'));
+  text('answers found', 984, 1150, `600 29px ${sans}`, c('navy-soft'));
 
-  x.textAlign = 'center';
-  text(`${art.name} ${day.explored.length}/${ROWS}, ${day.points} points`, W / 2, 1142, `700 66px ${serif}`, c('navy'));
-  text(TAGLINE, W / 2, 1210, `italic 600 46px ${serif}`, c('navy'));
-  text(LINK_TEXT, W / 2, 1270, `600 33px ${sans}`, c('navy-soft'));
-
+  // from whom, and where to play
+  x.drawImage(emblem, 88, 1188, 96, 96);
+  x.textAlign = 'left';
+  let name = 50;
+  do x.font = `700 ${(name -= 2)}px ${serif}`;
+  while (x.measureText(r.name).width > 440);
+  text(r.name, 204, 1232, `700 ${name}px ${serif}`, c('navy'));
+  text(TAGLINE, 204, 1272, `italic 600 31px ${serif}`, c('red'));
+  x.textAlign = 'right';
+  let link = 29;
+  do x.font = `600 ${(link -= 1)}px ${sans}`;
+  while (x.measureText(LINK_TEXT).width > 400);
+  text(LINK_TEXT, 984, 1272, `600 ${link}px ${sans}`, c('navy'));
   return done();
 }
 
@@ -174,48 +294,7 @@ export async function drawStamp(art: CountryArt, r: DayResult, explored?: number
   x.save();
   x.translate(874, 676);
   x.rotate(-0.16);
-  const R = 176;
-  x.globalAlpha = 0.95;
-  x.fillStyle = '#fffdfa';
-  x.beginPath();
-  x.arc(0, 0, R + 10, 0, Math.PI * 2);
-  x.fill();
-  x.globalAlpha = 1;
-  x.strokeStyle = ink;
-  for (const [radius, line] of [
-    [R, 7],
-    [R - 50, 3.5],
-  ]) {
-    x.lineWidth = line;
-    x.beginPath();
-    x.arc(0, 0, radius, 0, Math.PI * 2);
-    x.stroke();
-  }
-  x.textAlign = 'center';
-  x.textBaseline = 'middle';
-  const day = new Date(`${r.date}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-  const around = (words: string, middle: number, outward: 1 | -1) => {
-    x.font = `700 30px ${sans}`;
-    x.fillStyle = ink;
-    const step = (ch: string) => ((x.measureText(ch).width + 2.5) / (R - 25)) * outward;
-    let at = middle - [...words].reduce((sum, ch) => sum + step(ch), 0) / 2;
-    for (const ch of words) {
-      at += step(ch) / 2;
-      x.save();
-      x.rotate(at);
-      x.translate(0, -(R - 25) * outward);
-      x.fillText(ch, 0, 2);
-      x.restore();
-      at += step(ch) / 2;
-    }
-  };
-  around(art.name, 0, 1);
-  around(day, 0, -1);
-  let px = 74;
-  do x.font = `700 ${(px -= 2)}px ${serif}`;
-  while (x.measureText(big).width > 224);
-  text(big, 0, -13, `700 ${px}px ${serif}`, ink);
-  text(small, 0, 38, `700 27px ${sans}`, ink);
+  postmark(x, ink, 176, 0.95, { over: art.name, under: longDay(r.date), big, small });
   x.restore();
 
   // who, how many points, and where to play

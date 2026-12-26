@@ -7,9 +7,9 @@ import { countryArt, INKS, LEVELS } from '../lib/countries';
 import { drawPostcard, drawStamp } from '../lib/postcard';
 import { describe, markSeen } from '../lib/result';
 
-export type ShareView = 'stamp' | 'map' | 'last';
+export type ShareView = 'postcard' | 'stamp' | 'last';
 
-/** The stamp comes first; the whole map is there for those who want it. `last` is the final result of an earlier day. */
+/** The postcard comes first; the stamp alone is there for those who want it. `last` is the final result of an earlier day. */
 export function Share({ daily, view }: { daily: Daily; view: ShareView }) {
   const [card, setCard] = useState<{ blob: Blob; url: string } | null>(null);
   const [result, setResult] = useState<DayResult | null>(null);
@@ -22,11 +22,11 @@ export function Share({ daily, view }: { daily: Daily; view: ShareView }) {
     let url = '';
     let gone = false;
     const draw = async () => {
-      if (view === 'map') return drawPostcard(countryArt(iso)!, JSON.parse(key));
-      const r = pack ? await getPackResult(iso) : await getDayResult(view === 'stamp');
+      const r = pack ? await getPackResult(iso) : await getDayResult(view !== 'last');
       if (!r) throw new Error('no result');
       if (r.final) markSeen(r);
       if (!gone) setResult(r);
+      if (view === 'postcard') return drawPostcard(countryArt(iso)!, JSON.parse(key), r);
       return drawStamp(countryArt(r.country_iso)!, r, view === 'stamp' && key ? JSON.parse(key).explored : undefined);
     };
     draw()
@@ -42,14 +42,14 @@ export function Share({ daily, view }: { daily: Daily; view: ShareView }) {
     };
   }, [view, key, iso, pack]);
 
-  const said = result && describe(result);
+  const said = view !== 'postcard' && result && describe(result);
   const line = `${DEMO ? 'Sample: ' : ''}${said
     ? `${result.stamp ? `I earned the ${LEVELS[result.stamp - 1].name} ${art.name} stamp. ` : `${art.name}: `}${said.big} ${said.small}, ${result.points} points.`
     : `${art.name} ${run?.score}/${daily.questions}, ${run?.points} points.`}`;
 
   async function share() {
     if (!card) return;
-    const file = new File([card.blob], `${BRAND}-${art.name.toLowerCase()}${view === 'map' ? '' : '-stamp'}.png`, { type: 'image/png' });
+    const file = new File([card.blob], `${BRAND}-${art.name.toLowerCase()}-${view === 'postcard' ? 'postcard' : 'stamp'}.png`, { type: 'image/png' });
     const text = `${line} ${TAGLINE} ${LINK}`;
     if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
       try {
@@ -75,10 +75,10 @@ export function Share({ daily, view }: { daily: Daily; view: ShareView }) {
     }
   }
 
-  const level = view === 'map' ? 0 : (result?.stamp ?? 0);
+  const level = view === 'postcard' ? 0 : (result?.stamp ?? 0);
   const title =
-    view === 'map'
-      ? 'Your map'
+    view === 'postcard'
+      ? `Your postcard from ${art.name}`
       : view === 'last' && result
         ? `Final result, ${new Date(`${result.date}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}`
         : level
@@ -87,22 +87,22 @@ export function Share({ daily, view }: { daily: Daily; view: ShareView }) {
 
   return (
     <Page className="on-ink">
-      <div aria-hidden="true" className="wrapping" style={{ ['--ink' as string]: level ? INKS[level - 1] : '#0b2540', ['--paper' as string]: `url(${art.stamps[level ? level - 1 : 1].paper})` }} />
+      <div aria-hidden="true" className="wrapping" style={{ ['--ink' as string]: level ? INKS[level - 1] : '#102b40', ['--paper' as string]: `url(${art.stamps[level ? level - 1 : 1].paper})` }} />
       <div className="share">
-        <div className="share-card">{card && <img key={card.url} src={card.url} alt={`${view === 'map' ? 'Map' : 'Stamp'}: ${line}`} className="lands size-full" />}</div>
+        <div className="share-card">{card && <img key={card.url} src={card.url} alt={`${view === 'postcard' ? 'Postcard' : 'Stamp'}: ${line}`} className="lands size-full" />}</div>
         <div className="flex w-full max-w-[400px] flex-col gap-3 text-center">
           <h1 className="font-serif text-[clamp(25px,7vw,40px)] leading-tight font-bold text-balance">{title}</h1>
           {view === 'stamp' && <p className="-mt-1 text-[15px] min-[860px]:mb-3 min-[860px]:text-[17px]">{pack ? 'Your rank can still move as more people play.' : 'Your rank can still move. The final postmark comes tomorrow.'}</p>}
           <button type="button" onClick={share} disabled={!card} className="min-h-14 rounded-xl bg-page text-[19px] font-bold text-navy hover:bg-stamp disabled:opacity-60">
-            {view === 'map' ? 'Share my map' : 'Share my stamp'}
+            {view === 'postcard' ? 'Send my postcard' : 'Share my stamp'}
           </button>
           <div className="flex flex-wrap justify-center gap-x-7 text-[16px] font-semibold">
             <button type="button" onClick={copy} className="min-h-11 underline underline-offset-4">
               Copy link
             </button>
             {view !== 'last' && (
-              <a href={view === 'map' ? at(daily, 'share') : `${at(daily, 'share')}/map`} className="flex min-h-11 items-center underline underline-offset-4">
-                {view === 'map' ? 'See my stamp' : 'See my map'}
+              <a href={view === 'stamp' ? at(daily, 'share') : `${at(daily, 'share')}/stamp`} className="flex min-h-11 items-center underline underline-offset-4">
+                {view === 'stamp' ? 'See my postcard' : 'See my stamp'}
               </a>
             )}
             <a href="#/" className="flex min-h-11 items-center underline underline-offset-4">

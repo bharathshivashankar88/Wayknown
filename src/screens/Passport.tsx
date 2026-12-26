@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { CountryStamp, Picker, useBeen, WorldStamp, type Country } from '../components/Been';
-import { Count } from '../components/Board';
+import { CountryStamp, InkStamp, Picker, useBeen, WorldStamp, type Country } from '../components/Been';
 import { Book, type Moment, type Sheet } from '../components/Book';
-import { Page } from '../components/ui';
+import { Emblem, Heading, Page, Switch } from '../components/ui';
 import { getAccount, type Account, type PassportCountry } from '../lib/api';
 import { BRAND } from '../lib/brand';
 import { COMING_SOON, LEVELS, playable } from '../lib/countries';
 
+const ORNAMENT = `${import.meta.env.BASE_URL}art/ornament`;
 const PER_PAGE = 9;
 /** Stamps are never quite straight */
 const TILT = [-3, 2.5, -1.5, 3, -2.5, 1.5, -2, 3.5, -1];
@@ -35,19 +35,21 @@ export function Passport({ passport, been: startAtBeen }: { passport: PassportCo
   const sheets = useMemo<Sheet[]>(() => {
     const home = world?.countries.find((c) => c.iso === me?.home);
     const list: Sheet[] = [
-      { id: 'cover', label: 'Cover', draw: () => <Cover /> },
-      { id: 'me', label: 'Traveller', draw: () => <Identity me={me} home={home} /> },
+      { id: 'cover', label: 'Cover', short: 'Cover', draw: () => <Cover /> },
+      { id: 'me', label: 'Traveller', short: 'You', draw: () => <Identity me={me} home={home} /> },
       ...countries.map(({ iso, art }) => ({
         id: iso,
         label: art.name,
+        short: art.name,
         draw: (m: Moment) => <CountryPage art={art} held={passport.find((p) => p.country_iso === iso)} moment={m} />,
       })),
       {
         id: 'been',
         label: 'Places you’ve been',
+        short: 'Map',
         draw: () => (
           <div className="flex h-full flex-col">
-            <Heading title="Been there" side={world ? `${been.length} of ${world.countries.length}` : ''} />
+            <Top title="Been there" side={world ? `${been.length} of ${world.countries.length}` : ''} />
             <div className="flex flex-1 flex-col justify-center gap-[5cqw]">
               {world ? <WorldStamp world={world} been={been} /> : <p className="text-center text-navy-soft">Unrolling the map…</p>}
               <p className="text-center text-[max(14px,3.6cqw)]">
@@ -66,19 +68,37 @@ export function Passport({ passport, been: startAtBeen }: { passport: PassportCo
       list.push({
         id: `been-${i}`,
         label: some.map((c) => c.name).join(', ') || 'Empty page',
+        short: i ? 'More' : 'Entries',
         draw: (m) => (
           <div className="flex h-full flex-col">
-            <Heading title="Entries" side={some.length ? `${i + 1} to ${i + some.length}` : ''} />
-            <ul className="grid flex-1 grid-cols-3 content-start gap-[3.4cqw]">
+            <div className="page-top">
+              <img src={`${ORNAMENT}/stamper.webp`} alt="" className="w-[13cqw]" />
+              <div className="page-rule" />
+              <div className="min-w-0 flex-1">
+                <h2 className="font-serif text-[max(19px,6.2cqw)] leading-[1.05] font-bold">Places you’ve visited</h2>
+                <p className="font-serif text-[max(14px,3.7cqw)] italic">{some.length ? `Entries ${i + 1}–${i + some.length}` : 'No entries yet'}</p>
+              </div>
+            </div>
+            <ul className="grid flex-1 grid-cols-3 content-center gap-x-[2.4cqw] gap-y-[3cqw]">
               {some.map((c, n) => (
-                <li key={c.iso} style={{ rotate: `${TILT[n]}deg`, animationDelay: `${n * 90}ms` }} className={`drop-shadow-[0_2px_2px_rgba(70,45,10,0.3)] ${m === 'landing' ? 'lands held' : m === 'before' ? 'opacity-0' : ''}`}>
-                  <CountryStamp c={c} />
+                <li key={c.iso} style={{ rotate: `${TILT[n]}deg`, animationDelay: `${n * 90}ms` }} className={m === 'landing' ? 'lands held' : m === 'before' ? 'opacity-0' : ''}>
+                  <InkStamp c={c} n={i + n} />
                 </li>
               ))}
               {Array.from({ length: PER_PAGE - some.length }, (_, n) => (
-                <li key={n} className="slot aspect-[4/5]" />
+                <li key={n}>
+                  {n === 0 ? (
+                    <button type="button" onClick={() => picker.current?.showModal()} className="slot add">
+                      <span aria-hidden="true">+</span>
+                      Add a country
+                    </button>
+                  ) : (
+                    <div className="slot aspect-square" />
+                  )}
+                </li>
               ))}
             </ul>
+            <p className="ruled mt-[2cqw] text-[max(12px,3cqw)] italic">Your real travels, separate from game stamps</p>
           </div>
         ),
       });
@@ -87,9 +107,10 @@ export function Passport({ passport, been: startAtBeen }: { passport: PassportCo
       list.push({
         id: c.name,
         label: `${c.name}, coming soon`,
+        short: c.name,
         draw: () => (
           <div className="flex h-full flex-col">
-            <Heading title={c.name} side="Page kept for you" />
+            <Top title={c.name} side="Page kept for you" />
             <div className="flex flex-1 flex-col items-center justify-center gap-[6cqw]">
               <img src={c.src} alt="" className="faded w-[84%] -rotate-2" />
               <p className="text-center font-serif text-[max(17px,5cqw)] text-navy-soft italic">Opens soon</p>
@@ -99,38 +120,61 @@ export function Passport({ passport, been: startAtBeen }: { passport: PassportCo
       });
     }
     // a booklet has an even number of page sides after its cover
-    if (list.length % 2 === 0) list.push({ id: 'end', label: 'Last page', draw: () => <LastPage /> });
+    if (list.length % 2 === 0) list.push({ id: 'end', label: 'Last page', short: 'Last page', draw: () => <LastPage /> });
     return list;
   }, [me, passport, countries, world, been, continents]);
 
   const index = (id: string) => sheets.findIndex((s) => s.id === id);
   const [open, setOpen] = useState<string | null>(null);
-  const tabs = [
-    { name: 'Stamps', id: countries[0].iso, from: 0 },
-    { name: 'Been there', id: 'been', from: index('been') },
-    ...COMING_SOON.slice(0, 1).map((c) => ({ name: 'Coming soon', id: c.name, from: index(c.name) })),
-  ];
   // phones open on the stamps, where the player's own progress is; wide screens show them beside the identity page
-  const now = Math.max(1, index(open ?? (startAtBeen ? 'been' : tabs[0].id)));
-  const tab = tabs.findLast((t) => now >= t.from)!;
+  const beenTo = been.length ? 'been-0' : 'been';
+  const now = Math.max(1, index(open ?? (startAtBeen ? beenTo : countries[0].iso)));
+  const inBeen = now >= index('been');
+  const contents = useRef<HTMLDialogElement>(null);
 
   return (
     <Page tab="Passport">
-      <h1 className="sr-only">Your passport</h1>
-      <nav aria-label="Passport sections" className="mx-auto mb-3 flex gap-1.5">
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            aria-current={tab === t ? 'page' : undefined}
-            onClick={() => setOpen(t.id)}
-            className={`min-h-10 rounded-full px-4 text-[15px] font-bold ${tab === t ? 'bg-navy text-page' : 'text-navy hover:bg-navy/5'}`}
-          >
-            {t.name}
-          </button>
-        ))}
-      </nav>
-      <Book sheets={sheets} open={now} onOpen={(n) => setOpen(sheets[n].id)} />
+      <Heading>Your passport</Heading>
+      <Switch
+        options={[
+          { name: 'Stamps', on: !inBeen, go: () => setOpen(countries[0].iso) },
+          { name: 'Been there', on: inBeen, go: () => setOpen(beenTo) },
+        ]}
+      />
+      <Book sheets={sheets} open={now} onOpen={(n) => setOpen(sheets[n].id)}>
+        <button type="button" onClick={() => (inBeen ? picker : contents).current?.showModal()} className="min-h-11 px-1 text-[16px] whitespace-nowrap font-semibold text-red underline underline-offset-4">
+          {inBeen ? 'Add a country' : 'All countries'}
+        </button>
+      </Book>
+      <dialog ref={contents} aria-label="All countries" className="m-auto w-[min(92vw,460px)] rounded-2xl bg-page p-5 text-navy backdrop:bg-navy/55">
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="font-serif text-[24px] font-bold">All countries</h2>
+          <form method="dialog">
+            <button className="min-h-11 rounded-full bg-red px-5 text-[17px] font-bold text-page">Close</button>
+          </form>
+        </div>
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-5">
+          {countries.map(({ iso, art }) => {
+            const held = passport.find((p) => p.country_iso === iso);
+            return (
+              <li key={iso}>
+                <button
+                  type="button"
+                  className="block w-full text-center"
+                  onClick={() => {
+                    contents.current?.close();
+                    setOpen(iso);
+                  }}
+                >
+                  <img src={art.cover} alt="" className="aspect-[560/500] w-full object-contain drop-shadow-[0_3px_5px_rgba(70,45,10,0.3)]" />
+                  <span className="mt-1.5 block font-serif text-[20px] leading-tight font-bold">{art.name}</span>
+                  <span className="block text-[15px] text-navy-soft">{held ? `${held.stamps.filter(Boolean).length} of 5 stamps` : 'Not explored yet'}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </dialog>
       <p role="status" className="mt-2 text-center text-[16px] font-semibold text-red-deep empty:hidden">
         {note}
       </p>
@@ -144,7 +188,7 @@ export function Passport({ passport, been: startAtBeen }: { passport: PassportCo
   );
 }
 
-const Heading = ({ title, side }: { title: string; side?: string }) => (
+const Top = ({ title, side }: { title: string; side?: string }) => (
   <div className="mb-[4cqw] flex items-baseline justify-between gap-3 border-b-2 border-teal/35 pb-[1.6cqw]">
     <h2 className="font-serif text-[max(22px,6.6cqw)] leading-none font-bold">{title}</h2>
     <p className="text-right text-[max(13px,3.2cqw)] text-navy-soft">{side}</p>
@@ -182,18 +226,19 @@ function Identity({ me, home }: { me: Account | null; home?: Country }) {
   const code = `ROAMLY<<${(me?.name ?? '').toUpperCase().replace(/[^A-Z0-9]+/g, '<')}`.padEnd(30, '<').slice(0, 30);
   return (
     <div className="flex h-full flex-col">
-      <Heading title="Traveller" side="roamly passport" />
+      <Top title="Traveller" side="roamly passport" />
       <div className="flex items-start justify-between gap-[4cqw]">
         <div className="min-w-0">
           <p className="text-[max(13px,3.2cqw)] text-navy-soft">Travels as</p>
-          <p className="font-serif text-[max(25px,8.4cqw)] leading-[1.08] font-bold">{me?.name.replace(/ (\d+)$/, '\u00a0$1') ?? '…'}</p>
+          <Emblem name={me?.name ?? ''} className="float-left mt-[1cqw] mr-[3cqw] w-[17cqw]" />
+          <p className="font-serif text-[max(20px,7cqw)] leading-[1.08] font-bold">{me?.name.replace(/ (\d+)$/, '\u00a0$1') ?? '…'}</p>
         </div>
         {/* where a passport has a photo, this one has home */}
         <a href="#/profile" aria-label={home ? `Home: ${home.name}. Change` : 'Choose your home country'} className="w-[31cqw] shrink-0 rotate-2 drop-shadow-[0_2px_3px_rgba(70,45,10,0.3)]">
           {home ? <CountryStamp c={home} /> : <span className="slot grid aspect-[4/5] place-items-center p-2 text-center text-[max(13px,3.2cqw)] leading-snug font-semibold text-teal">Add your home country</span>}
         </a>
       </div>
-      <dl className="mt-[5cqw] grid grid-cols-2 gap-x-[4cqw] gap-y-[3.6cqw]">
+      <dl className="mt-[4cqw] grid grid-cols-2 gap-x-[4cqw] gap-y-[2.8cqw]">
         {rows.map(([k, v], i) => (
           <div key={k} className={i < 2 ? 'col-span-2' : ''}>
             <dt className="text-[max(13px,3.2cqw)] text-navy-soft">{k}</dt>
@@ -213,34 +258,64 @@ function Identity({ me, home }: { me: Account | null; home?: Country }) {
 
 function CountryPage({ art, held, moment }: { art: (typeof playable)[number]['art']; held?: PassportCountry; moment: Moment }) {
   const counts = held?.stamps ?? [0, 0, 0, 0, 0];
+  const have = counts.filter(Boolean).length;
   return (
     <div className="flex h-full flex-col">
-      <Heading title={art.name} side={held ? `${counts.filter(Boolean).length} of 5 stamps, best ${held.points} points` : 'No stamps yet'} />
-      <ol className="flex flex-1 flex-wrap content-center justify-center gap-x-[4.5cqw] gap-y-[2.6cqw]" aria-label={`Stamps of ${art.name}`}>
+      <div className="page-top">
+        <img src={art.landmark} alt="" className="h-[14cqw] w-[17cqw] object-contain" />
+        <div className="page-rule" />
+        <h2 className="min-w-0 flex-1 font-serif text-[max(24px,8cqw)] leading-none font-bold">{art.name}</h2>
+        <div className="page-rule" />
+        <p className="font-serif shrink-0 text-[max(12px,3.5cqw)] leading-[1.35] font-semibold">
+          {have} of 5 stamps
+          <br />
+          {held ? `Best score: ${held.points}` : 'Not explored yet'}
+        </p>
+      </div>
+      <div aria-hidden="true" className="filled">
+        {counts.map((_, i) => (
+          <span key={i} className={i < have ? 'on' : ''} />
+        ))}
+      </div>
+      <ol className="flex flex-1 flex-wrap content-center justify-center gap-x-[5cqw] gap-y-[2.4cqw]" aria-label={`Stamps of ${art.name}`}>
         {art.stamps.map((s, i) => (
-          <li key={i} className="w-[26.5cqw] text-center">
-            <div className="relative" style={{ rotate: `${TILT[i]}deg` }}>
+          <li key={i} className="w-[22.5cqw] text-center">
+            <div className="relative" style={{ rotate: `${TILT[i] * 0.5}deg` }}>
               <img src={s.src} alt={counts[i] ? '' : `${s.name}, not earned yet`} className="unearned w-full" style={{ aspectRatio: '560 / 1130' }} />
-              {counts[i] > 0 && (
+              {counts[i] > 0 ? (
                 <img
                   src={s.src}
                   alt={`${s.name}, you have ${counts[i]}`}
                   style={{ aspectRatio: '560 / 1130', animationDelay: `${120 + i * 150}ms` }}
                   className={`absolute inset-0 w-full drop-shadow-[0_3px_4px_rgba(70,45,10,0.35)] ${moment === 'landing' ? 'lands held' : moment === 'before' ? 'opacity-0' : ''}`}
                 />
+              ) : (
+                <Lock />
               )}
-              <Count n={counts[i]} />
+              {counts[i] > 1 && (
+                <span aria-hidden="true" className="absolute -top-1.5 -right-2.5 rounded-full border-2 border-page bg-red px-1.5 text-[13px] leading-[1.45] font-bold text-page">
+                  ×{counts[i]}
+                </span>
+              )}
             </div>
-            <p className="mt-1 text-[max(12px,3cqw)] leading-tight font-bold" style={{ color: LEVELS[i].colour }}>
+            <p className="plate" style={{ ['--ink' as string]: LEVELS[i].colour }}>
               {LEVELS[i].name}
             </p>
           </li>
         ))}
       </ol>
-      {held && <p className="text-center text-[max(13px,3.2cqw)] text-navy-soft">Last explored {longDate(held.date)}</p>}
+      <p className="ruled mt-[1.6cqw] text-[max(12px,3.2cqw)] italic">{held ? `Last explored ${longDate(held.date)}` : 'Five stamps to collect'}</p>
     </div>
   );
 }
+
+const Lock = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" className="absolute -top-[4%] -right-[9%] w-[34%]">
+    <circle cx="12" cy="12" r="11.300" fill="#fbf1da" stroke="#102b40" strokeWidth="1.100" />
+    <rect x="7" y="11" width="10" height="7" rx="1.200" fill="#102b40" />
+    <path d="M9 11V8.700a3 3 0 0 1 6 0V11" fill="none" stroke="#102b40" strokeWidth="1.700" />
+  </svg>
+);
 
 const LastPage = () => (
   <div className="flex h-full flex-col items-center justify-center text-center">

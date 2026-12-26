@@ -42,11 +42,11 @@ const base = `${import.meta.env.BASE_URL}art`;
 
 /** The open countries. Five places when all are painted (art/build_covers.py), one until then (art/build_country.py). */
 const PACKS = [
-  { iso: 'IN', name: 'India', places: ['Taj Mahal', 'Hawa Mahal', 'Varanasi', 'Hampi', 'Root Bridges'], height: 1267, line: 'Night trains, street food and a festival on every corner.' },
-  { iso: 'IT', name: 'Italy', places: ['Colosseum', 'Venice', 'Manarola', 'Alberobello', 'Civita'], height: 1267, line: 'Emperors, painters, and nobody agrees about the pasta.' },
-  { iso: 'EG', name: 'Egypt', places: ['Giza', 'Karnak', 'Abu Simbel', 'Giza', 'Giza'], height: 1267, line: 'Open a tomb, meet a god, then follow the smell of dinner.' },
-  { iso: 'BR', name: 'Brazil', places: ['Rio de Janeiro'], height: 881, line: 'Something moves in the forest. Somewhere, a crowd roars.' },
-  { iso: 'MX', name: 'Mexico', places: ['Cholula'], height: 876, line: 'Marigolds, midnight tacos and pyramids in the jungle.' },
+  { iso: 'IN', name: 'India', places: ['Taj Mahal', 'Hawa Mahal', 'Varanasi', 'Hampi', 'Root Bridges'], height: 1267 },
+  { iso: 'IT', name: 'Italy', places: ['Colosseum', 'Venice', 'Manarola', 'Alberobello', 'Civita'], height: 1267 },
+  { iso: 'EG', name: 'Egypt', places: ['Giza', 'Karnak', 'Abu Simbel', 'Giza', 'Giza'], height: 1267 },
+  { iso: 'BR', name: 'Brazil', places: ['Rio de Janeiro'], height: 881 },
+  { iso: 'MX', name: 'Mexico', places: ['Cholula'], height: 876 },
 ];
 
 const fromPainting = ({ iso, name, places, height }: (typeof PACKS)[number]): [string, CountryArt] => {
@@ -104,7 +104,6 @@ const COUNTRIES: Record<string, CountryArt> = {
 export const countryArt = (iso: string): CountryArt | null => COUNTRIES[iso.toUpperCase()] ?? null;
 export const flagOf = (iso: string) => `${base}/flags/${iso.toLowerCase()}.svg`;
 export const playable = Object.entries(COUNTRIES).map(([iso, art]) => ({ iso, art }));
-export const PACK_LINES = Object.fromEntries(PACKS.map((p) => [p.iso, p.line]));
 
 /** Painted, but without questions yet: pages kept for them in the passport. */
 export const COMING_SOON: { name: string; src: string }[] = [];

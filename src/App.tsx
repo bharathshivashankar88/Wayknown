@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 
 import { Button, ButtonLink, Page } from './components/ui';
-import { exploredBy, getDaily, getPack, getPassport, type Daily, type PassportCountry, type Run } from './lib/api';
+import { getDaily, getPack, getPassport, type Daily, type PassportCountry, type Run } from './lib/api';
 import { ACCOUNTS } from './lib/brand';
 import { countryArt } from './lib/countries';
 import { Home } from './screens/Home';
@@ -12,7 +12,7 @@ import { Ranking } from './screens/Ranking';
 import { Share } from './screens/Share';
 import { Today } from './screens/Today';
 
-/** Hash routes keep every screen working on static hosting: #/, #/today, #/play, #/play/again, #/ranking, #/ranking/week, #/ranking/world, #/passport, #/passport/been, #/profile, #/share, #/share/map, #/share/last; #/c/IN(/play, /share, /share/map) for an open country */
+/** Hash routes keep every screen working on static hosting: #/, #/today, #/play, #/play/again, #/ranking, #/ranking/week, #/ranking/world, #/passport, #/passport/been, #/profile, #/share, #/share/stamp, #/share/last; #/c/IN(/play, /share, /share/stamp) for an open country */
 const subscribe = (cb: () => void) => {
   window.addEventListener('hashchange', cb);
   return () => window.removeEventListener('hashchange', cb);
@@ -81,7 +81,7 @@ export default function App() {
   }
   if (iso && pack?.country_iso === iso) {
     if (route.endsWith('/play')) return <Play key={iso} daily={pack} practice={false} onRun={onPackRun} />;
-    if (route.includes('/share') && pack.run?.finished) return <Share key={route} daily={pack} view={route.endsWith('/map') ? 'map' : 'stamp'} />;
+    if (route.includes('/share') && pack.run?.finished) return <Share key={route} daily={pack} view={route.endsWith('/stamp') ? 'stamp' : 'postcard'} />;
     return <Today daily={pack} />;
   }
   if (!daily || iso) {
@@ -97,10 +97,10 @@ export default function App() {
   if (route.startsWith('/passport')) return <Passport passport={passport} been={route.endsWith('/been')} />;
   if (route.startsWith('/ranking')) {
     const board = route.endsWith('/world') ? 'world' : route.endsWith('/week') ? 'week' : 'today';
-    return <Ranking key={board} board={board} country={daily.country} iso={daily.country_iso} explored={daily.run?.finished ? exploredBy(daily.run) : undefined} />;
+    return <Ranking key={board} board={board} country={daily.country} iso={daily.country_iso} finished={!!daily.run?.finished} />;
   }
   if (route.startsWith('/share/last') || (route.startsWith('/share') && daily.run?.finished)) {
-    const view = route.endsWith('/last') ? 'last' : route.endsWith('/map') ? 'map' : 'stamp';
+    const view = route.endsWith('/last') ? 'last' : route.endsWith('/stamp') ? 'stamp' : 'postcard';
     return <Share key={view} daily={daily} view={view} />;
   }
   if (route.startsWith('/play')) {
@@ -108,5 +108,5 @@ export default function App() {
     return <Play key={again ? 'again' : 'today'} daily={daily} practice={again} onRun={onRun} />;
   }
   if (route.startsWith('/today')) return <Today daily={daily} />;
-  return <Home daily={daily} />;
+  return <Home daily={daily} passport={passport} />;
 }

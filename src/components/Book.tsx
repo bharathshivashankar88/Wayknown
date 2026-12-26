@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent, type React
 
 /** before: page is still turning, landing: just opened for the first time, still: seen already */
 export type Moment = 'before' | 'landing' | 'still';
-export type Sheet = { id: string; label: string; draw: (moment: Moment) => ReactNode };
+/** `short` names the page on the buttons that lead to it. */
+export type Sheet = { id: string; label: string; short: string; draw: (moment: Moment) => ReactNode };
 
 const TURN = 850;
 const wide = () => matchMedia('(min-width: 860px)').matches;
@@ -12,7 +13,7 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
  * A booklet. Sheet 0 is the cover. Wide screens show two pages at once, phones one.
  * `open` is the sheet to show; the book turns there by itself.
  */
-export function Book({ sheets, open, onOpen }: { sheets: Sheet[]; open: number; onOpen: (sheet: number) => void }) {
+export function Book({ sheets, open, onOpen, children }: { sheets: Sheet[]; open: number; onOpen: (sheet: number) => void; children?: ReactNode }) {
   const [spread, setSpread] = useState(wide);
   // on wide screens a view is a pair of pages (0 is the closed cover), on phones it is one page
   const viewOf = useCallback((sheet: number) => (spread ? Math.ceil(sheet / 2) : sheet), [spread]);
@@ -69,6 +70,7 @@ export function Book({ sheets, open, onOpen }: { sheets: Sheet[]; open: number; 
     const view = Math.max(1, Math.min(last, want + by));
     if (view !== want) onOpen(spread ? Math.min(view * 2, sheets.length - 1) : view);
   };
+  const nameOf = (view: number) => pagesOf(view).find(Boolean)?.short ?? '';
   const start = useRef<number | null>(null);
   const swipe = (e: PointerEvent) => {
     if (start.current === null) return;
@@ -88,9 +90,6 @@ export function Book({ sheets, open, onOpen }: { sheets: Sheet[]; open: number; 
         if (e.key === 'ArrowLeft') move(-1);
       }}
     >
-      <button type="button" className="turner" onClick={() => move(-1)} disabled={want <= 1} aria-label="Previous page">
-        <Chevron />
-      </button>
       <div
         className="book"
         data-closed={closed}
@@ -100,6 +99,7 @@ export function Book({ sheets, open, onOpen }: { sheets: Sheet[]; open: number; 
         onPointerUp={swipe}
         onPointerCancel={() => (start.current = null)}
       >
+        {!spread && <div aria-hidden="true" className="spine" />}
         {spread && <div className="half left">{draw(turn && !ahead ? tl : left, 'left', !turn)}</div>}
         <div className="half right">{draw(turn && ahead ? tr : right, 'right', !turn)}</div>
         {turn && (
@@ -109,9 +109,11 @@ export function Book({ sheets, open, onOpen }: { sheets: Sheet[]; open: number; 
           </div>
         )}
       </div>
-      <button type="button" className="turner next" onClick={() => move(1)} disabled={want >= last} aria-label="Next page">
-        <Chevron />
-      </button>
+      <nav aria-label="Pages" className="turners">
+        <Turner to={want > 1 ? nameOf(want - 1) : ''} say="Previous page" onClick={() => move(-1)} />
+        {children}
+        <Turner next to={want < last ? nameOf(want + 1) : ''} say="Next page" onClick={() => move(1)} />
+      </nav>
       <p role="status" className="sr-only">
         {settled && [left?.label, right?.label].filter(Boolean).join(' and ')}
       </p>
@@ -119,8 +121,15 @@ export function Book({ sheets, open, onOpen }: { sheets: Sheet[]; open: number; 
   );
 }
 
-const Chevron = () => (
-  <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M15 5l-7 7 7 7" />
-  </svg>
-);
+/** A button named after the page it opens; an empty place at either end of the book. */
+const Turner = ({ to, say, next, onClick }: { to: string; say: string; next?: boolean; onClick: () => void }) =>
+  to ? (
+    <button type="button" className={`turner ${next ? 'next' : ''}`} onClick={onClick} aria-label={`${say}: ${to}`}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M20 12H4.500M11 5l-7 7 7 7" />
+      </svg>
+      <span>{to}</span>
+    </button>
+  ) : (
+    <span />
+  );

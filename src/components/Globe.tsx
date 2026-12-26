@@ -18,12 +18,13 @@ const nameOf = (iso: string) => (iso.length === 2 ? names.of(iso) : undefined);
 const ease = (dt: number, speed: number) => 1 - Math.exp(-dt * speed);
 
 /** The Earth. It turns by itself, follows a finger, and every country on it can be tapped. */
-export function Globe({ today, packs }: { today: string; packs: Pack[] }) {
+export function Globe({ today, packs, done }: { today: string; packs: Pack[]; done: Set<string> }) {
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const label = useRef<HTMLSpanElement>(null);
   const [pick, setPick] = useState<string | null>(null);
   const [flat, setFlat] = useState(false);
+  const first = useRef(today);
   const steer = useRef<(iso: string | null) => void>(() => {});
   const choose = (iso: string | null) => {
     setPick(iso);
@@ -36,7 +37,7 @@ export function Globe({ today, packs }: { today: string; packs: Pack[] }) {
     const still = calm();
     let earth: Earth | null = null;
     let gone = false;
-    let [lon, lat] = [62 * rad, TILT];
+    let [lon, lat] = [((PINS[first.current] ?? [62])[0] - 14) * rad, TILT]; // today's country starts in front
     let [spin, nod] = [still ? 0 : -TURN, 0]; // radians a second
     let aim: { lon: number; lat: number } | null = null;
     let chosen: string | null = null;
@@ -238,9 +239,15 @@ export function Globe({ today, packs }: { today: string; packs: Pack[] }) {
         <ul aria-label="Countries to explore">
           {OPEN.map((iso) => (
             <li key={iso} data-pin={iso} className={pick === iso ? 'chosen' : ''}>
-              <button type="button" aria-pressed={pick === iso} aria-label={`${countryArt(iso)!.name}${iso === today ? ', today’s country' : ''}`} onClick={() => (pick === iso ? (location.hash = hrefOf(iso)) : choose(iso))}>
+              <button type="button" aria-pressed={pick === iso} aria-label={`${countryArt(iso)!.name}${iso === today ? ', today’s country' : ''}${done.has(iso) ? ', explored' : ''}`} onClick={() => (pick === iso ? (location.hash = hrefOf(iso)) : choose(iso))}>
                 <img src={countryArt(iso)!.landmark} alt="" draggable={false} className="landmark" />
                 {iso === today && <span className="pin-today">Today</span>}
+                {done.has(iso) && iso !== today && (
+                  <svg viewBox="0 0 20 20" aria-hidden="true" className="pin-done">
+                    <circle cx="10" cy="10" r="9" />
+                    <path d="M5.800 10.300l3 3 5.400-6.200" />
+                  </svg>
+                )}
                 <img src={countryArt(iso)!.cover} alt="" draggable={false} className="pin-stamp" />
               </button>
             </li>
@@ -254,10 +261,12 @@ export function Globe({ today, packs }: { today: string; packs: Pack[] }) {
               {pack?.finished ? `${pack.country}: ${pack.points} points` : `${pack?.started ? 'Carry on in' : 'Explore'} ${countryArt(pick)!.name}`}
             </a>
           ) : (
-            <p key={pick ?? ''}>{pick ? `${nameOf(pick)} isn’t open yet. Try a gold one.` : 'Spin the world. Tap a landmark.'}</p>
+            <p key={pick ?? ''} className={pick ? 'told' : ''}>{pick ? `${nameOf(pick)} isn’t open yet. Try a gold one.` : 'Spin to explore'}</p>
           )}
         </div>
       </div>
+      <img src={`${import.meta.env.BASE_URL}art/home/cloud-left.webp`} alt="" className="cloud left" />
+      <img src={`${import.meta.env.BASE_URL}art/home/cloud-right.webp`} alt="" className="cloud right" />
     </div>
   );
 }

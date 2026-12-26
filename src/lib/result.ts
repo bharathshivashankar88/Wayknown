@@ -3,7 +3,7 @@ import { DEMO } from './brand';
 
 const ordinal = (n: number) => `${n}${n % 100 > 10 && n % 100 < 14 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th')}`;
 
-const INK = { winner: '#c4200c', gold: '#9a6a08', silver: '#5d6973', bronze: '#96501f', explorer: '#0b2540', place: '#0b2540' };
+const INK = { winner: '#c4200c', gold: '#9a6a08', silver: '#5d6973', bronze: '#96501f', explorer: '#102b40', place: '#102b40' };
 const TOP = { gold: 'Top 10%', silver: 'Top 25%', bronze: 'Top 50%' };
 
 /** What a result says, in the same words everywhere: big line, small line, ink. */

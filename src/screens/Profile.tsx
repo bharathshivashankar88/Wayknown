@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 
-import { Button, Page, Rule } from '../components/ui';
+import { Button, Page, Rule, Emblem } from '../components/ui';
 import { deleteAccount, getAccount, newName, overLimit, setHome, type Account } from '../lib/api';
 import { trouble } from '../lib/returning';
 
@@ -84,7 +84,8 @@ export function Profile() {
             <div className="border-2 border-teal px-4 pt-4 pb-3.5">
               <p className="text-[15px] text-navy-soft">You travel as</p>
               <div className="flex items-start justify-between gap-3">
-                <h2 className="font-serif text-[clamp(25px,7.4vw,34px)] leading-[1.1] font-bold">{me.name.replace(/ (\d+)$/, '\u00a0$1')}</h2>
+                <Emblem name={me.name} className="w-16 shrink-0" />
+                <h2 className="min-w-0 flex-1 font-serif text-[clamp(23px,6.6vw,34px)] leading-[1.1] font-bold">{me.name.replace(/ (\d+)$/, '\u00a0$1')}</h2>
                 <button type="button" onClick={rename} disabled={busy} className="min-h-11 shrink-0 rounded-full border-2 border-navy px-4 text-[15px] font-bold disabled:opacity-50">
                   Change
                 </button>

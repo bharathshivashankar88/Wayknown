@@ -7,7 +7,7 @@ const left = () => {
 };
 
 /** Time left until midnight in India, when the next questions open. */
-export function Countdown({ className = '' }: { className?: string }) {
+export function Countdown({ className = '', short }: { className?: string; short?: boolean }) {
   const [min, setMin] = useState(left);
   useEffect(() => {
     const t = setInterval(() => setMin(left()), 20_000);
@@ -15,9 +15,10 @@ export function Countdown({ className = '' }: { className?: string }) {
   }, []);
   const h = Math.floor(min / 60);
   return (
-    <span className={`tabular-nums ${className}`}>
-      {h > 0 && `${h} h `}
-      {min % 60} min
+    <span className={`whitespace-nowrap tabular-nums ${className}`}>
+      {h > 0 && (short ? `${h}h ` : `${h} h `)}
+      {min % 60}
+      {short ? 'm' : ' min'}
     </span>
   );
 }

@@ -58,7 +58,7 @@ export function WorldStamp({ world, been }: { world: World; been: Country[] }) {
         <svg viewBox={`-24 -92 ${w + 48} ${h + 150}`} role="img" aria-label={`World map with ${been.length} countries visited`} className="block w-full">
           <defs>
             <pattern id="sea" width="44" height="14" patternUnits="userSpaceOnUse">
-              <path d="M0 7q11-7 22 0t22 0" fill="none" stroke="#0c5a56" strokeWidth="0.9" opacity="0.3" />
+              <path d="M0 7q11-7 22 0t22 0" fill="none" stroke="#126d70" strokeWidth="0.9" opacity="0.3" />
             </pattern>
             <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
               <path d="M0 0v5" stroke="#6b4a24" strokeWidth="0.7" opacity="0.28" />
@@ -85,7 +85,7 @@ export function WorldStamp({ world, been }: { world: World; been: Country[] }) {
                 <circle key={c.iso} cx={c.x} cy={c.y} r="6.5" fill={INK[c.continent]} strokeWidth="1.6" />
               ))}
           </g>
-          <g fill="none" stroke="#0c5a56">
+          <g fill="none" stroke="#126d70">
             <rect x="-21" y="-89" width={w + 42} height={h + 144} strokeWidth="5" />
             <rect x="-11" y="-79" width={w + 22} height={h + 124} strokeWidth="1.8" />
           </g>
@@ -97,8 +97,8 @@ export function WorldStamp({ world, been }: { world: World; been: Country[] }) {
           ].map(([x, y], i) => (
             <Rosette key={i} x={x + (x < 0 ? 26 : -26)} y={y + (y < 0 ? 26 : -26)} />
           ))}
-          <path d={`M${w / 2 - 168} -88h336l24 28-24 28h-336l-24-28z`} fill="#fae9cb" stroke="#0c5a56" strokeWidth="3" />
-          <text x={w / 2} y="-46" textAnchor="middle" fontSize="38" fontWeight="700" fill="#0b2540" className="font-serif">
+          <path d={`M${w / 2 - 168} -88h336l24 28-24 28h-336l-24-28z`} fill="#fae9cb" stroke="#126d70" strokeWidth="3" />
+          <text x={w / 2} y="-46" textAnchor="middle" fontSize="38" fontWeight="700" fill="#102b40" className="font-serif">
             Places I’ve been
           </text>
         </svg>
@@ -109,11 +109,11 @@ export function WorldStamp({ world, been }: { world: World; been: Country[] }) {
 
 const Rosette = ({ x, y }: { x: number; y: number }) => (
   <g transform={`translate(${x} ${y})`}>
-    <circle r="22" fill="#0c5a56" />
+    <circle r="22" fill="#126d70" />
     {[0, 72, 144, 216, 288].map((a) => (
       <ellipse key={a} cy="-10" rx="7" ry="9" fill="#fae9cb" transform={`rotate(${a})`} />
     ))}
-    <circle r="4" fill="#0c5a56" />
+    <circle r="4" fill="#126d70" />
   </g>
 );
 
@@ -131,6 +131,49 @@ export function CountryStamp({ c }: { c: Country }) {
         </p>
       </div>
     </div>
+  );
+}
+
+/** One entry in the passport: the country's true outline in the ink of a border officer's stamp. */
+export function InkStamp({ c, n }: { c: Country; n: number }) {
+  const shape = (['rect', 'circle', 'oval', 'circle', 'rect', 'circle'] as const)[n % 6];
+  const ink = n % 2 ? '#1f3f66' : '#b8301d';
+  const words = c.name.split(' ');
+  // long names take two lines, split where they are most even
+  const lines =
+    c.name.length > 13 && words.length > 1
+      ? words.slice(1).reduce(
+          (best, _, i) => {
+            const pair = [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')];
+            return Math.max(...pair.map((l) => l.length)) < Math.max(...best.map((l) => l.length)) ? pair : best;
+          },
+          [c.name],
+        )
+      : [c.name];
+  const size = Math.min(13.5, (shape === 'rect' ? 86 : 74) / (Math.max(...lines.map((l) => l.length)) * 0.56));
+  const id = `h${c.iso}`;
+  const edge = (r: number, dash?: string) => {
+    const p = { fill: 'none', strokeWidth: dash ? 0.9 : 2.1, strokeDasharray: dash };
+    return shape === 'rect' ? <rect x={50 - r} y={55 - r} width={r * 2} height={r * 2 - 10} rx="9" {...p} /> : <ellipse cx="50" cy="50" rx={r} ry={shape === 'oval' ? r - 6 : r} {...p} />;
+  };
+  return (
+    <svg viewBox="0 0 100 100" role="img" aria-label={c.name} className="block w-full mix-blend-multiply" stroke={ink} fill={ink}>
+      <defs>
+        <pattern id={id} width="2.600" height="2.600" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+          <path d="M0 0H2.600" stroke={ink} strokeWidth="1.900" />
+        </pattern>
+      </defs>
+      {edge(48.5)}
+      {edge(44.5, '7 1.4 13 .9 4 1.6')}
+      <g transform={`translate(${shape === 'rect' ? 25 : 27} ${shape === 'rect' ? 15 : 14}) scale(${shape === 'rect' ? 0.5 : 0.46})`}>
+        <path d={c.shape} fill={`url(#${id})`} fillRule="evenodd" strokeWidth="2.200" strokeLinejoin="round" />
+      </g>
+      {lines.map((l, i) => (
+        <text key={l} x="50" y={(shape === 'rect' ? 80 : 76) + (i - (lines.length - 1) / 2) * size * 1.02} textAnchor="middle" fontSize={size} fontWeight="700" stroke="none" className="font-serif">
+          {l}
+        </text>
+      ))}
+    </svg>
   );
 }
 

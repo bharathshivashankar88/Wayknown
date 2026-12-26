@@ -32,7 +32,7 @@ npm run preview    # serve the production build
 src/
   App.tsx            loads today and the passport; hash routes #/ #/play #/play/again #/ranking(/week, /world) #/passport(/been) #/profile #/share(/map, /last) #/today #/c/IN(/play, /share, /share/map)
   index.css          design tokens, layout, perforated paper
-  components/        Board (map grid and stamp row), Book (page-turning passport), Been (visited countries), Globe (the Earth on Home, drawn by lib/earth.ts), Route (plane between the five questions), Crowd (why rare answers score more), ui (buttons, header, tabs, icons)
+  components/        Board (map grid and stamp row), Book (page-turning passport), Been (visited countries), Globe (the Earth on Home, drawn by lib/earth.ts), Route (plane between the five questions), HowToPlay (instructions for new players), ui (buttons, header, tabs, icons)
   screens/           Home, Play, Ranking, Passport, Profile, Share
   lib/
     brand.ts         name, tagline, link

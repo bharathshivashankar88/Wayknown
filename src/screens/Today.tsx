@@ -1,46 +1,72 @@
 import { MapGrid } from '../components/Board';
-import { BrandLine, ButtonLink, Page, TextLink } from '../components/ui';
+import { Countdown } from '../components/Countdown';
+import { ButtonLink, ClockIcon, Heading, Page, TextLink } from '../components/ui';
 import { at, exploredBy, type Daily } from '../lib/api';
-import { countryArt } from '../lib/countries';
+import { countryArt, LEVELS } from '../lib/countries';
+import { COLUMNS, ROWS } from '../lib/grid';
 
 /** A country before its questions: today's, or one of the open ones. */
 export function Today({ daily }: { daily: Daily }) {
   const art = countryArt(daily.country_iso)!;
   const { run } = daily;
+  const done = !!run?.finished;
+  const explored = exploredBy(run);
+  const open = run ? explored.length * COLUMNS : art.teaser.length;
+  const best = Math.max(0, ...(run?.questions.map((q) => q.stamp ?? 0) ?? []));
+  const stamp = art.stamps[Math.max(best, 1) - 1];
 
   return (
     <Page tab={daily.pack ? 'Home' : 'Today'}>
-      <div className="screen" style={{ ['--rest' as string]: run?.finished ? '392px' : '346px' }}>
-        <div className="map-box">
-          <MapGrid art={art} explored={exploredBy(run)} teaser={run ? [] : art.teaser} />
+      <div className="journey">
+        <div className="journey-bar">
+          <span className="font-serif text-[clamp(17px,4.6vw,20px)] font-bold">{daily.pack ? 'Open journey' : 'Today’s journey'}</span>
+          <span className="h-px flex-1 bg-gold" />
+          {daily.pack ? (
+            <span>Any day, once</span>
+          ) : (
+            <span className="flex items-center gap-1.5">
+              <ClockIcon />
+              <span>
+                <Countdown short /> left
+              </span>
+            </span>
+          )}
         </div>
-        <div className="flex flex-col gap-3 min-[860px]:gap-5">
-          <div className="text-center">
-            <BrandLine />
-            <h1 className="font-serif text-[clamp(34px,10vw,42px)] leading-[1.08] font-bold min-[860px]:text-[52px]">{run?.finished ? `${daily.country} explored` : `Explore ${daily.country}`}</h1>
-            <p className="mt-1 text-[clamp(16px,4.3vw,18px)] text-balance min-[860px]:text-[20px]">
-              {run?.finished ? `${run.score} of ${daily.questions} right, ${run.points} points` : `The map has lost its colours. ${daily.questions} answers bring them back.`}
-            </p>
+        <div className="journey-title">
+          <Heading>{done ? `${daily.country} explored` : `Explore ${daily.country}`}</Heading>
+          <p className="text-[clamp(16px,4.6vw,20px)] text-navy-soft">{done ? `${run.score} of ${daily.questions} right, ${run.points} points` : 'Bring the map back to life.'}</p>
+        </div>
+        <div className="journey-map">
+          <div className="map-box">
+            <MapGrid art={art} explored={explored} teaser={run ? [] : art.teaser} />
           </div>
-          {run?.finished ? (
+          <p className="ruled">
+            {open} of {COLUMNS * ROWS} tiles revealed
+          </p>
+        </div>
+        <div className="journey-go">
+          <div className="frame collect">
+            <div>
+              <p className="font-serif text-[clamp(20px,5.8vw,26px)] leading-tight font-bold">{best ? `${LEVELS[best - 1].name} stamp` : 'Collect a stamp'}</p>
+              <p className="text-[16px] text-navy-soft">{best ? stamp.name : 'Common to Legendary'}</p>
+            </div>
+            <img src={stamp.small} alt="" className="collect-stamp" />
+          </div>
+          {done ? (
             <>
-              <ButtonLink href={at(daily, 'share')}>Share your stamp</ButtonLink>
-              {daily.pack ? (
-                <TextLink href="#/ranking/world" className="-my-1.5">
-                  See the World ranking
-                </TextLink>
-              ) : (
-                <TextLink href="#/play/again" className="-my-1.5">
-                  Play again for fun
-                </TextLink>
-              )}
+              <ButtonLink href={at(daily, 'share')}>Send a postcard</ButtonLink>
+              <TextLink href={daily.pack ? '#/ranking/world' : '#/play/again'}>{daily.pack ? 'See the World ranking' : 'Play again for fun'}</TextLink>
             </>
           ) : (
-            <ButtonLink href={at(daily, 'play')} className="text-[25px]">
-              {run ? 'Carry on' : daily.pack ? 'Start' : 'Play today'}
-            </ButtonLink>
+            <>
+              <ButtonLink href={at(daily, 'play')} className="text-[25px]">
+                {run ? 'Carry on' : daily.pack ? 'Start' : 'Play today'}
+              </ButtonLink>
+              <p className="text-center text-[16px] text-navy-soft">
+                {daily.questions} questions · 2 tries each
+              </p>
+            </>
           )}
-          {daily.pack && !run && <p className="text-center text-[16px] text-navy-soft">You can play each open country once. It counts for your passport and the World ranking.</p>}
         </div>
       </div>
     </Page>

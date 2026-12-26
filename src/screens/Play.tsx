@@ -7,6 +7,7 @@ import { BrandLine, Button, ButtonLink, Page, TextLink } from '../components/ui'
 import { answerDaily, at, exploredBy, getPackResult, getPacks, getRankings, openQuestion, overLimit, stampsOf, startDaily, startPack, type Daily, type Pack, type Reply, type Run } from '../lib/api';
 import { CLOTH, countryArt, LEVELS, type CountryArt } from '../lib/countries';
 import { flyTo } from '../lib/fly';
+import { calm } from '../lib/seen';
 
 type Props = { daily: Daily; practice: boolean; onRun: (run: Run) => void };
 
@@ -121,7 +122,7 @@ export function Play({ daily, practice, onRun }: Props) {
           ) : finished ? (
             <Finished daily={daily} run={run!} />
           ) : settled ? (
-            <Result reply={reply!} art={art}>
+            <Result reply={reply!} art={art} kept={!practice}>
               <Button ref={next} onClick={carryOn}>
                 Continue
               </Button>
@@ -195,7 +196,7 @@ function said(r: Reply): string {
   return r.estimated ? `We expect ${many.charAt(0).toLowerCase() + many.slice(1)} of travellers to say this.` : `${many} of travellers say this.`;
 }
 
-function Result({ reply, art, children }: { reply: Reply; art: CountryArt; children: React.ReactNode }) {
+function Result({ reply, art, kept, children }: { reply: Reply; art: CountryArt; kept: boolean; children: React.ReactNode }) {
   if (reply.status === 'missed') {
     return (
       <div className="arrives text-center" aria-live="polite">
@@ -208,31 +209,87 @@ function Result({ reply, art, children }: { reply: Reply; art: CountryArt; child
     );
   }
   const level = LEVELS[reply.stamp! - 1];
-  const stamp = art.stamps[reply.stamp! - 1];
   return (
     <div>
-      <div className="mb-[clamp(10px,2dvh,20px)] flex items-center gap-5" aria-live="polite">
-        <img
-          data-won
-          src={stamp.src}
-          alt={`${stamp.name} stamp`}
-          className="lands h-[clamp(130px,23dvh,240px)] w-auto shrink-0 -rotate-2 drop-shadow-[0_6px_8px_rgba(70,45,10,0.35)]"
-          style={{ aspectRatio: '560 / 1130' }}
-        />
-        <div className="arrives min-w-0">
-          <p className="text-[17px] font-bold" style={{ color: level.colour }}>
+      <div className="booked" aria-live="polite">
+        <Ceremony stamp={art.stamps[reply.stamp! - 1]} country={art.name} ink={level.colour} />
+        <div className="arrives min-w-0 flex-1">
+          <p className="text-[17px] leading-tight font-bold" style={{ color: level.colour }}>
             {level.name} stamp, +{reply.points}
           </p>
-          <h2 className="font-serif text-[clamp(28px,8vw,36px)] leading-[1.1] font-bold break-words">{reply.answer}</h2>
-          <p className="mt-1.5 text-[17px] leading-snug">{said(reply)}</p>
-          {(reply.slow || reply.second_try) && (
-            <p className="mt-1 text-[15px] text-navy-soft">
+          <h2 className="font-serif text-[clamp(24px,7vw,34px)] leading-[1.08] font-bold break-words">{reply.answer}</h2>
+          <p className="mt-1 text-[16px] leading-snug">{said(reply)}</p>
+          {reply.slow || reply.second_try ? (
+            <p className="mt-1 text-[15px] leading-snug text-navy-soft">
               {reply.slow ? 'After 20 seconds every stamp is Common.' : ''} {reply.second_try ? 'Second try, half points.' : ''}
             </p>
+          ) : (
+            kept && <p className="mt-1 font-serif text-[16px] text-teal italic">Kept in your passport</p>
           )}
         </div>
       </div>
       {children}
+    </div>
+  );
+}
+
+const TILES = 700; // the four squares of the map turn over first
+const FLIGHT = 1350;
+
+/** The stamp rises out of the map it has just coloured in, then is pressed into the passport and cancelled. */
+function Ceremony({ stamp, country, ink }: { stamp: CountryArt['stamps'][number]; country: string; ink: string }) {
+  const img = useRef<HTMLImageElement>(null);
+  const [day] = useState(() => new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }));
+  const [state, setState] = useState<'waiting' | 'flying' | 'pressed'>(calm() ? 'pressed' : 'waiting');
+  useEffect(() => {
+    if (state !== 'waiting') return;
+    // measured only now: on phones the keyboard has closed and everything has moved
+    const t = setTimeout(() => {
+      const map = document.querySelector('.map-grid')?.getBoundingClientRect();
+      const to = img.current!.getBoundingClientRect();
+      if (!map) return setState('pressed');
+      setState('flying');
+      const x = map.left + map.width / 2 - (to.left + to.width / 2);
+      const y = map.top + map.height / 2 - (to.top + to.height / 2);
+      const big = Math.max(1.15, (map.height * 0.92) / to.height);
+      const over = (scale: number, turn: number) => `translate(${x}px, ${y}px) scale(${scale}) rotate(${turn}deg)`;
+      img.current!
+        .animate(
+          [
+            { transform: over(big * 0.4, -14), opacity: 0, easing: 'cubic-bezier(.2,1.4,.4,1)' },
+            { transform: over(big, 3), opacity: 1, offset: 0.27, easing: 'ease-in-out' },
+            { transform: over(big * 1.03, 1), offset: 0.55, easing: 'cubic-bezier(.5,0,.6,1)' },
+            { transform: `translate(${x * 0.12}px, ${y * 0.12 - 14}px) scale(1.3) rotate(-7deg)`, offset: 0.87, easing: 'cubic-bezier(.6,0,1,.6)' },
+            { transform: 'none' },
+          ],
+          { duration: FLIGHT },
+        )
+        .finished.then(() => {
+          navigator.vibrate?.(14);
+          setState('pressed');
+        })
+        .catch(() => {});
+    }, TILES);
+    return () => clearTimeout(t);
+    // only once: the next states follow from this one
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <div className={`booked-slot ${state}`}>
+      <img ref={img} data-won src={stamp.src} alt={`${stamp.name} stamp`} className="booked-stamp" />
+      {state === 'pressed' && (
+        <svg viewBox="0 0 120 80" aria-hidden="true" className="booked-mark" stroke={ink} fill="none">
+          <circle cx="40" cy="40" r="37" strokeWidth="3" fill="#fffdfa" fillOpacity="0.86" />
+          <circle cx="40" cy="40" r="28" strokeWidth="1.500" />
+          <path d="M80 24q10-7 20 0t20 0M80 36q10-7 20 0t20 0M80 48q10-7 20 0t20 0M80 60q10-7 20 0t20 0" strokeWidth="2.500" />
+          <text x="40" y="38" textAnchor="middle" fontSize={country.length > 5 ? 13 : 15} fontWeight="700" fill={ink} stroke="none" className="font-serif">
+            {country}
+          </text>
+          <text x="40" y="52" textAnchor="middle" fontSize="10.500" fontWeight="700" fill={ink} stroke="none">
+            {day}
+          </text>
+        </svg>
+      )}
     </div>
   );
 }
@@ -302,7 +359,7 @@ function Finished({ daily, run }: { daily: Daily; run: Run }) {
         <ButtonLink href="#/">Back to home</ButtonLink>
       ) : (
         <>
-          <ButtonLink href={at(daily, 'share')}>Share your stamp</ButtonLink>
+          <ButtonLink href={at(daily, 'share')}>Send a postcard</ButtonLink>
           <ButtonLink href={next ? `#/c/${next.country_iso}` : '#/ranking/world'} outline>
             {next ? `Next stop: ${next.country}` : 'See the World ranking'}
           </ButtonLink>
