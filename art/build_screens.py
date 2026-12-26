@@ -1,5 +1,5 @@
 """Cuts emblems, laurels, the album's spine and ornaments out of the owner's mockups (26 Dec 2026), and draws the golden globe from real borders.
-Args: visited screen, country screen, ranking screen, borders (geojson), sheet of twenty animals."""
+Args: visited screen, country screen, ranking screen, borders (geojson), sheet of twenty animals, sheet of four animals."""
 import json
 import math
 import sys
@@ -28,31 +28,24 @@ def ink_on_paper(img, box, low=16, high=110):
 
 
 # --- travellers' emblems: all engraved by the owner ---
-for name, cy in {'dolphin': 1118, 'heron': 1235, 'ibex': 1350, 'fox': 1459}.items():
-    c = RANKING[cy - 51 : cy + 51, 280 - 51 : 280 + 51].astype(np.uint8)
-    big = cv2.resize(c, (240, 240), interpolation=cv2.INTER_CUBIC).astype(np.float32)
-    big += (big - cv2.GaussianBlur(big, (0, 0), 1.6)) * 0.7
-    yy, xx = np.mgrid[:240, :240]
-    gray = 255 - big.mean(2)
-    # the ring is not centred to the pixel: find it
-    pts = np.argwhere(gray > 110)
-    (cx, cyy), r = cv2.minEnclosingCircle(pts[:, ::-1].astype(np.float32)[np.hypot(pts[:, 1] - 120, pts[:, 0] - 120) < 121])
-    save(f'emblems/{name}', big, np.clip(min(r, 118) - np.hypot(xx - cx, yy - cyy), 0, 1))
+def cut(path, names, across):
+    """Finds the outer rings on a sheet, reads them row by row, and makes each a true circle."""
+    sheet = np.asarray(Image.open(path).convert('RGB')).astype(np.uint8)
+    ink = (sheet.astype(int).sum(2) < 520).astype(np.uint8)
+    rings = [b for b in map(cv2.boundingRect, cv2.findContours(ink, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0]) if b[2] > 200]
+    assert len(rings) == len(names), len(rings)
+    rings.sort(key=lambda b: b[1])
+    rows = [sorted(rings[n : n + across]) for n in range(0, len(rings), across)]
+    size = 480
+    yy, xx = np.mgrid[:size, :size] - (size - 1) / 2
+    for name, (x, y, w, h) in zip(names, sum(rows, [])):
+        fit = np.float32([[size / w, 0, -x * size / w], [0, size / h, -y * size / h]])
+        big = cv2.warpAffine(sheet, fit, (size, size), flags=cv2.INTER_AREA if w > size else cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+        save(f'emblems/{name}', big.astype(np.float32), np.clip(size / 2 - 1.5 - np.hypot(xx, yy), 0, 1), (320, 320))
 
-# the other twenty, from the owner's sheet: five across, four down
-SHEET = np.asarray(Image.open(sys.argv[5]).convert('RGB')).astype(np.uint8)
-NAMES = 'albatross camel condor crane falcon gecko kingfisher koala lynx otter panda pelican puffin quokka swallow tern tiger toucan turtle whale'.split()
-ink = (SHEET.astype(int).sum(2) < 520).astype(np.uint8)
-holes = cv2.findContours(ink, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0]
-rings = [cv2.minEnclosingCircle(c) for c in holes if cv2.boundingRect(c)[2] > 200]
-assert len(rings) == 20, len(rings)
-rings.sort(key=lambda r: (round((r[0][1] - 136) / 254), r[0][0]))
-for name, ((cx, cy), r) in zip(NAMES, rings):
-    S = 480
-    k = (S / 2 - 1) / r
-    big = cv2.warpAffine(SHEET, np.float32([[k, 0, S / 2 - cx * k], [0, k, S / 2 - cy * k]]), (S, S), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
-    yy, xx = np.mgrid[:S, :S]
-    save(f'emblems/{name}', big.astype(np.float32), np.clip(S / 2 - 1.5 - np.hypot(xx - S / 2 + 0.5, yy - S / 2 + 0.5), 0, 1), (320, 320))
+
+cut(sys.argv[5], 'albatross camel condor crane falcon gecko kingfisher koala lynx otter panda pelican puffin quokka swallow tern tiger toucan turtle whale'.split(), 5)
+cut(sys.argv[6], 'dolphin fox heron ibex'.split(), 4)
 
 # --- laurels, album spine, rosette, ink stamp ---
 for i, cy in enumerate((1116, 1233, 1348)):
