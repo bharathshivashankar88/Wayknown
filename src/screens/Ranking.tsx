@@ -123,7 +123,7 @@ function Row({ row }: { row: RankRow }) {
       <span className="traveller-rank">{row.rank <= 3 ? <img src={`${LAUREL}${row.rank}.webp`} alt={`${row.rank}`} /> : row.rank}</span>
       <Emblem name={row.name} />
       <span className="min-w-0 flex-1 leading-tight">
-        <span className="whitespace-nowrap">{row.name}</span>
+        {row.name.replace(/ (\d+)$/, '\u00a0$1')}
         {row.me && <span className="you-tag">You</span>}
       </span>
       <span className="traveller-points">

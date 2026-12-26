@@ -32,7 +32,7 @@ The principle: every screen should make the player feel like a traveller, not so
 - **Palette:** atlas navy #102B40, ivory #FAF3E5, vermilion #CB2919, ocean teal #126D70.
 - **Home order:** globe, today's journey, countries. The instructions stand in between only until the first game; after that they are a closed "How to play" at the bottom.
 - **Ceremony** (`Ceremony` in `screens/Play.tsx`): the four squares turn over, the stamp rises out of the map, flies into the passport page and is cancelled. Continue works at any moment.
-- **Emblems** (`Emblem` in `components/ui.tsx`): `public/art/emblems/<animal>.webp`, 240 px. Dolphin, fox, heron and ibex are the owner's engravings; the others stand in until theirs are painted. Kingfisher, lynx, puffin, quokka, swallow and tern show a compass.
+- **Emblems** (`Emblem` in `components/ui.tsx`): `public/art/emblems/<animal>.webp`, one of the owner's engravings for each of the 24 animals in `private.random_name()`. A compass stands in for any other name. A new animal needs its engraving first.
 - **Postcard** (`drawPostcard`): map, score, rarest stamp, every stamp of the day, and who sent it. It is what players share first; the stamp alone is at `#/share/stamp`.
 - **Real shapes only:** outlines come from the map data, stamps from `art/build_covers.py`. Mockups are a guide to mood, not geography.
 - Details cut from the mockups: `art/build_home.py`, `art/build_screens.py`.

@@ -4,7 +4,7 @@
  */
 import type { Account, Daily, Pack, DayResult, PassportCountry, Question, RankBoard, RankRow, Rankings, Reply, Run } from './api';
 
-const NAME = 'Amber Kestrel 27';
+const NAME = 'Amber Falcon 27';
 const PLAYERS = 1248;
 const QUESTIONS = ['Name something you would pack for Japan.', 'Name a sound you might hear in Tokyo.', 'Name something worth waking up early for in Japan.', 'Name a gift you would take to a friend in Japan.', 'Name something you would photograph in Japan.'];
 const LEVELS = [2, 1, 4, 3, 5];
@@ -124,7 +124,7 @@ export function answer(fn: string, args: Record<string, unknown> = {}): unknown 
     case 'day_result':
       return result(!!args.p_today);
     case 'new_name':
-      return (name = `${['Amber', 'Indigo', 'Rusty', 'Cloudy', 'Mellow'][games++ % 5]} ${['Kestrel', 'Tapir', 'Heron', 'Lemur', 'Finch'][games % 5]} ${10 + ((games * 37) % 90)}`);
+      return (name = `${['Amber', 'Indigo', 'Rusty', 'Cloudy', 'Mellow'][games++ % 5]} ${['Falcon', 'Quokka', 'Heron', 'Lynx', 'Puffin'][games % 5]} ${10 + ((games * 37) % 90)}`);
     case 'account':
       return { name, home, since: day(143), saved: true, shared: false, email: 'traveller@example.com', days: 34, stamps: 119, visited: visited.length } satisfies Account;
     case 'set_home':

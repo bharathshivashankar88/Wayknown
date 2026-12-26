@@ -1,5 +1,5 @@
 """Cuts emblems, laurels, the album's spine and ornaments out of the owner's mockups (26 Dec 2026), and draws the golden globe from real borders.
-Args: visited screen, country screen, ranking screen, borders (geojson), folder with @iconify/json."""
+Args: visited screen, country screen, ranking screen, borders (geojson), sheet of twenty animals."""
 import json
 import math
 import sys
@@ -7,10 +7,8 @@ import sys
 import cv2
 import numpy as np
 from PIL import Image
-from playwright.sync_api import sync_playwright
 
 VISITED, COUNTRY, RANKING = [np.asarray(Image.open(p).convert('RGB')).astype(np.float32) for p in sys.argv[1:4]]
-TEAL = '#1b5a5c'
 
 
 def save(path, rgb, alpha, size=None):
@@ -29,7 +27,7 @@ def ink_on_paper(img, box, low=16, high=110):
     return np.where(a[..., None] > 0.03, (c - paper * (1 - a[..., None])) / np.maximum(a[..., None], 0.03), c), a
 
 
-# --- travellers' emblems: four of the owner's engravings, the others from free icons on the same medallion ---
+# --- travellers' emblems: all engraved by the owner ---
 for name, cy in {'dolphin': 1118, 'heron': 1235, 'ibex': 1350, 'fox': 1459}.items():
     c = RANKING[cy - 51 : cy + 51, 280 - 51 : 280 + 51].astype(np.uint8)
     big = cv2.resize(c, (240, 240), interpolation=cv2.INTER_CUBIC).astype(np.float32)
@@ -41,39 +39,20 @@ for name, cy in {'dolphin': 1118, 'heron': 1235, 'ibex': 1350, 'fox': 1459}.item
     (cx, cyy), r = cv2.minEnclosingCircle(pts[:, ::-1].astype(np.float32)[np.hypot(pts[:, 1] - 120, pts[:, 0] - 120) < 121])
     save(f'emblems/{name}', big, np.clip(min(r, 118) - np.hypot(xx - cx, yy - cyy), 0, 1))
 
-ICONS = {
-    'albatross': 'game-icons:seagull', 'camel': 'game-icons:camel', 'condor': 'game-icons:vulture', 'crane': 'game-icons:heron',
-    'falcon': 'game-icons:egyptian-bird', 'gecko': 'game-icons:gecko', 'koala': 'game-icons:koala', 'panda': 'game-icons:panda',
-    'pelican': 'game-icons:eating-pelican', 'tiger': 'game-icons:tiger-head', 'toucan': 'game-icons:toucan', 'turtle': 'game-icons:sea-turtle',
-    'whale': 'game-icons:sperm-whale', 'otter': 'fa6-solid:otter',
-}
-ROSE = ''.join(f'<path transform="rotate({a} 50 50)" d="M50 {t}L{50+w} 50H{50-w}Z" opacity="{o}"/>' for a, t, w, o in [(45, 27, 5, .55), (135, 27, 5, .55), (225, 27, 5, .55), (315, 27, 5, .55), (0, 14, 6.5, 1), (90, 14, 6.5, 1), (180, 14, 6.5, 1), (270, 14, 6.5, 1)]) + '<circle cx="50" cy="50" r="24" fill="none" stroke="#1b5a5c"/>'
-sets = {}
-
-
-def drawing(ref):
-    a, b = ref.split(':')
-    d = sets.setdefault(a, json.load(open(f'{sys.argv[5]}/{a}.json')))
-    i = d['icons'][b]
-    w, h = i.get('width', d.get('width', 16)), i.get('height', d.get('height', 16))
-    s = 66 / max(w, h)
-    return f'<g transform="translate({50 - w * s / 2} {50 - h * s / 2}) scale({s})">{i["body"]}</g>'
-
-
-def medallion(body):
-    sky = ''.join(f'<path d="M{50 - x} {y}H{50 + x}" stroke-dasharray="{9 + y % 7} {2 + y % 3}"/>' for y in range(9, 92, 3) for x in [math.sqrt(max(0, 42**2 - (y - 50) ** 2))])
-    cut = ''.join(f'<path d="M{x} 0L{x - 40} 100"/>' for x in range(0, 142, 3))
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="240" height="240" color="{TEAL}"><circle cx="50" cy="50" r="48" fill="#f7e9c9" stroke="{TEAL}" stroke-width="2.6"/><g stroke="{TEAL}" stroke-width=".45" opacity=".4">{sky}</g><circle cx="50" cy="50" r="44.300" fill="none" stroke="{TEAL}" stroke-width=".8"/><mask id="m"><g color="#fff" fill="#fff">{body}</g></mask><g stroke="#f7e9c9" stroke-width="3" stroke-linejoin="round" color="#f7e9c9" fill="#f7e9c9">{body}</g><g fill="{TEAL}">{body}</g><g mask="url(#m)" stroke="#f7e9c9" stroke-width=".55" opacity=".5">{cut}</g></svg>'''
-
-
-with sync_playwright() as p:
-    b = p.chromium.launch()
-    g = b.new_page(viewport={'width': 240, 'height': 240}, device_scale_factor=2)
-    for name, body in {**{k: drawing(v) for k, v in ICONS.items()}, 'compass': ROSE}.items():
-        g.set_content(f'<body style="margin:0;background:transparent">{medallion(body)}')
-        g.screenshot(path='/tmp/e.png', omit_background=True)
-        Image.open('/tmp/e.png').resize((240, 240), Image.LANCZOS).save(f'public/art/emblems/{name}.webp', quality=88)
-    b.close()
+# the other twenty, from the owner's sheet: five across, four down
+SHEET = np.asarray(Image.open(sys.argv[5]).convert('RGB')).astype(np.uint8)
+NAMES = 'albatross camel condor crane falcon gecko kingfisher koala lynx otter panda pelican puffin quokka swallow tern tiger toucan turtle whale'.split()
+ink = (SHEET.astype(int).sum(2) < 520).astype(np.uint8)
+holes = cv2.findContours(ink, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0]
+rings = [cv2.minEnclosingCircle(c) for c in holes if cv2.boundingRect(c)[2] > 200]
+assert len(rings) == 20, len(rings)
+rings.sort(key=lambda r: (round((r[0][1] - 136) / 254), r[0][0]))
+for name, ((cx, cy), r) in zip(NAMES, rings):
+    S = 480
+    k = (S / 2 - 1) / r
+    big = cv2.warpAffine(SHEET, np.float32([[k, 0, S / 2 - cx * k], [0, k, S / 2 - cy * k]]), (S, S), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+    yy, xx = np.mgrid[:S, :S]
+    save(f'emblems/{name}', big.astype(np.float32), np.clip(S / 2 - 1.5 - np.hypot(xx - S / 2 + 0.5, yy - S / 2 + 0.5), 0, 1), (320, 320))
 
 # --- laurels, album spine, rosette, ink stamp ---
 for i, cy in enumerate((1116, 1233, 1348)):

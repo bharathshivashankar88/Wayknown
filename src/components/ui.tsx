@@ -149,8 +149,8 @@ const Flourish = () => (
   </svg>
 );
 
-const ANIMALS = 'albatross camel condor crane dolphin falcon fox gecko heron ibex koala otter panda pelican tiger toucan turtle whale'.split(' ');
-/** Every traveller's animal, engraved. Animals not drawn yet carry a compass. */
+const ANIMALS = 'albatross camel condor crane dolphin falcon fox gecko heron ibex kingfisher koala lynx otter panda pelican puffin quokka swallow tern tiger toucan turtle whale'.split(' ');
+/** Every traveller's animal, engraved. A name without a known animal carries a compass. */
 export const emblemOf = (name: string) => {
   const animal = name.split(' ').at(-2)?.toLowerCase() ?? '';
   return `${import.meta.env.BASE_URL}art/emblems/${ANIMALS.includes(animal) ? animal : 'compass'}.webp`;
