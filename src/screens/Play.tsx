@@ -7,6 +7,7 @@ import { Tomorrow, Trail } from '../components/Trail';
 import { Versus } from '../components/Versus';
 import { BrandLine, Button, ButtonLink, Page, TextLink } from '../components/ui';
 import { acceptDare, answerDaily, at, exploredBy, getPackResult, getPacks, getRankings, getTrail, openQuestion, overLimit, stampsInOrder, stampsOf, startDaily, startPack, type Daily, type Dare, type Pack, type Reply, type Run, type Trail as Walk } from '../lib/api';
+import { Stars } from '../components/Stars';
 import { CLOTH, countryArt, LEVELS, type CountryArt } from '../lib/countries';
 import { flyTo } from '../lib/fly';
 import { useInstall } from '../lib/install';
@@ -126,7 +127,7 @@ export function Play({ daily, practice, onRun, dare, onMet }: Props) {
           ) : finished ? (
             <Finished daily={daily} run={run!} dare={practice ? null : dare} onMet={onMet} />
           ) : settled ? (
-            <Result reply={reply!} art={art} kept={!practice}>
+            <Result reply={reply!} art={art}>
               <Button ref={next} onClick={carryOn}>
                 Continue
               </Button>
@@ -201,7 +202,7 @@ function said(r: Reply): string {
   return r.estimated ? `We expect ${many.charAt(0).toLowerCase() + many.slice(1)} of travellers to say this.` : `${many} of travellers say this.`;
 }
 
-function Result({ reply, art, kept, children }: { reply: Reply; art: CountryArt; kept: boolean; children: React.ReactNode }) {
+function Result({ reply, art, children }: { reply: Reply; art: CountryArt; children: React.ReactNode }) {
   if (reply.status === 'missed') {
     return (
       <div className="arrives text-center" aria-live="polite">
@@ -216,11 +217,13 @@ function Result({ reply, art, kept, children }: { reply: Reply; art: CountryArt;
   const level = LEVELS[reply.stamp! - 1];
   return (
     <div>
-      <div className="booked" aria-live="polite">
+      <div className={`booked level-${reply.stamp}`} style={{ ['--ink' as string]: level.colour }} aria-live="polite">
         <Ceremony stamp={art.stamps[reply.stamp! - 1]} country={art.name} ink={level.colour} />
         <div className="arrives min-w-0 flex-1">
+          <Stars level={reply.stamp!} all className="earned" />
           <p className="text-[17px] leading-tight font-bold" style={{ color: level.colour }}>
-            {level.name} stamp, +{reply.points}
+            {level.name}, +{reply.points}
+            <span className="sr-only"> points, level {reply.stamp} of 5</span>
           </p>
           <h2 className="font-serif text-[clamp(24px,7vw,34px)] leading-[1.08] font-bold break-words">{reply.answer}</h2>
           <p className="mt-1 text-[16px] leading-snug">{said(reply)}</p>
@@ -229,7 +232,9 @@ function Result({ reply, art, kept, children }: { reply: Reply; art: CountryArt;
               {reply.slow ? 'After 20 seconds every stamp is Common.' : ''} {reply.second_try ? 'Second try, half points.' : ''}
             </p>
           ) : (
-            kept && <p className="mt-1 font-serif text-[16px] text-teal italic">Kept in your passport</p>
+            <p className="mt-1 font-serif text-[16px] leading-snug font-semibold italic" style={{ color: level.colour }}>
+              {level.verdict}
+            </p>
           )}
         </div>
       </div>

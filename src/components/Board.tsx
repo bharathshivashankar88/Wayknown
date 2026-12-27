@@ -1,4 +1,5 @@
 import { INKS, LEVELS, type CountryArt } from '../lib/countries';
+import { Stars } from './Stars';
 import { COLUMNS, ROWS, squaresOf } from '../lib/grid';
 
 /** The country under a grid of faded squares. Every right answer opens four of them. */
@@ -52,6 +53,9 @@ export function StampRow({ art, counts }: { art: CountryArt; counts: number[] })
               <img src={s.scene} alt={`${LEVELS[i].name}: ${s.name}, you have ${counts[i]}`} className="size-full rounded-[3px]" />
             </div>
           )}
+          <span className={`slot-stars ${counts[i] ? '' : 'empty'}`} style={{ ['--ink' as string]: INKS[i] }}>
+            <Stars level={i + 1} />
+          </span>
           <Count n={counts[i]} />
         </li>
       ))}

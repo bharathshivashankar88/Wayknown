@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { countryArt, LEVELS, type CountryArt } from '../lib/countries';
 import { useSeen } from '../lib/seen';
 import { MapGrid } from './Board';
+import { Stars } from './Stars';
 
 const home = `${import.meta.env.BASE_URL}art/home`;
 
@@ -87,6 +88,7 @@ export function HowToPlay({ art }: { art: CountryArt }) {
                   <td>
                     <span className="chip perforated" style={{ ['--tile' as string]: LEVELS[level].colour, ['--paper' as string]: `url(${countryArt('JP')!.stamps[level].paper})` }}>
                       {LEVELS[level].name}
+                      <Stars level={level + 1} />
                     </span>
                   </td>
                   <td>{(level + 1) * 10}</td>
