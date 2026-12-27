@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
 
 import { Squares } from '../components/Squares';
+import { Face, Marks, record } from '../components/Traveller';
 import { Versus } from '../components/Versus';
-import { ButtonLink, Emblem, Page } from '../components/ui';
+import { ButtonLink, Page } from '../components/ui';
 import { acceptDare, stampsInOrder, type Daily, type Dare } from '../lib/api';
 import { countryArt } from '../lib/countries';
 
@@ -24,15 +25,19 @@ export function Dared({ dare, daily, pack, onMet }: { dare: Dare; daily: Daily; 
       <div className="ticket dared-card">
         {met ? (
           <>
-            <Versus dare={dare} points={run.points} stamps={stampsInOrder(run)} name="" />
+            <Versus dare={dare} points={run.points} stamps={stampsInOrder(run)} />
             <ButtonLink href="#/" className="mt-4">
               Explore more countries
             </ButtonLink>
           </>
         ) : (
           <>
-            <Emblem name={dare.name} className="mx-auto w-[min(34vw,18dvh,150px)]" />
-            <p className="mt-2 font-serif text-[clamp(21px,6vw,27px)] leading-tight font-bold">{dare.name}</p>
+            <Face who={dare} className="mx-auto w-[min(34vw,18dvh,150px)]" />
+            <p className="mt-2 font-serif text-[clamp(21px,6vw,27px)] leading-tight font-bold">
+              {dare.name}
+              <Marks who={dare} />
+            </p>
+            {record(dare) && <p className="text-[15px] text-navy-soft">{record(dare)}</p>}
             {dare.instagram && <p className="text-[17px] font-semibold text-teal">@{dare.instagram}</p>}
             <p className="font-serif text-[18px] text-red italic">{dare.open ? 'dares you to explore' : 'explored'}</p>
             <h1 className="font-serif text-[clamp(40px,12.5vw,60px)] leading-[1.05] font-bold">{dare.country}</h1>

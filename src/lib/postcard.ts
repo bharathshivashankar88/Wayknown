@@ -106,7 +106,7 @@ export async function drawPostcard(art: CountryArt, day: { explored: number[]; c
     load(art.colour),
     load(art.faded),
     load(best ? art.stamps[best - 1].src : art.none),
-    load(emblemOf(r.name)),
+    load(emblemOf(r.crest)),
     Promise.all(art.stamps.map((s) => load(s.scene))),
     fonts(),
   ]);

@@ -4,7 +4,8 @@ import { Countdown } from '../components/Countdown';
 import { Globe } from '../components/Globe';
 import { HowToPlay, Title } from '../components/HowToPlay';
 import { Tomorrow, Trail } from '../components/Trail';
-import { ButtonLink, Emblem, Page } from '../components/ui';
+import { Face } from '../components/Traveller';
+import { ButtonLink, Page } from '../components/ui';
 import { getDayResult, getPacks, getTrail, type Daily, type Dare, type DayResult, type Pack, type PassportCountry, type Trail as Walk } from '../lib/api';
 import { countryArt, playable } from '../lib/countries';
 import { describe, isNew } from '../lib/result';
@@ -70,7 +71,7 @@ export function Home({ daily, passport, dare }: { daily: Daily; passport: Passpo
 
       {dare && dare.open && !(dare.pack ? packs.find((p) => p.country_iso === dare.country_iso)?.finished : daily.run?.finished) && (
         <a href={`#/d/${dare.code}`} className="waiting">
-          <Emblem name={dare.name} className="w-14 shrink-0" />
+          <Face who={dare} className="w-14 shrink-0" />
           <span>
             <span className="block font-serif text-[20px] leading-tight font-bold">{dare.name} dares you</span>
             <span className="block text-[16px]">

@@ -1733,6 +1733,60 @@ body:has(.flag, .wrapping) {
   }
 }
 
+/* A traveller's name, flag, tick and face */
+.marks {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 6px;
+  white-space: nowrap;
+  vertical-align: -0.06em;
+}
+.marks:empty {
+  display: none;
+}
+.flag-mark {
+  width: auto;
+  height: 0.72em;
+  min-height: 12px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgb(16 43 64 / 0.25);
+}
+.google-tick {
+  width: 0.85em;
+  min-width: 14px;
+}
+.face-photo {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  aspect-ratio: 1;
+}
+.face-photo > img:first-child {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 2px solid var(--color-stamp);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--color-navy);
+}
+.face-photo > .emblem {
+  position: absolute;
+  right: -8%;
+  bottom: -6%;
+  width: 42%;
+  border-radius: 50%;
+  background: var(--color-page);
+  box-shadow: 0 0 0 1px var(--color-navy);
+}
+.traveller .face-photo {
+  width: 46px;
+  margin-inline: 2px;
+}
+.traveller .face-photo > .emblem {
+  width: 42%;
+}
+
 /* Rarity at a glance: stars, and the rarer the stamp the bigger the moment */
 .stars {
   display: flex;

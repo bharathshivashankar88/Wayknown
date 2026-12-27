@@ -2,9 +2,15 @@
  * The demo, at ?demo: the whole app filled with made-up players, for showing roamly to people.
  * It never talks to the server, nothing here reaches the real ranking, and every page says "Sample data".
  */
-import type { Account, Daily, Dare, Pack, DayResult, PassportCountry, Question, RankBoard, RankRow, Rankings, Reply, Run, Trail } from './api';
+import type { Account, Daily, Dare, Pack, DayResult, Person, PassportCountry, Question, RankBoard, RankRow, Rankings, Reply, Run, Trail } from './api';
 
-const NAME = 'Amber Falcon 27';
+/** Made-up people. The others still travel under their animal's name. */
+const PEOPLE: Record<string, [name: string, home: string]> = { Kingfisher: ['Ananya', 'IN'], Heron: ['Mateo', 'BR'], Camel: ['Layla', 'EG'], Otter: ['Freya', 'NO'], Turtle: ['Kenji', 'JP'], Crane: ['Chloé', 'FR'], Fox: ['Tomás', 'MX'] };
+const person = (called: string, days: number, visited: number): Person => {
+  const crest = called.split(' ')[1];
+  const real = PEOPLE[crest];
+  return { name: real?.[0] ?? called.replace(/ \d+$/, ''), crest, home: real?.[1] ?? null, google: !!real, photo: null, days, visited };
+};
 const PLAYERS = 1248;
 const QUESTIONS = ['Name something you would pack for Japan.', 'Name a sound you might hear in Tokyo.', 'Name something worth waking up early for in Japan.', 'Name a gift you would take to a friend in Japan.', 'Name something you would photograph in Japan.'];
 const LEVELS = [2, 1, 4, 3, 5];
@@ -20,7 +26,9 @@ const BOARDS: Record<RankBoard, Row[]> = {
   world: [['Midnight Crane 12', 930, 6, 52], ['Golden Kingfisher 89', 890, 6, 41], ['Quiet Heron 57', 810, 6, 18], ['Misty Fox 66', 740, 5, 30], ['Lucky Camel 73', 620, 4, 27], ['Coral Turtle 95', 540, 4, 7], ['Roaming Otter 62', 510, 3, 33], ['Velvet Gecko 21', 430, 3, 11], ['Brave Yak 40', 380, 2, 15], ['Silver Lynx 04', 190, 1, 12]],
 };
 
-let name = NAME;
+let name = 'Maya';
+let crest = 'Falcon';
+let chosen = true;
 let home: string | null = 'IN';
 let instagram: string | null = null;
 let run: Run | null = null;
@@ -46,21 +54,21 @@ const mine = () => (run?.finished && !run.practice ? run : null);
 
 function board(which: RankBoard): Rankings {
   const points = which === 'friends' ? 310 + (mine()?.points ?? 0) : which === 'week' ? 340 + (mine()?.points ?? 0) / 10 : which === 'world' ? 210 + Object.values(trips).reduce((a, r) => a + (r.finished ? r.points : 0), 0) : mine()?.points;
-  const rows: RankRow[] = BOARDS[which].map(([n, p, c, v]) => ({ rank: 0, name: n, points: p, countries: c, visited: v }));
+  const rows: RankRow[] = BOARDS[which].map(([n, p, c, v]) => ({ ...person(n, 3 + (p % 41), v), rank: 0, points: p, countries: c }));
   let me: RankRow | null = null;
   if (points !== undefined) {
-    me = { rank: 0, name, points, countries: which === 'world' ? 1 + Object.values(trips).filter((r) => r.finished).length : 1, visited: visited.length, me: true };
+    me = { rank: 0, name, crest, home, google: true, photo: null, days: 34, instagram, points, countries: which === 'world' ? 1 + Object.values(trips).filter((r) => r.finished).length : 1, visited: visited.length, me: true };
     rows.push(me);
   }
   rows.sort((a, b) => b.points - a.points || Number(!!b.me) - Number(!!a.me));
   for (const r of rows) r.rank = rows.findIndex((x) => x.points === r.points) + 1;
-  return { players: which === 'friends' ? rows.length : PLAYERS, name, beat_pct: me ? 99 : null, me, top: rows };
+  return { players: which === 'friends' ? rows.length : PLAYERS, name, crest, chosen, beat_pct: me ? 99 : null, me, top: rows };
 }
 
 function result(today: boolean): DayResult | null {
   const r = mine();
   if (today && !r) return null;
-  const base = { country_iso: 'JP', name, players: PLAYERS };
+  const base = { country_iso: 'JP', name, crest, chosen, players: PLAYERS };
   if (!today) return { ...base, date: day(1), final: true, points: 180, score: 5, rank: 31, beat_pct: 97, stamp: 5, mark: 'gold' };
   const place = board('today').me!.rank;
   return { ...base, date: day(0), final: false, points: r!.points, score: r!.score, rank: place, beat_pct: 99, stamp: Math.max(0, ...r!.questions.map((q) => q.stamp ?? 0)) || null, mark: 'place' };
@@ -119,14 +127,14 @@ export function answer(fn: string, args: Record<string, unknown> = {}): unknown 
     }
     case 'pack_result': {
       const r = trips[String(args.p_iso)];
-      return r?.finished ? ({ country_iso: String(args.p_iso), name, players: 412, date: day(0), final: false, points: r.points, score: r.score, rank: 9, beat_pct: 98, stamp: Math.max(...r.questions.map((q) => q.stamp ?? 0)), mark: 'place' } satisfies DayResult) : null;
+      return r?.finished ? ({ country_iso: String(args.p_iso), name, crest, chosen, players: 412, date: day(0), final: false, points: r.points, score: r.score, rank: 9, beat_pct: 98, stamp: Math.max(...r.questions.map((q) => q.stamp ?? 0)), mark: 'place' } satisfies DayResult) : null;
     }
     case 'trail':
       return { days: mine() ? 12 : 11, best: 19, week: [true, true, true, false, true, true, !!mine()], saved: true, companions: 6, tomorrow: { country_iso: 'IN', country: 'India', theme: 'Open house' } } satisfies Trail;
     case 'dare':
       return 'sample';
     case 'dare_view':
-      return { code: 'sample', name: 'Quiet Heron 57', instagram: null, country_iso: 'JP', country: 'Japan', pack: false, points: 200, score: 5, mine: false, open: true, stamps: [3, 4, 5, 3, 5] } satisfies Dare;
+      return { code: 'sample', ...person('Quiet Heron 57', 12, 18), instagram: null, country_iso: 'JP', country: 'Japan', pack: false, points: 200, score: 5, mine: false, open: true, stamps: [3, 4, 5, 3, 5] } satisfies Dare;
     case 'accept_dare':
       return true;
     case 'rankings':
@@ -134,9 +142,14 @@ export function answer(fn: string, args: Record<string, unknown> = {}): unknown 
     case 'day_result':
       return result(!!args.p_today);
     case 'new_name':
-      return (name = `${['Amber', 'Indigo', 'Rusty', 'Cloudy', 'Mellow'][games++ % 5]} ${['Falcon', 'Quokka', 'Heron', 'Lynx', 'Puffin'][games % 5]} ${10 + ((games * 37) % 90)}`);
+      crest = ['Falcon', 'Quokka', 'Heron', 'Lynx', 'Puffin'][++games % 5];
+      if (!chosen) name = `Amber ${crest}`;
+      return name;
+    case 'set_name':
+      chosen = !!args.p_name;
+      return (name = (args.p_name as string) || `Amber ${crest}`);
     case 'account':
-      return { name, home, instagram, since: day(143), saved: true, shared: false, email: 'traveller@example.com', days: 34, stamps: 119, visited: visited.length } satisfies Account;
+      return { name, crest, chosen, first_name: null, google: true, photo: null, show_photo: false, home, instagram, since: day(143), saved: true, shared: false, email: 'traveller@example.com', days: 34, stamps: 119, visited: visited.length } satisfies Account;
     case 'set_home':
       home = (args.p_iso as string | null) ?? null;
       return null;

@@ -346,7 +346,7 @@ function Won({ art, level, run }: { art: CountryArt; level: number; run: Run }) 
 function Finished({ daily, run, dare, onMet }: { daily: Daily; run: Run; dare?: Dare | null; onMet: () => void }) {
   const [place, setPlace] = useState('');
   const [next, setNext] = useState<Pack | null>(null);
-  const [name, setName] = useState('');
+  const [crest, setCrest] = useState('');
   const [met, setMet] = useState<Dare | null>(null);
 
   // the friend whose link brought them here: from now on each sees the other on the Friends board
@@ -368,11 +368,11 @@ function Finished({ daily, run, dare, onMet }: { daily: Daily; run: Run; dare?: 
     const line = daily.pack
       ? getPackResult(daily.country_iso).then((r) => {
           if (!r) return '';
-          setName(r.name);
+          setCrest(r.crest);
           return r.beat_pct === null ? 'You’re the first to finish it.' : r.rank === 1 ? `Best score in ${daily.country} so far!` : `You beat ${r.beat_pct}% of travellers here.`;
         })
       : getRankings('today').then((r) => {
-          setName(r.name);
+          setCrest(r.crest);
           return !r.me ? '' : r.beat_pct === null ? 'You’re the first to finish today.' : r.me.rank === 1 ? 'Top of today’s ranking!' : `You beat ${r.beat_pct}% of today’s travellers.`;
         });
     line.then(setPlace).catch(() => {});
@@ -391,7 +391,7 @@ function Finished({ daily, run, dare, onMet }: { daily: Daily; run: Run; dare?: 
           {run.practice ? 'Games for fun don’t count towards your passport.' : place}
         </p>
       </div>
-      {same && <Versus dare={met} points={run.points} stamps={stampsInOrder(run)} name={name} />}
+      {same && <Versus dare={met} points={run.points} stamps={stampsInOrder(run)} crest={crest} />}
       {met && !same && <p className="text-[17px] font-semibold text-teal">You and {met.name} are now travel companions.</p>}
       {run.practice ? (
         <ButtonLink href="#/">Back to home</ButtonLink>

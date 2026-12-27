@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 
 import { Countdown } from '../components/Countdown';
+import { Face, Marks, record } from '../components/Traveller';
 import { ButtonLink, ClockIcon, Emblem, Heading, Page, Switch } from '../components/ui';
-import { getRankings, newName, type RankBoard, type RankRow, type Rankings } from '../lib/api';
+import { getRankings, type RankBoard, type RankRow, type Rankings } from '../lib/api';
 import { countryArt } from '../lib/countries';
 
 const LAUREL = `${import.meta.env.BASE_URL}art/ornament/laurel-`;
@@ -11,7 +12,6 @@ const RANK = { friends: 'Among friends', today: 'Today’s rank', week: 'This we
 export function Ranking({ board, country, iso, finished }: { board: RankBoard; country: string; iso: string; finished: boolean }) {
   const [data, setData] = useState<Rankings | null>(null);
   const [failed, setFailed] = useState(false);
-  const [naming, setNaming] = useState(false);
 
   useEffect(() => {
     let gone = false;
@@ -22,18 +22,6 @@ export function Ranking({ board, country, iso, finished }: { board: RankBoard; c
       gone = true;
     };
   }, [board]);
-
-  async function rename() {
-    setNaming(true);
-    try {
-      await newName();
-      setData(await getRankings(board));
-    } catch {
-      setFailed(true);
-    } finally {
-      setNaming(false);
-    }
-  }
 
   const outside = data?.me && !data.top.some((r) => r.me) ? data.me : null;
   const about = { friends: 'Every point since Monday.', today: `Points for exploring ${country} today.`, week: 'Your best two days, starting again every Monday.', world: 'Your best score in each country, added up.' }[board];
@@ -60,9 +48,9 @@ export function Ranking({ board, country, iso, finished }: { board: RankBoard; c
         <div className="ranking">
           <div className="ranking-you">
             <You data={data} board={board} />
-            <button type="button" onClick={rename} disabled={naming} className="mx-auto min-h-11 px-3 text-[15px] font-semibold text-teal underline underline-offset-4 disabled:opacity-50">
-              {naming ? 'Choosing…' : 'Travel under another name'}
-            </button>
+            <a href="#/profile" className="mx-auto inline-flex min-h-11 items-center px-3 text-[16px] font-semibold text-teal underline underline-offset-4">
+              {data.chosen ? 'Edit how others see you' : 'Use your own name'}
+            </a>
           </div>
           <ol aria-label="Travellers" className="ranking-list">
             {data.top.map((r, i) => (
@@ -101,13 +89,13 @@ export function Ranking({ board, country, iso, finished }: { board: RankBoard; c
 
 /** The player's own card: their animal as a golden stamp, their place, and who is just ahead. */
 function You({ data, board }: { data: Rankings; board: RankBoard }) {
-  const { me, name } = data;
+  const { me, name, crest } = data;
   const above = me && data.top.filter((r) => r.points > me.points).at(-1);
   return (
     <section aria-label="You" className="you">
       <div className="you-stamp perforated">
         <div>
-          <Emblem name={name} />
+          {me ? <Face who={me} /> : <Emblem crest={crest} />}
         </div>
       </div>
       <div className="you-words">
@@ -120,7 +108,10 @@ function You({ data, board }: { data: Rankings; board: RankBoard }) {
           <p className="font-serif text-[22px] leading-tight font-semibold italic">Your place is waiting</p>
         )}
         <hr />
-        <p className="font-serif text-[clamp(19px,5.4vw,25px)] leading-tight font-bold">{name}</p>
+        <p className="font-serif text-[clamp(19px,5.4vw,25px)] leading-tight font-bold">
+          {name}
+          {me && <Marks who={me} />}
+        </p>
         <p className="text-[16px]">{me ? `${me.points} points` : 'Set off to join the board'}</p>
         {me && (
           <p className="mt-0.5 text-[14px] text-[#e9cf97]">
@@ -136,10 +127,12 @@ function Row({ row }: { row: RankRow }) {
   return (
     <li className={`traveller ${row.me ? 'me' : ''}`}>
       <span className="traveller-rank">{row.rank <= 3 ? <img src={`${LAUREL}${row.rank}.webp`} alt={`${row.rank}`} /> : row.rank}</span>
-      <Emblem name={row.name} />
-      <span className="min-w-0 flex-1 leading-tight">
-        {row.name.replace(/ (\d+)$/, '\u00a0$1')}
+      <Face who={row} />
+      <span className="min-w-0 flex-1 leading-tight wrap-anywhere">
+        {row.name}
+        <Marks who={row} />
         {row.me && <span className="you-tag">You</span>}
+        {record(row) && <span className="block font-sans text-[14px] leading-snug font-medium text-navy-soft">{record(row)}</span>}
         {row.instagram && (
           <a href={`https://www.instagram.com/${row.instagram}/`} target="_blank" rel="noopener noreferrer" className="block truncate font-sans text-[15px] font-semibold text-teal underline-offset-4 hover:underline">
             @{row.instagram}

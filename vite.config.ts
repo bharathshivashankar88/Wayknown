@@ -16,7 +16,7 @@ const contentSecurityPolicy = (server: string): Plugin => ({
       injectTo: 'head-prepend',
       attrs: {
         'http-equiv': 'Content-Security-Policy',
-        content: `default-src 'self'; connect-src 'self' ${server}; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'`,
+        content: `default-src 'self'; connect-src 'self' ${server}; img-src 'self' data: blob: https://lh3.googleusercontent.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'`,
       },
     },
   ],

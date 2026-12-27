@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { CountryStamp, InkStamp, Picker, useBeen, WorldStamp, type Country } from '../components/Been';
 import { Book, type Moment, type Sheet } from '../components/Book';
-import { Emblem, Heading, Page, Switch } from '../components/ui';
+import { Face, Marks } from '../components/Traveller';
+import { Heading, Page, Switch } from '../components/ui';
 import { getAccount, type Account, type PassportCountry } from '../lib/api';
 import { BRAND } from '../lib/brand';
 import { COMING_SOON, LEVELS, playable } from '../lib/countries';
@@ -230,8 +231,8 @@ function Identity({ me, home }: { me: Account | null; home?: Country }) {
       <div className="flex items-start justify-between gap-[4cqw]">
         <div className="min-w-0">
           <p className="text-[max(13px,3.2cqw)] text-navy-soft">Travels as</p>
-          <Emblem name={me?.name ?? ''} className="float-left mt-[1cqw] mr-[3cqw] w-[17cqw]" />
-          <p className="font-serif text-[max(20px,7cqw)] leading-[1.08] font-bold">{me?.name.replace(/ (\d+)$/, '\u00a0$1') ?? '…'}</p>
+          <Face who={{ crest: me?.crest ?? '', photo: me?.show_photo ? me.photo : null }} className="float-left mt-[1cqw] mr-[3cqw] w-[17cqw]" />
+          <p className="font-serif text-[max(20px,7cqw)] leading-[1.08] font-bold">{me?.name ?? '…'}{me && <Marks who={{ home: null, google: me.google }} />}</p>
         </div>
         {/* where a passport has a photo, this one has home */}
         <a href="#/profile" aria-label={home ? `Home: ${home.name}. Change` : 'Choose your home country'} className="w-[31cqw] shrink-0 rotate-2 drop-shadow-[0_2px_3px_rgba(70,45,10,0.3)]">

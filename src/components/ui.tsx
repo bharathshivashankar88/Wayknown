@@ -151,11 +151,11 @@ const Flourish = () => (
 
 const ANIMALS = 'albatross camel condor crane dolphin falcon fox gecko heron ibex kingfisher koala lynx otter panda pelican puffin quokka swallow tern tiger toucan turtle whale'.split(' ');
 /** Every traveller's animal, engraved. A name without a known animal carries a compass. */
-export const emblemOf = (name: string) => {
-  const animal = name.split(' ').at(-2)?.toLowerCase() ?? '';
+export const emblemOf = (crest: string) => {
+  const animal = crest.toLowerCase();
   return `${import.meta.env.BASE_URL}art/emblems/${ANIMALS.includes(animal) ? animal : 'compass'}.webp`;
 };
-export const Emblem = ({ name, className = '' }: { name: string; className?: string }) => <img src={emblemOf(name)} alt="" width="240" height="240" className={`emblem ${className}`} />;
+export const Emblem = ({ crest, className = '' }: { crest: string; className?: string }) => <img src={emblemOf(crest)} alt="" width="240" height="240" className={`emblem ${className}`} />;
 
 export const ClockIcon = () => (
   <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="#9a6a14" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">

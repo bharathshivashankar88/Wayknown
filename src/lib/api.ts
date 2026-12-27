@@ -34,8 +34,21 @@ export type Reply = {
 /** `stamps` counts how many of each level the player holds, Common first. */
 export type PassportCountry = { country_iso: string; score: number; points: number; stamps: number[]; date: string };
 export type RankBoard = 'today' | 'week' | 'world' | 'friends';
-export type RankRow = { rank: number; name: string; points: number; countries: number; visited: number; me?: boolean; /** friends only */ instagram?: string | null };
-export type Rankings = { players: number; name: string; beat_pct: number | null; me: RankRow | null; top: RankRow[] };
+/** What players see of each other. `crest` is their animal, `google` whether they signed in with it. */
+export type Person = {
+  name: string;
+  crest: string;
+  home: string | null;
+  google: boolean;
+  /** only if they chose to show it */
+  photo: string | null;
+  days: number;
+  visited: number;
+  /** only friends get this */
+  instagram?: string | null;
+};
+export type RankRow = Person & { rank: number; points: number; countries: number; me?: boolean };
+export type Rankings = { players: number; name: string; crest: string; /** the player's own name, not an animal's */ chosen: boolean; beat_pct: number | null; me: RankRow | null; top: RankRow[] };
 
 /** One day's outcome. Not final until the day is over. */
 export type DayResult = {
@@ -43,6 +56,8 @@ export type DayResult = {
   final: boolean;
   country_iso: string;
   name: string;
+  crest: string;
+  chosen: boolean;
   points: number;
   score: number;
   players: number;
@@ -55,16 +70,23 @@ export type DayResult = {
 };
 
 /** A friend's finished game, seen through their link. `open`: the same questions can still be played. */
-export type Dare = { code: string; name: string; instagram: string | null; country_iso: string; country: string; pack: boolean; points: number; score: number; mine: boolean; open: boolean; stamps: number[] };
+export type Dare = Person & { code: string; country_iso: string; country: string; pack: boolean; points: number; score: number; mine: boolean; open: boolean; stamps: number[] };
 /** Days played in a row, where a single missed day doesn't count against the player. `week` ends with today. */
 export type Trail = { days: number; best: number; week: boolean[]; saved: boolean; companions: number; tomorrow: { country_iso: string; country: string; theme: string | null } | null };
 
 /** The player's own profile. `shared`: the preview player everyone uses until real accounts are on. */
 export type Account = {
   name: string;
+  crest: string;
+  chosen: boolean;
+  /** from Google, offered as a name */
+  first_name: string | null;
+  google: boolean;
+  /** their Google photo, shown to others only with `show_photo` */
+  photo: string | null;
+  show_photo: boolean;
   home: string | null;
-  /** missing until the database can keep it */
-  instagram?: string | null;
+  instagram: string | null;
   since: string;
   saved: boolean;
   shared: boolean;
@@ -111,7 +133,13 @@ export const getTrail = () => rpc<Trail>('trail');
 export const makeDare = (run: number) => rpc<string>('dare', { p_run: run });
 export const getDare = (code: string) => rpc<Dare | null>('dare_view', { p_code: code });
 export const acceptDare = (code: string) => rpc<boolean>('accept_dare', { p_code: code });
+/** Another animal. The name follows it, unless the player chose one. */
 export const newName = () => rpc<string>('new_name');
+/** An empty name goes back to the animal's. Returns what was kept. */
+export const setName = (name: string) => rpc<string>('set_name', { p_name: name });
+export const setPhoto = (on: boolean) => rpc<boolean>('set_photo', { p_on: on });
+/** The server won't keep that name or username */
+export const refused = (e: unknown) => (e as { code?: string })?.code === '22023';
 export const getAccount = () => rpc<Account>('account');
 export const setHome = (iso: string | null) => rpc<null>('set_home', { p_iso: iso });
 /** An empty name removes it. Returns what was kept. */

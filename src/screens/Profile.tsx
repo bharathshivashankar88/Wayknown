@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode, type Ref } from 'react';
 
-import { Button, Page, Rule, Emblem } from '../components/ui';
-import { deleteAccount, getAccount, newName, overLimit, setHome, setInstagram, type Account } from '../lib/api';
+import { Face, Marks } from '../components/Traveller';
+import { Button, Page, Rule } from '../components/ui';
+import { deleteAccount, getAccount, newName, overLimit, refused, setHome, setInstagram, setName, setPhoto, type Account } from '../lib/api';
 import { trouble } from '../lib/returning';
 
 type Place = { iso: string; name: string };
@@ -36,12 +37,15 @@ export function Profile() {
     try {
       await work();
     } catch (e) {
-      setNote(overLimit(e) ? 'That’s enough changes for today. More tomorrow.' : sorry);
+      setNote(overLimit(e) ? 'That’s enough changes for today. More tomorrow.' : refused(e) ? 'We can’t use that one. Try another.' : sorry);
     } finally {
       setBusy(false);
     }
   }
-  const rename = () => run(async () => { const name = await newName(); setMe((m) => m && { ...m, name }); }, 'That didn’t save. Check your connection.');
+  const again = async () => setMe(await getAccount());
+  const crest = () => run(async () => { await newName(); await again(); }, 'That didn’t save. Check your connection.');
+  const call = (name: string) => run(async () => { await setName(name); await again(); }, 'That didn’t save. Check your connection.');
+  const photo = (on: boolean) => run(async () => { const show_photo = await setPhoto(on); setMe((m) => m && { ...m, show_photo }); }, 'That didn’t save. Check your connection.');
   const live = (iso: string) => run(async () => { await setHome(iso || null); setMe((m) => m && { ...m, home: iso || null }); }, 'That didn’t save. Check your connection.');
   const insta = (typed: string) =>
     run(async () => {
@@ -89,10 +93,10 @@ export function Profile() {
             <div className="border-2 border-teal px-4 pt-4 pb-3.5">
               <p className="text-[15px] text-navy-soft">You travel as</p>
               <div className="flex items-start justify-between gap-3">
-                <Emblem name={me.name} className="w-16 shrink-0" />
-                <h2 className="min-w-0 flex-1 font-serif text-[clamp(23px,6.6vw,34px)] leading-[1.1] font-bold">{me.name.replace(/ (\d+)$/, '\u00a0$1')}</h2>
-                <button type="button" onClick={rename} disabled={busy} className="min-h-11 shrink-0 rounded-full border-2 border-navy px-4 text-[15px] font-bold disabled:opacity-50">
-                  Change
+                <Face who={{ crest: me.crest, photo: me.show_photo ? me.photo : null }} className="w-16 shrink-0" />
+                <h2 className="min-w-0 flex-1 font-serif text-[clamp(23px,6.6vw,34px)] leading-[1.1] font-bold">{me.name}<Marks who={me} /></h2>
+                <button type="button" onClick={crest} disabled={busy} className="min-h-11 shrink-0 rounded-full border-2 border-navy px-4 text-[15px] font-bold disabled:opacity-50">
+                  New animal
                 </button>
               </div>
               <p className="mt-1 text-[15px] text-navy-soft">Exploring since {since}</p>
@@ -109,6 +113,35 @@ export function Profile() {
           {note}
         </p>
 
+        {!me.shared && (
+          <Block title="Your name">
+            <Line
+              key={me.chosen ? me.name : ''}
+              label="Your name"
+              words
+              now={me.chosen ? me.name : ''}
+              busy={busy}
+              placeholder="First name or nickname"
+              help="Everyone on the rankings can see it. A first name or nickname is enough."
+              wrong="Use 2 to 20 letters, without numbers or links."
+              clean={(t) => t.trim().replace(/ +/g, ' ')}
+              fine={(t) => /^[\p{L}\p{M} .'’-]{2,20}$/u.test(t)}
+              onSave={call}
+            />
+            {!me.chosen && me.first_name && (
+              <button type="button" disabled={busy} onClick={() => call(me.first_name!)} className="mt-1 min-h-11 text-[16px] font-semibold text-teal underline underline-offset-4">
+                Use “{me.first_name}” from Google
+              </button>
+            )}
+            {me.photo && (
+              <label className="mt-2 flex min-h-12 items-center gap-3 text-[17px]">
+                <input type="checkbox" checked={me.show_photo} disabled={busy} onChange={(e) => void photo(e.target.checked)} className="size-6 shrink-0 accent-teal" />
+                Show my Google photo to other players
+              </label>
+            )}
+          </Block>
+        )}
+
         <Block title="Home country">
           <select
             aria-label="Home country"
@@ -124,12 +157,24 @@ export function Profile() {
               </option>
             ))}
           </select>
+          <p className="mt-2 text-[15px] text-navy-soft">Its flag shows beside your name.</p>
         </Block>
 
-        {/* hidden until the database can keep it */}
-        {!me.shared && me.instagram !== undefined && (
+        {!me.shared && (
           <Block title="Instagram">
-            <Instagram key={me.instagram ?? ''} now={me.instagram ?? ''} busy={busy} onSave={insta} />
+            <Line
+              key={me.instagram ?? ''}
+              label="Instagram username"
+              now={me.instagram ?? ''}
+              busy={busy}
+              placeholder="@username"
+              help="Optional. It shows on the Friends board, and to anyone who opens a dare link of yours."
+              wrong="Usernames have only letters, numbers, dots and underscores."
+              // a pasted profile link or an @ works too
+              clean={(t) => t.trim().toLowerCase().replace(/^(https?:\/\/)?(www\.)?instagram\.com\//, '').replace(/^@/, '').replace(/[/?].*$/, '')}
+              fine={(t) => /^[a-z0-9_][a-z0-9._]{0,29}$/.test(t)}
+              onSave={insta}
+            />
           </Block>
         )}
 
@@ -159,7 +204,7 @@ export function Profile() {
               <>
                 <p className="mb-3 text-[17px]">
                   {trouble === 'failed' && <strong className="mb-1 block text-red-deep">Google didn’t finish. Your stamps are safe. Try again.</strong>}
-                  Your stamps live in this browser only. Clear it or lose the phone, and they’re gone.
+                  Your stamps live in this browser only. Clear it or lose the phone, and they’re gone. Saving also puts a tick beside your name, so others know you’re real.
                 </p>
                 {google ? (
                   <>
@@ -183,7 +228,7 @@ export function Profile() {
 
         <Block title="What we keep">
           <p className="text-[16px] leading-snug text-navy-soft">
-            Your answers, stamps, home country and the countries you tick. If you save with Google, also your email address and the name and photo Google sends. Other players see only your traveller name, points and how many countries you’ve visited.{me.instagram !== undefined && ' If you add an Instagram username, people you dare, or who dare you, see it too.'}{' '}
+            Your answers, stamps, home country and the countries you tick. If you save with Google, also your email address and the name and photo Google sends. Other players see your name, animal, home flag, points, days played and how many countries you’ve visited, plus a tick if you use Google. Your photo shows only if you switch it on, and your Instagram only to friends and anyone who opens a dare link of yours.{' '}
             <a href={`${import.meta.env.BASE_URL}privacy.html`} className="font-semibold text-teal underline underline-offset-4">
               Privacy
             </a>
@@ -200,38 +245,49 @@ export function Profile() {
   );
 }
 
-/** Only a username, typed by the player: Instagram doesn't let games sign people in. */
-function Instagram({ now, busy, onSave }: { now: string; busy: boolean; onSave: (name: string) => void }) {
+/** One line of text with its own button. */
+function Line({ label, now, busy, placeholder, help, wrong, clean, fine, onSave, words }: {
+  label: string;
+  now: string;
+  busy: boolean;
+  placeholder: string;
+  help: ReactNode;
+  wrong: string;
+  clean: (typed: string) => string;
+  fine: (text: string) => boolean;
+  onSave: (text: string) => void;
+  words?: boolean;
+}) {
   const [typed, setTyped] = useState(now);
-  // a pasted profile link or an @ works too
-  const name = typed.trim().toLowerCase().replace(/^(https?:\/\/)?(www\.)?instagram\.com\//, '').replace(/^@/, '').replace(/[/?].*$/, '');
-  const fine = name === '' || /^[a-z0-9_][a-z0-9._]{0,29}$/.test(name);
+  const id = useId();
+  const text = clean(typed);
+  const ok = text === '' || fine(text);
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        if (fine && name !== now) onSave(name);
+        if (ok && text !== now) onSave(text);
       }}
     >
       <div className="flex gap-2.5">
         <input
-          aria-label="Instagram username"
-          aria-describedby="insta-help"
+          aria-label={label}
+          aria-describedby={id}
           value={typed}
           onChange={(e) => setTyped(e.target.value)}
-          placeholder="@username"
-          autoCapitalize="none"
+          placeholder={placeholder}
+          autoCapitalize={words ? 'words' : 'none'}
           autoCorrect="off"
-          autoComplete="off"
+          autoComplete={words ? 'given-name' : 'off'}
           spellCheck={false}
-          className="min-h-13 min-w-0 flex-1 rounded-xl border-2 border-navy/45 bg-white px-3.5 text-[18px] focus:border-navy"
+          className="min-h-13 min-w-0 flex-1 rounded-xl border-2 border-navy/45 bg-white px-3.5 text-[18px] placeholder:text-navy-soft focus:border-navy"
         />
-        <button type="submit" disabled={busy || !fine || name === now} className="min-h-13 shrink-0 rounded-xl bg-navy px-5 text-[17px] font-bold text-page disabled:opacity-40">
-          {now && !name ? 'Remove' : now && name === now ? 'Saved' : 'Save'}
+        <button type="submit" disabled={busy || !ok || text === now} className="min-h-13 shrink-0 rounded-xl bg-navy px-5 text-[17px] font-bold text-page disabled:opacity-40">
+          {now && !text ? 'Remove' : now && text === now ? 'Saved' : 'Save'}
         </button>
       </div>
-      <p id="insta-help" className={`mt-2 text-[15px] leading-snug ${fine ? 'text-navy-soft' : 'font-semibold text-red-deep'}`}>
-        {fine ? 'Optional. It shows on your dares and the Friends board, so friends know who you are. Anyone who opens a dare link of yours can see it.' : 'Usernames have only letters, numbers, dots and underscores.'}
+      <p id={id} className={`mt-2 text-[15px] leading-snug ${ok ? 'text-navy-soft' : 'font-semibold text-red-deep'}`}>
+        {ok ? help : wrong}
       </p>
     </form>
   );

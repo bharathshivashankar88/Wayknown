@@ -112,6 +112,11 @@ export function Share({ daily, view }: { daily: Daily; view: ShareView }) {
               Your friend gets the same five questions. No answers given away.
             </p>
           )}
+          {view === 'postcard' && result && !result.chosen && (
+            <a href="#/profile" className="-my-1 flex min-h-11 items-center justify-center text-[16px] font-semibold underline underline-offset-4">
+              Friends will see “{result.name}”. Use your own name
+            </a>
+          )}
           {view === 'stamp' && <p className="-mt-1 text-[15px] min-[860px]:mb-3 min-[860px]:text-[17px]">{pack ? 'Your rank can still move as more people play.' : 'Your rank can still move. The final postmark comes tomorrow.'}</p>}
           <button type="button" onClick={share} disabled={!card} className="min-h-14 rounded-xl bg-page text-[19px] font-bold text-navy hover:bg-stamp disabled:opacity-60">
             {view === 'postcard' ? 'Send to a friend' : 'Share my stamp'}
