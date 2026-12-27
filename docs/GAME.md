@@ -86,7 +86,7 @@ Every country page (`#/c/IN`, or `#/today` for today's) opens the same five game
 
 - **One new set of each game a day**, in every country, until the player has had them all. A set started is resumed, and its points never change.
 - **The postcard** gains a part for each game played once. When every open game has been played, it is whole and the wide Expedition stamp is earned (`#/c/IN/stamp`). A game without questions yet says "Opening soon" and does not count.
-- **Japan's Rare Finds** opens only when Japan is today's country, because its sets are the daily ones.
+- **Japan's Rare Finds** uses the daily sets, so each opens on Japan's page once its day has passed. With none left it says "Opens when Japan is today's country".
 - **Points saved** (`private.points_book`): one line for every game that counted, never changed afterwards, earlier games included. The total is shown on Home, the country pages and the profile. A line with a negative number and the reason `used` is how points will be spent one day; nothing can be bought with them yet, so the app doesn't promise anything. They do not count for any ranking: those stay Rare Finds only.
 - **Calls:** `explore()` (points and every country's games), `open_game(p_iso, p_game)` (starts, resumes, or shows the finished one), `answer_game(p_play, p_part, p_answer)`. Answers, clock and points stay on the server. The reply never says what was missed: Pinpoint gives the distance and a ring, the others only what the player got right.
 - **The sample version** has its own small Japan set in `lib/demo-games.ts`, never used in the real game.
