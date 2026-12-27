@@ -2052,10 +2052,11 @@ body:has(.flag, .wrapping) {
   border-radius: 6px 17px 17px 6px;
   background: var(--leather);
   box-shadow: 0 10px 26px rgb(60 40 10 / 0.35);
-  transition: opacity 0.3s;
+  transition: opacity 0.2s 0.62s; /* once the cover has swung over */
 }
 .book[data-closed='true']::before {
   opacity: 0;
+  transition-delay: 0s;
 }
 /* a place for a stamp still to come */
 .slot {
