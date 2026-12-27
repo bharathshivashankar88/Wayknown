@@ -13,7 +13,7 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
  * A booklet. Sheet 0 is the cover. Wide screens show two pages at once, phones one.
  * `open` is the sheet to show; the book turns there by itself.
  */
-export function Book({ sheets, open, onOpen, children }: { sheets: Sheet[]; open: number; onOpen: (sheet: number) => void; children?: ReactNode }) {
+export function Book({ sheets, open, onOpen, leather, children }: { sheets: Sheet[]; open: number; onOpen: (sheet: number) => void; /** the colour of its cover */ leather: string; children?: ReactNode }) {
   const [spread, setSpread] = useState(wide);
   // on wide screens a view is a pair of pages (0 is the closed cover), on phones it is one page
   const viewOf = useCallback((sheet: number) => (spread ? Math.ceil(sheet / 2) : sheet), [spread]);
@@ -67,7 +67,7 @@ export function Book({ sheets, open, onOpen, children }: { sheets: Sheet[]; open
     );
 
   const move = (by: number) => {
-    const view = Math.max(1, Math.min(last, want + by));
+    const view = Math.max(0, Math.min(last, want + by));
     if (view !== want) onOpen(spread ? Math.min(view * 2, sheets.length - 1) : view);
   };
   const nameOf = (view: number) => pagesOf(view).find(Boolean)?.short ?? '';
@@ -92,6 +92,7 @@ export function Book({ sheets, open, onOpen, children }: { sheets: Sheet[]; open
     >
       <div
         className="book"
+        style={{ ['--leather' as string]: leather }}
         data-closed={closed}
         onPointerDown={(e) => {
           start.current = e.pointerType === 'mouse' ? null : e.clientX;
@@ -99,7 +100,6 @@ export function Book({ sheets, open, onOpen, children }: { sheets: Sheet[]; open
         onPointerUp={swipe}
         onPointerCancel={() => (start.current = null)}
       >
-        {!spread && <div aria-hidden="true" className="spine" />}
         {spread && <div className="half left">{draw(turn && !ahead ? tl : left, 'left', !turn)}</div>}
         <div className="half right">{draw(turn && ahead ? tr : right, 'right', !turn)}</div>
         {turn && (
@@ -110,8 +110,8 @@ export function Book({ sheets, open, onOpen, children }: { sheets: Sheet[]; open
         )}
       </div>
       <nav aria-label="Pages" className="turners">
-        <Turner to={want > 1 ? nameOf(want - 1) : ''} say="Previous page" onClick={() => move(-1)} />
-        {children}
+        <Turner to={want > 0 ? nameOf(want - 1) : ''} say="Previous page" onClick={() => move(-1)} />
+        <div className="flex flex-wrap items-center justify-center gap-3">{children}</div>
         <Turner next to={want < last ? nameOf(want + 1) : ''} say="Next page" onClick={() => move(1)} />
       </nav>
       <p role="status" className="sr-only">

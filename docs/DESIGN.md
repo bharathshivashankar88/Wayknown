@@ -40,3 +40,15 @@ The principle: every screen should make the player feel like a traveller, not so
 ## One stamp design for every country
 
 `python3 art/build_covers.py` makes them all: the cover stamps on Home (`public/art/cover`), the five level stamps and the flags (`public/art/flags`). Same paper, frame, name scroll and flag plaque; only the painting, colour and names change. Never give one country its own stamp design. The globe (`components/Globe.tsx`, drawn by `lib/earth.ts` with the free library OGL) is painted by `art/build_earth.py` from the owner's Japan map stamp: its sea, boats, whale and compass, raised gold coasts, and gold leaf on open countries only. No cartoon animals: the owner found them childish. Borders come from Natural Earth's India-view file, so India has its official border. The landmarks standing on it are cut from the owner's paintings by `art/build_landmarks.py`. When a country opens, add it to `PINS`, to `OPEN` in `build_earth.py`, and cut its landmark.
+
+## The passport
+
+An unofficial passport, and it says so on the cover, the photo page and every foot. Never a real country's coat of arms, and never a real passport's layout copied.
+
+- **Pages are drawings.** `src/components/PassportPages.tsx` draws each page as one SVG of 360 by 500 units, styled with attributes only, so `src/lib/pageshot.tsx` can turn the very same drawing into the 1080x1350 share picture. Buttons are laid over it.
+- **Paper:** each country has security paper of its own (`art/build_passport.py`): seigaiha waves for Japan, a jaali screen for India, a piazza's oval for Italy, papyrus and lotus for Egypt, the Copacabana pavement for Brazil, papel picado for Mexico. The country's landmark is the watermark, engraved from the owner's painting.
+- **Visa:** a full-colour sticker with the best stamp earned.
+- **Entry stamps:** one shape per level (box, oval, hexagon, gate, gold seal), one ink per level, the place cut from the painting, the day it was first earned. Tapping one shows it close up.
+- **Been there:** the country's outline in the ink of its continent. No date, because the player gave none.
+- **Private** until the player shares a page. The Google photo is never on a shared picture.
+- A new country needs an entry in `src/lib/looks.ts` and a page in `art/build_passport.py`.

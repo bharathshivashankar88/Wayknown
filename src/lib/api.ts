@@ -32,7 +32,7 @@ export type Reply = {
   run: Run;
 };
 /** `stamps` counts how many of each level the player holds, Common first. */
-export type PassportCountry = { country_iso: string; score: number; points: number; stamps: number[]; date: string };
+export type PassportCountry = { country_iso: string; score: number; points: number; stamps: number[]; date: string; /** the day each level was first earned */ dates?: (string | null)[] };
 export type RankBoard = 'today' | 'week' | 'world' | 'friends';
 /** What players see of each other. `crest` is their animal, `google` whether they signed in with it. */
 export type Person = {

@@ -1948,69 +1948,6 @@ body:has(.flag, .wrapping) {
 .turners > :last-child {
   justify-self: end;
 }
-/* the album's leather spine, with its rings through the page */
-.spine {
-  position: absolute;
-  inset: -3px auto -3px -13px;
-  z-index: 3;
-  width: 34px;
-  background: url(/art/ornament/spine.webp) 0 0 / 100% 100% no-repeat;
-  pointer-events: none;
-}
-.page-top {
-  display: flex;
-  align-items: center;
-  gap: 3cqw;
-}
-.page-rule {
-  align-self: stretch;
-  border-left: 1.5px solid rgb(16 43 64 / 0.4);
-}
-.filled {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 3px;
-  margin-top: 2.6cqw;
-  padding: 2px;
-  border: 1px solid rgb(16 43 64 / 0.5);
-  border-radius: 99px;
-}
-.filled span {
-  height: 2.4cqw;
-  border-radius: 2px;
-  background: rgb(16 43 64 / 0.08);
-}
-.filled .on {
-  background: var(--color-navy);
-}
-.filled :first-child {
-  border-radius: 99px 2px 2px 99px;
-}
-.filled :last-child {
-  border-radius: 2px 99px 99px 2px;
-}
-.plate {
-  margin: 1.4cqw -1.9cqw 0;
-  padding: 0.5cqw 0;
-  font: 700 max(12px, 3.1cqw) / 1.2 var(--font-serif);
-  color: var(--ink);
-  border: 1.2px solid var(--ink);
-  border-radius: 6px;
-  background: rgb(255 253 248 / 0.6);
-}
-.slot.add {
-  display: grid;
-  place-content: center;
-  width: 100%;
-  aspect-ratio: 1;
-  color: var(--color-teal);
-  font-size: max(12.5px, 3.2cqw);
-  font-weight: 700;
-  line-height: 1.2;
-}
-.slot.add span {
-  font: 400 26px/1 var(--font-serif);
-}
 .book {
   --page-h: min(calc(100dvh - 318px), calc((100vw - 48px) / 0.72));
   position: relative;
@@ -2046,63 +1983,79 @@ body:has(.flag, .wrapping) {
 .leaf-page {
   container-type: inline-size;
   overflow: hidden;
-  padding: 20px 20px 14px;
-  border: 1px solid #d8c8a4;
-  background:
-    linear-gradient(90deg, rgb(90 60 20 / 0.2), transparent 7%),
-    repeating-radial-gradient(circle at 78% 18%, transparent 0 13px, rgb(18 109 112 / 0.045) 13px 14px),
-    #fbf1da;
-  box-shadow: 0 8px 22px rgb(60 40 10 / 0.22);
+  background: #f6ecd4;
 }
-/* the ruled border of a passport page, with a watermark in the corner */
-.leaf-page:not(.cover)::before {
-  content: '';
+.page-art {
   position: absolute;
-  inset: 7px;
-  border: 14px solid #0000;
-  border-image: url(/art/ornament/frame.svg) 24 / 20px stretch;
-  opacity: 0.6;
-  pointer-events: none;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  user-select: none;
 }
+/* the sewn fold: pages dip towards it, and three stitches show */
 .leaf-page:not(.cover)::after {
   content: '';
   position: absolute;
-  top: 8px;
-  right: 8px;
-  width: 34cqw;
-  height: 30cqw;
-  background: url(/art/ornament/rosette.webp) 100% 0 / contain no-repeat;
-  opacity: 0.55;
+  inset: 0 auto 0 0;
+  width: 9%;
+  background: linear-gradient(90deg, rgb(60 40 10 / 0.34), rgb(60 40 10 / 0.1) 45%, #0000);
   pointer-events: none;
 }
-.leaf-page > * {
-  position: relative;
-  z-index: 1;
-}
-@media (max-width: 859px) {
-  .leaf-page:not(.cover) {
-    padding-left: 32px;
-  }
-  .leaf-page:not(.cover)::before {
-    left: 17px;
-  }
+.leaf-page.left:not(.cover)::after {
+  inset: 0 0 0 auto;
+  rotate: 180deg;
 }
 .leaf-page.right {
-  border-radius: 3px 12px 12px 3px;
+  border-radius: 2px 13px 13px 2px;
 }
 .leaf-page.left {
-  border-radius: 12px 3px 3px 12px;
-  background:
-    linear-gradient(270deg, rgb(90 60 20 / 0.2), transparent 7%),
-    repeating-radial-gradient(circle at 22% 82%, transparent 0 13px, rgb(18 109 112 / 0.045) 13px 14px),
-    #fbf1da;
+  border-radius: 13px 2px 2px 13px;
 }
-.leaf-page.cover {
-  border-color: #06182b;
-  background: linear-gradient(90deg, rgb(0 0 0 / 0.4), transparent 6%), radial-gradient(circle at 30% 20%, #17406b, #102b40 70%);
+.page-link {
+  align-content: center;
+  color: var(--color-teal);
+  font-size: max(15px, 4.2cqw);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+/* a rubber stamp coming down */
+.thud {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: thud 0.42s cubic-bezier(0.5, 0, 0.9, 0.5) backwards;
+}
+@keyframes thud {
+  0% {
+    transform: scale(1.9) rotate(9deg);
+    opacity: 0;
+  }
+  70% {
+    opacity: 1;
+  }
+  85% {
+    transform: scale(0.96);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .thud {
+    animation: none;
+  }
 }
 .lands.held {
   animation-fill-mode: backwards;
+}
+.book::before {
+  content: '';
+  position: absolute;
+  inset: -5px -6px -6px -5px;
+  border-radius: 6px 17px 17px 6px;
+  background: var(--leather);
+  box-shadow: 0 10px 26px rgb(60 40 10 / 0.35);
+  transition: opacity 0.3s;
+}
+.book[data-closed='true']::before {
+  opacity: 0;
 }
 /* a place for a stamp still to come */
 .slot {
@@ -2110,11 +2063,17 @@ body:has(.flag, .wrapping) {
   border-radius: 3px;
 }
 @media (min-width: 860px) {
+  .turners {
+    max-width: 900px;
+  }
   .book {
-    --page-h: min(calc(100dvh - 312px), calc((100vw - 120px) / 1.44), 860px);
+    --page-h: min(calc(100dvh - 352px), calc((100vw - 120px) / 1.44), 860px);
     margin-left: 0;
     width: calc(var(--page-h) * 1.44);
     height: var(--page-h);
+  }
+  .book::before {
+    border-radius: 17px;
   }
   .book[data-closed='true'] {
     translate: -25% 0;
@@ -2125,8 +2084,5 @@ body:has(.flag, .wrapping) {
   .half.right,
   .leaf {
     left: 50%;
-  }
-  .leaf-page {
-    padding: clamp(22px, 3.4vw, 40px) clamp(22px, 3vw, 36px) clamp(18px, 2.4vw, 28px);
   }
 }

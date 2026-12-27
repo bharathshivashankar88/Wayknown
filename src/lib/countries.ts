@@ -1,10 +1,10 @@
-/** The five stamp levels. The rarer the answer, the rarer the stamp: 10 points per level. */
+/** The five stamp levels; `ink` is what the passport's entry stamps are pressed in. The rarer the answer, the rarer the stamp: 10 points per level. */
 export const LEVELS = [
-  { name: 'Common', colour: 'var(--color-common)', verdict: 'A popular pick. Rarer earns more.' },
-  { name: 'Uncommon', colour: 'var(--color-uncommon)', verdict: 'A little off the beaten path.' },
-  { name: 'Rare', colour: 'var(--color-rare)', verdict: 'A rare find!' },
-  { name: 'Epic', colour: 'var(--color-epic)', verdict: 'Hardly anyone says this!' },
-  { name: 'Legendary', colour: 'var(--color-legendary)', verdict: 'As rare as it gets!' },
+  { name: 'Common', ink: '#3d434a', colour: 'var(--color-common)', verdict: 'A popular pick. Rarer earns more.' },
+  { name: 'Uncommon', ink: '#0c6a5c', colour: 'var(--color-uncommon)', verdict: 'A little off the beaten path.' },
+  { name: 'Rare', ink: '#17479a', colour: 'var(--color-rare)', verdict: 'A rare find!' },
+  { name: 'Epic', ink: '#5d2590', colour: 'var(--color-epic)', verdict: 'Hardly anyone says this!' },
+  { name: 'Legendary', ink: '#7a4d08', colour: 'var(--color-legendary)', verdict: 'As rare as it gets!' },
 ];
 
 /** Behind the share page: the ink each stamp is printed in. */

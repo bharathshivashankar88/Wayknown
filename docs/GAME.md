@@ -46,7 +46,7 @@ Matching ignores accents, case and punctuation, accepts aliases, and forgives sm
 | `start_daily(p_practice)` | starts or resumes a game |
 | `open_question(p_run)` | reveals the next question and starts its clock; reopening never restarts it |
 | `answer_daily(p_run, p_guess)` | `correct`, `again`, `missed` or `empty`, with stamp, points and share |
-| `passport()` | per country: best score, best points, stamps held by level |
+| `passport()` | per country: best score, best points, stamps held by level and the day each level was first earned |
 | `rankings(p_board)`: today, week, world | top 20, own row, share of players beaten |
 | `day_result(p_today)` | today's rank so far, or the final one of the last day finished |
 | `account()`, `set_home(p_iso)`, `delete_account()` | the player's own profile |

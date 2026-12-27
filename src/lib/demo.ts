@@ -112,7 +112,7 @@ export function answer(fn: string, args: Record<string, unknown> = {}): unknown 
       return reply(String(args.p_guess ?? ''));
     case 'passport':
       return [
-        { country_iso: 'JP', score: 5, points: 210, stamps: [48, 37, 21, 9, 4], date: day(mine() ? 0 : 1) },
+        { country_iso: 'JP', score: 5, points: 210, stamps: [48, 37, 21, 9, 4], date: day(mine() ? 0 : 1), dates: [day(143), day(143), day(139), day(98), day(41)] },
         ...Object.entries(trips).filter(([, r]) => r.finished).map(([iso, r]) => ({ country_iso: iso, score: r.score, points: r.points, stamps: [1, 2, 3, 4, 5].map((n) => r.questions.filter((q) => q.stamp === n).length), date: day(3) })),
       ] satisfies PassportCountry[];
     case 'packs':

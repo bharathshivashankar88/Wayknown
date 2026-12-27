@@ -6,7 +6,7 @@ export type Country = { iso: string; name: string; continent: string; d: string;
 export type World = { w: number; h: number; land: string; countries: Country[] };
 
 /** Each continent has its ink. */
-const INK: Record<string, string> = {
+export const INK: Record<string, string> = {
   Asia: '#c8391f',
   Europe: '#14438f',
   Africa: '#b7780c',
@@ -45,17 +45,15 @@ export function useBeen() {
   return { world, visited, been, note, toggle, continents: new Set(been.map((c) => c.continent)).size };
 }
 
-/** The world as one big stamp. Countries take on ink as they are visited. */
-export function WorldStamp({ world, been }: { world: World; been: Country[] }) {
+/** The world as one big stamp, `width` units wide on a passport page. Countries take on ink as they are visited. */
+export function WorldStamp({ world, been, x, y, width }: { world: World; been: Country[]; x: number; y: number; width: number }) {
   const rest = useMemo(() => {
     const done = new Set(been.map((c) => c.iso));
     return world.countries.filter((c) => !done.has(c.iso));
   }, [world, been]);
   const { w, h } = world;
   return (
-    <div className="drop-shadow-[0_3px_4px_rgba(70,45,10,0.3)]">
-      <div className="perforated p-[2.6%]" style={{ ['--r' as string]: '3px', ['--g' as string]: '10px' }}>
-        <svg viewBox={`-24 -92 ${w + 48} ${h + 150}`} role="img" aria-label={`World map with ${been.length} countries visited`} className="block w-full">
+        <svg x={x} y={y} width={width} height={(width * (h + 150)) / (w + 48)} viewBox={`-24 -92 ${w + 48} ${h + 150}`}>
           <defs>
             <pattern id="sea" width="44" height="14" patternUnits="userSpaceOnUse">
               <path d="M0 7q11-7 22 0t22 0" fill="none" stroke="#126d70" strokeWidth="0.9" opacity="0.3" />
@@ -98,12 +96,10 @@ export function WorldStamp({ world, been }: { world: World; been: Country[] }) {
             <Rosette key={i} x={x + (x < 0 ? 26 : -26)} y={y + (y < 0 ? 26 : -26)} />
           ))}
           <path d={`M${w / 2 - 168} -88h336l24 28-24 28h-336l-24-28z`} fill="#fae9cb" stroke="#126d70" strokeWidth="3" />
-          <text x={w / 2} y="-46" textAnchor="middle" fontSize="38" fontWeight="700" fill="#102b40" className="font-serif">
+          <text x={w / 2} y="-46" textAnchor="middle" fontSize="38" fontWeight="700" fill="#102b40" fontFamily="'Source Serif 4 Variable', Georgia, serif">
             Places I’ve been
           </text>
         </svg>
-      </div>
-    </div>
   );
 }
 
@@ -116,66 +112,6 @@ const Rosette = ({ x, y }: { x: number; y: number }) => (
     <circle r="4" fill="#126d70" />
   </g>
 );
-
-/** One visited country: its own shape, inked on stamp paper. */
-export function CountryStamp({ c }: { c: Country }) {
-  const ink = INK[c.continent];
-  return (
-    <div className="perforated p-[7%]">
-      <div className="flex flex-col items-center border-2 px-1 pt-2 pb-1" style={{ borderColor: ink }}>
-        <svg viewBox="-3 -3 106 106" className="aspect-square w-[82%]" aria-hidden="true">
-          <path d={c.shape} fill={ink} fillRule="evenodd" />
-        </svg>
-        <p className="flex min-h-[34px] items-center text-center font-serif text-[14px] leading-[1.15] font-bold" style={{ color: ink }}>
-          {c.name}
-        </p>
-      </div>
-    </div>
-  );
-}
-
-/** One entry in the passport: the country's true outline in the ink of a border officer's stamp. */
-export function InkStamp({ c, n }: { c: Country; n: number }) {
-  const shape = (['rect', 'circle', 'oval', 'circle', 'rect', 'circle'] as const)[n % 6];
-  const ink = n % 2 ? '#1f3f66' : '#b8301d';
-  const words = c.name.split(' ');
-  // long names take two lines, split where they are most even
-  const lines =
-    c.name.length > 13 && words.length > 1
-      ? words.slice(1).reduce(
-          (best, _, i) => {
-            const pair = [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')];
-            return Math.max(...pair.map((l) => l.length)) < Math.max(...best.map((l) => l.length)) ? pair : best;
-          },
-          [c.name],
-        )
-      : [c.name];
-  const size = Math.min(13.5, (shape === 'rect' ? 86 : 74) / (Math.max(...lines.map((l) => l.length)) * 0.56));
-  const id = `h${c.iso}`;
-  const edge = (r: number, dash?: string) => {
-    const p = { fill: 'none', strokeWidth: dash ? 0.9 : 2.1, strokeDasharray: dash };
-    return shape === 'rect' ? <rect x={50 - r} y={55 - r} width={r * 2} height={r * 2 - 10} rx="9" {...p} /> : <ellipse cx="50" cy="50" rx={r} ry={shape === 'oval' ? r - 6 : r} {...p} />;
-  };
-  return (
-    <svg viewBox="0 0 100 100" role="img" aria-label={c.name} className="block w-full mix-blend-multiply" stroke={ink} fill={ink}>
-      <defs>
-        <pattern id={id} width="2.600" height="2.600" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
-          <path d="M0 0H2.600" stroke={ink} strokeWidth="1.900" />
-        </pattern>
-      </defs>
-      {edge(48.5)}
-      {edge(44.5, '7 1.4 13 .9 4 1.6')}
-      <g transform={`translate(${shape === 'rect' ? 25 : 27} ${shape === 'rect' ? 15 : 14}) scale(${shape === 'rect' ? 0.5 : 0.46})`}>
-        <path d={c.shape} fill={`url(#${id})`} fillRule="evenodd" strokeWidth="2.200" strokeLinejoin="round" />
-      </g>
-      {lines.map((l, i) => (
-        <text key={l} x="50" y={(shape === 'rect' ? 80 : 76) + (i - (lines.length - 1) / 2) * size * 1.02} textAnchor="middle" fontSize={size} fontWeight="700" stroke="none" className="font-serif">
-          {l}
-        </text>
-      ))}
-    </svg>
-  );
-}
 
 export function Picker({ ref, world, visited, onToggle }: { ref: React.Ref<HTMLDialogElement>; world: World; visited: string[]; onToggle: (iso: string) => void }) {
   const [find, setFind] = useState('');

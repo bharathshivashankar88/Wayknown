@@ -1,24 +1,40 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 
-import { CountryStamp, InkStamp, Picker, useBeen, WorldStamp, type Country } from '../components/Been';
+import { Picker, useBeen } from '../components/Been';
 import { Book, type Moment, type Sheet } from '../components/Book';
-import { Face, Marks } from '../components/Traveller';
-import { Heading, Page, Switch } from '../components/ui';
+import { EntryStamp, SIZES, stampDate } from '../components/Ink';
+import { CoverPage, EndPage, IdentityPage, MapPage, PER_PAGE, VisaPage, VisitsPage } from '../components/PassportPages';
+import { Stars } from '../components/Stars';
+import { Button, Heading, Page, Switch } from '../components/ui';
 import { getAccount, type Account, type PassportCountry } from '../lib/api';
-import { BRAND } from '../lib/brand';
-import { COMING_SOON, LEVELS, playable } from '../lib/countries';
+import { BRAND, DEMO, LINK } from '../lib/brand';
+import { countryArt, LEVELS, playable } from '../lib/countries';
+import { leather, LOOKS } from '../lib/looks';
 
-const ORNAMENT = `${import.meta.env.BASE_URL}art/ornament`;
-const PER_PAGE = 9;
-/** Stamps are never quite straight */
-const TILT = [-3, 2.5, -1.5, 3, -2.5, 1.5, -2, 3.5, -1];
-const longDate = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+type Leaf = Sheet & { picture: () => ReactElement; says: string };
 
-/** A real booklet: identity page, a page per country played, the places visited, and pages kept for what's next. */
+/** Something to press, laid over the drawing: x, y, width, height in page units. */
+const Hot = ({ at: [x, y, w, h], children, className = '', ...rest }: { at: number[]; children: ReactNode; className?: string } & ({ href: string } | { onClick: () => void; 'aria-label'?: string })) => {
+  const style = { left: `${x / 3.6}%`, top: `${y / 5}%`, width: `${w / 3.6}%`, height: `${h / 5}%` };
+  const look = `absolute grid place-items-center text-center ${className}`;
+  return 'href' in rest ? (
+    <a style={style} className={look} {...rest}>
+      {children}
+    </a>
+  ) : (
+    <button type="button" style={style} className={look} {...rest}>
+      {children}
+    </button>
+  );
+};
+
+/** An unofficial passport: cover, photo page, a visa page per country played, and entry stamps for real travels. Private until a page is shared. */
 export function Passport({ passport, been: startAtBeen }: { passport: PassportCountry[]; been: boolean }) {
   const [me, setMe] = useState<Account | null>(null);
   const places = useBeen();
   const picker = useRef<HTMLDialogElement>(null);
+  const [loupe, setLoupe] = useState<{ iso: string; level: number } | null>(null);
+  const [sharing, setSharing] = useState<Leaf | null>(null);
   const { world, been, continents, visited, note, toggle } = places;
 
   useEffect(() => {
@@ -32,105 +48,93 @@ export function Passport({ passport, been: startAtBeen }: { passport: PassportCo
     const last = (iso: string) => passport.find((p) => p.country_iso === iso)?.date ?? '';
     return [...playable].sort((a, b) => last(b.iso).localeCompare(last(a.iso)));
   }, [passport]);
+  const home = world?.countries.find((c) => c.iso === me?.home);
 
-  const sheets = useMemo<Sheet[]>(() => {
-    const home = world?.countries.find((c) => c.iso === me?.home);
-    const list: Sheet[] = [
-      { id: 'cover', label: 'Cover', short: 'Cover', draw: () => <Cover /> },
-      { id: 'me', label: 'Traveller', short: 'You', draw: () => <Identity me={me} home={home} /> },
-      ...countries.map(({ iso, art }) => ({
-        id: iso,
-        label: art.name,
-        short: art.name,
-        draw: (m: Moment) => <CountryPage art={art} held={passport.find((p) => p.country_iso === iso)} moment={m} />,
-      })),
-      {
-        id: 'been',
-        label: 'Places you’ve been',
-        short: 'Map',
-        draw: () => (
-          <div className="flex h-full flex-col">
-            <Top title="Been there" side={world ? `${been.length} of ${world.countries.length}` : ''} />
-            <div className="flex flex-1 flex-col justify-center gap-[5cqw]">
-              {world ? <WorldStamp world={world} been={been} /> : <p className="text-center text-navy-soft">Unrolling the map…</p>}
-              <p className="text-center text-[max(14px,3.6cqw)]">
-                {been.length ? `${been.length} ${been.length === 1 ? 'country' : 'countries'} on ${continents} of 6 continents` : 'Add the countries you’ve been to and ink them on your map.'}
-              </p>
-              <button type="button" onClick={() => picker.current?.showModal()} className="mx-auto min-h-11 rounded-full bg-red px-6 text-[max(15px,3.6cqw)] font-bold text-page">
-                {been.length ? 'Add or remove countries' : 'Add countries'}
-              </button>
-            </div>
-          </div>
-        ),
-      },
-    ];
+  const sheets = useMemo<Leaf[]>(() => {
+    const add = () => picker.current?.showModal();
+    const list: Leaf[] = [];
+    const put = (id: string, label: string, short: string, says: string, page: (m: Moment, n: number, shared: boolean) => ReactElement, over?: ReactNode) => {
+      const n = list.length;
+      list.push({ id, label, short, says, draw: (m) => <>{page(m, n, false)}{over}</>, picture: () => page('still', n, true) });
+    };
+    put('cover', 'Cover', 'Cover', 'My roamly passport.', () => <CoverPage home={home} />);
+    put(
+      'me',
+      'Traveller',
+      'You',
+      'My roamly passport.',
+      (_, n, shared) => <IdentityPage me={me} home={home} n={n} photo={!shared && me?.show_photo ? me.photo : null} />,
+      <Hot at={[18, 374, 150, 40]} href="#/profile" className="page-link justify-items-start">
+        Edit your profile
+      </Hot>,
+    );
+    for (const { iso, art } of countries) {
+      const held = passport.find((p) => p.country_iso === iso);
+      const have = held?.stamps.filter(Boolean).length ?? 0;
+      put(
+        iso,
+        `${art.name}, ${have} of 5 stamps`,
+        art.name,
+        held ? `${art.name} is in my passport: ${have} of 5 stamps.` : `Next in my passport: ${art.name}.`,
+        (m, n) => <VisaPage iso={iso} art={art} held={held} me={me} n={n} moment={m} />,
+        <>
+          {!held && iso !== 'JP' && (
+            <Hot at={[85, 112, 190, 46]} href={`#/c/${iso}`} className="rounded-full bg-red text-[max(15px,4.4cqw)] font-bold text-page">
+              Explore {art.name}
+            </Hot>
+          )}
+          {held?.stamps.map((c, i) => {
+            const [x, y] = LOOKS[iso].spots[i];
+            const [w, h] = SIZES[i];
+            return (
+              c > 0 && (
+                <Hot key={i} at={[x - w, y - h, w * 2, h * 2]} onClick={() => setLoupe({ iso, level: i + 1 })} aria-label={`${LEVELS[i].name} stamp of ${art.stamps[i].name}. Look closer`}>
+                  {null}
+                </Hot>
+              )
+            );
+          })}
+        </>,
+      );
+    }
+    put(
+      'been',
+      'Places you’ve been',
+      'Map',
+      `I’ve been to ${been.length} ${been.length === 1 ? 'country' : 'countries'}.`,
+      (_, n) => <MapPage world={world} been={been} continents={continents} n={n} />,
+      <Hot at={[70, 352, 220, 48]} onClick={add} className="rounded-full bg-red text-[max(15px,4.4cqw)] font-bold text-page">
+        {been.length ? 'Add or remove countries' : 'Add countries'}
+      </Hot>,
+    );
     for (let i = 0; i === 0 || i < been.length; i += PER_PAGE) {
       const some = been.slice(i, i + PER_PAGE);
-      list.push({
-        id: `been-${i}`,
-        label: some.map((c) => c.name).join(', ') || 'Empty page',
-        short: i ? 'More' : 'Entries',
-        draw: (m) => (
-          <div className="flex h-full flex-col">
-            <div className="page-top">
-              <img src={`${ORNAMENT}/stamper.webp`} alt="" className="w-[13cqw]" />
-              <div className="page-rule" />
-              <div className="min-w-0 flex-1">
-                <h2 className="font-serif text-[max(19px,6.2cqw)] leading-[1.05] font-bold">Places you’ve visited</h2>
-                <p className="font-serif text-[max(14px,3.7cqw)] italic">{some.length ? `Entries ${i + 1}–${i + some.length}` : 'No entries yet'}</p>
-              </div>
-            </div>
-            <ul className="grid flex-1 grid-cols-3 content-center gap-x-[2.4cqw] gap-y-[3cqw]">
-              {some.map((c, n) => (
-                <li key={c.iso} style={{ rotate: `${TILT[n]}deg`, animationDelay: `${n * 90}ms` }} className={m === 'landing' ? 'lands held' : m === 'before' ? 'opacity-0' : ''}>
-                  <InkStamp c={c} n={i + n} />
-                </li>
-              ))}
-              {Array.from({ length: PER_PAGE - some.length }, (_, n) => (
-                <li key={n}>
-                  {n === 0 ? (
-                    <button type="button" onClick={() => picker.current?.showModal()} className="slot add">
-                      <span aria-hidden="true">+</span>
-                      Add a country
-                    </button>
-                  ) : (
-                    <div className="slot aspect-square" />
-                  )}
-                </li>
-              ))}
-            </ul>
-            <p className="ruled mt-[2cqw] text-[max(12px,3cqw)] italic">Your real travels, separate from game stamps</p>
-          </div>
+      put(
+        `been-${i}`,
+        some.map((c) => c.name).join(', ') || 'Empty page',
+        i ? 'More' : 'Entries',
+        `I’ve been to ${been.length} ${been.length === 1 ? 'country' : 'countries'}.`,
+        (m, n) => <VisitsPage some={some} from={i} n={n} moment={m} />,
+        some.length < PER_PAGE && (
+          <Hot at={some.length ? [234, 318, 116, 96] : [90, 200, 180, 100]} onClick={add} className="slot text-[max(14px,4cqw)] font-bold text-teal">
+            + Add a country
+          </Hot>
         ),
-      });
-    }
-    for (const c of COMING_SOON) {
-      list.push({
-        id: c.name,
-        label: `${c.name}, coming soon`,
-        short: c.name,
-        draw: () => (
-          <div className="flex h-full flex-col">
-            <Top title={c.name} side="Page kept for you" />
-            <div className="flex flex-1 flex-col items-center justify-center gap-[6cqw]">
-              <img src={c.src} alt="" className="faded w-[84%] -rotate-2" />
-              <p className="text-center font-serif text-[max(17px,5cqw)] text-navy-soft italic">Opens soon</p>
-            </div>
-          </div>
-        ),
-      });
+      );
     }
     // a booklet has an even number of page sides after its cover
-    if (list.length % 2 === 0) list.push({ id: 'end', label: 'Last page', short: 'Last page', draw: () => <LastPage /> });
+    if (list.length % 2 === 0) put('end', 'Last page', 'Last page', 'My roamly passport.', (_, n) => <EndPage n={n} />);
     return list;
-  }, [me, passport, countries, world, been, continents]);
+  }, [me, home, passport, countries, world, been, continents]);
 
   const index = (id: string) => sheets.findIndex((s) => s.id === id);
   const [open, setOpen] = useState<string | null>(null);
   // phones open on the stamps, where the player's own progress is; wide screens show them beside the identity page
   const beenTo = been.length ? 'been-0' : 'been';
-  const now = Math.max(1, index(open ?? (startAtBeen ? beenTo : countries[0].iso)));
+  const now = Math.max(0, index(open ?? (startAtBeen ? beenTo : countries[0].iso)));
   const inBeen = now >= index('been');
+  const right = Math.ceil(now / 2) * 2;
+  const facing = [sheets[right - 1], sheets[right]].filter((s) => s && s.id !== 'end');
   const contents = useRef<HTMLDialogElement>(null);
 
   return (
@@ -142,10 +146,16 @@ export function Passport({ passport, been: startAtBeen }: { passport: PassportCo
           { name: 'Been there', on: inBeen, go: () => setOpen(beenTo) },
         ]}
       />
-      <Book sheets={sheets} open={now} onOpen={(n) => setOpen(sheets[n].id)}>
+      <Book sheets={sheets} open={now} leather={leather(me?.home)[1]} onOpen={(n) => setOpen(sheets[n].id)}>
         <button type="button" onClick={() => (inBeen ? picker : contents).current?.showModal()} className="min-h-11 px-1 text-[16px] whitespace-nowrap font-semibold text-red underline underline-offset-4">
           {inBeen ? 'Add a country' : 'All countries'}
         </button>
+        {/* two pages lie open on wide screens: each has its own button */}
+        {facing.map((s) => (
+          <button key={s.id} type="button" onClick={() => setSharing(s)} className="min-h-11 rounded-full border-2 border-navy px-4 text-[16px] font-bold whitespace-nowrap max-[859px]:hidden">
+            Share {s.short === 'You' ? 'your page' : s.short}
+          </button>
+        ))}
       </Book>
       <dialog ref={contents} aria-label="All countries" className="m-auto w-[min(92vw,460px)] rounded-2xl bg-page p-5 text-navy backdrop:bg-navy/55">
         <div className="mb-3 flex items-center justify-between">
@@ -176,6 +186,15 @@ export function Passport({ passport, been: startAtBeen }: { passport: PassportCo
           })}
         </ul>
       </dialog>
+      <p className="mt-1 text-center text-[15px] text-navy-soft max-[859px]:hidden">Private, unless you share a page.</p>
+      <div className="mx-auto mt-3 w-full max-w-[420px] text-center min-[860px]:hidden">
+        <Button outline onClick={() => setSharing(sheets[now])}>
+          Share this page
+        </Button>
+        <p className="mt-1.5 text-[15px] text-navy-soft">Private, unless you share a page.</p>
+      </div>
+      {loupe && <Loupe {...loupe} held={passport.find((p) => p.country_iso === loupe.iso)!} onClose={() => setLoupe(null)} />}
+      {sharing && <SharePage key={sharing.id} leaf={sharing} hide={leather(me?.home)} onClose={() => setSharing(null)} />}
       <p role="status" className="mt-2 text-center text-[16px] font-semibold text-red-deep empty:hidden">
         {note}
       </p>
@@ -189,137 +208,105 @@ export function Passport({ passport, been: startAtBeen }: { passport: PassportCo
   );
 }
 
-const Top = ({ title, side }: { title: string; side?: string }) => (
-  <div className="mb-[4cqw] flex items-baseline justify-between gap-3 border-b-2 border-teal/35 pb-[1.6cqw]">
-    <h2 className="font-serif text-[max(22px,6.6cqw)] leading-none font-bold">{title}</h2>
-    <p className="text-right text-[max(13px,3.2cqw)] text-navy-soft">{side}</p>
-  </div>
-);
-
-const Cover = () => (
-  <div className="flex h-full flex-col items-center justify-between py-[9cqw] text-[#e9c877]">
-    <p className="font-serif text-[max(20px,6.4cqw)]">Passport</p>
-    <svg viewBox="0 0 200 200" className="w-[52%]" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true">
-      <circle cx="100" cy="100" r="92" />
-      <circle cx="100" cy="100" r="84" strokeWidth="1.2" />
-      <circle cx="100" cy="100" r="58" />
-      <ellipse cx="100" cy="100" rx="24" ry="58" />
-      <path d="M42 100h116M50 71h100M50 129h100" />
-      {Array.from({ length: 24 }, (_, i) => (
-        <path key={i} d="M100 20l3.500 7h-7z" fill="currentColor" stroke="none" transform={`rotate(${i * 15} 100 100)`} />
-      ))}
-    </svg>
-    <p className="font-serif text-[max(30px,11cqw)] leading-none font-bold">
-      {BRAND}
-      <span className="text-[#ff6a55]">.</span>
-    </p>
-  </div>
-);
-
-function Identity({ me, home }: { me: Account | null; home?: Country }) {
-  const rows = [
-    ['Home country', home?.name ?? 'Not chosen yet'],
-    ['Exploring since', me ? longDate(me.since) : ''],
-    ['Days played', me?.days ?? ''],
-    ['Stamps earned', me?.stamps ?? ''],
-    ['Countries visited', me?.visited ?? ''],
-  ];
-  const code = `ROAMLY<<${(me?.name ?? '').toUpperCase().replace(/[^A-Z0-9]+/g, '<')}`.padEnd(30, '<').slice(0, 30);
+/** A dialog that is open for as long as it is on the page. */
+function Pop({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => ref.current?.showModal(), []);
   return (
-    <div className="flex h-full flex-col">
-      <Top title="Traveller" side="roamly passport" />
-      <div className="flex items-start justify-between gap-[4cqw]">
-        <div className="min-w-0">
-          <p className="text-[max(13px,3.2cqw)] text-navy-soft">Travels as</p>
-          <Face who={{ crest: me?.crest ?? '', photo: me?.show_photo ? me.photo : null }} className="float-left mt-[1cqw] mr-[3cqw] w-[17cqw]" />
-          <p className="font-serif text-[max(20px,7cqw)] leading-[1.08] font-bold">{me?.name ?? '…'}{me && <Marks who={{ home: null, google: me.google }} />}</p>
-        </div>
-        {/* where a passport has a photo, this one has home */}
-        <a href="#/profile" aria-label={home ? `Home: ${home.name}. Change` : 'Choose your home country'} className="w-[31cqw] shrink-0 rotate-2 drop-shadow-[0_2px_3px_rgba(70,45,10,0.3)]">
-          {home ? <CountryStamp c={home} /> : <span className="slot grid aspect-[4/5] place-items-center p-2 text-center text-[max(13px,3.2cqw)] leading-snug font-semibold text-teal">Add your home country</span>}
-        </a>
-      </div>
-      <dl className="mt-[4cqw] grid grid-cols-2 gap-x-[4cqw] gap-y-[2.8cqw]">
-        {rows.map(([k, v], i) => (
-          <div key={k} className={i < 2 ? 'col-span-2' : ''}>
-            <dt className="text-[max(13px,3.2cqw)] text-navy-soft">{k}</dt>
-            <dd className="text-[max(17px,4.8cqw)] leading-tight font-bold">{v}</dd>
-          </div>
-        ))}
-      </dl>
-      <a href="#/profile" className="mt-[4cqw] inline-flex min-h-10 items-center self-start text-[max(15px,3.6cqw)] font-semibold text-teal underline underline-offset-4">
-        Edit your profile
-      </a>
-      <p aria-hidden="true" className="mt-auto overflow-hidden border-t-2 border-teal/35 pt-[2.4cqw] font-mono text-[4.7cqw] leading-tight whitespace-nowrap text-navy/55">
-        {code}
-      </p>
-    </div>
+    <dialog ref={ref} aria-label={label} onClose={onClose} onClick={(e) => e.target === ref.current && onClose()} className="m-auto w-[min(92vw,460px)] rounded-2xl bg-page p-0 text-navy backdrop:bg-navy/60">
+      <div className="p-5">{children}</div>
+    </dialog>
   );
 }
 
-function CountryPage({ art, held, moment }: { art: (typeof playable)[number]['art']; held?: PassportCountry; moment: Moment }) {
-  const counts = held?.stamps ?? [0, 0, 0, 0, 0];
-  const have = counts.filter(Boolean).length;
+/** One stamp under the magnifying glass, beside the painting it was cut from. */
+function Loupe({ iso, level, held, onClose }: { iso: string; level: number; held: PassportCountry; onClose: () => void }) {
+  const art = countryArt(iso)!;
+  const stamp = art.stamps[level - 1];
+  const count = held.stamps[level - 1];
+  const day = held.dates?.[level - 1] ?? held.date;
   return (
-    <div className="flex h-full flex-col">
-      <div className="page-top">
-        <img src={art.landmark} alt="" className="h-[14cqw] w-[17cqw] object-contain" />
-        <div className="page-rule" />
-        <h2 className="min-w-0 flex-1 font-serif text-[max(24px,8cqw)] leading-none font-bold">{art.name}</h2>
-        <div className="page-rule" />
-        <p className="font-serif shrink-0 text-[max(12px,3.5cqw)] leading-[1.35] font-semibold">
-          {have} of 5 stamps
-          <br />
-          {held ? `Best score: ${held.points}` : 'Not explored yet'}
+    <Pop label={`${LEVELS[level - 1].name} stamp of ${stamp.name}`} onClose={onClose}>
+      <div className="flex items-center gap-4">
+        <svg viewBox="-84 -72 168 144" className="min-w-0 flex-1" aria-hidden="true">
+          <g transform="rotate(-4)">
+            <EntryStamp level={level} iso={iso} look={LOOKS[iso]} name={art.name} place={stamp.name} date={day} />
+          </g>
+        </svg>
+        <img src={stamp.src} alt="" className="w-[26%] drop-shadow-[0_3px_5px_rgba(70,45,10,0.35)]" />
+      </div>
+      <div className="mt-3 text-center" style={{ color: LEVELS[level - 1].colour, ['--ink' as string]: LEVELS[level - 1].colour }}>
+        <Stars level={level} all className="earned justify-center" />
+        <h2 className="font-serif text-[27px] leading-tight font-bold text-navy">{stamp.name}</h2>
+        <p className="text-[17px] font-bold">
+          {LEVELS[level - 1].name} stamp of {art.name}
+        </p>
+        <p className="mt-1 mb-4 text-[16px] text-navy">
+          {count > 1 ? `Earned ${count} times, first on ` : 'Earned on '}
+          {stampDate(day).toLowerCase().replace(/[a-z]/, (l) => l.toUpperCase())}
         </p>
       </div>
-      <div aria-hidden="true" className="filled">
-        {counts.map((_, i) => (
-          <span key={i} className={i < have ? 'on' : ''} />
-        ))}
-      </div>
-      <ol className="flex flex-1 flex-wrap content-center justify-center gap-x-[5cqw] gap-y-[2.4cqw]" aria-label={`Stamps of ${art.name}`}>
-        {art.stamps.map((s, i) => (
-          <li key={i} className="w-[22.5cqw] text-center">
-            <div className="relative" style={{ rotate: `${TILT[i] * 0.5}deg` }}>
-              <img src={s.src} alt={counts[i] ? '' : `${s.name}, not earned yet`} className="unearned w-full" style={{ aspectRatio: '560 / 1130' }} />
-              {counts[i] > 0 ? (
-                <img
-                  src={s.src}
-                  alt={`${s.name}, you have ${counts[i]}`}
-                  style={{ aspectRatio: '560 / 1130', animationDelay: `${120 + i * 150}ms` }}
-                  className={`absolute inset-0 w-full drop-shadow-[0_3px_4px_rgba(70,45,10,0.35)] ${moment === 'landing' ? 'lands held' : moment === 'before' ? 'opacity-0' : ''}`}
-                />
-              ) : (
-                <Lock />
-              )}
-              {counts[i] > 1 && (
-                <span aria-hidden="true" className="absolute -top-1.5 -right-2.5 rounded-full border-2 border-page bg-red px-1.5 text-[13px] leading-[1.45] font-bold text-page">
-                  ×{counts[i]}
-                </span>
-              )}
-            </div>
-            <p className="plate" style={{ ['--ink' as string]: LEVELS[i].colour }}>
-              {LEVELS[i].name}
-            </p>
-          </li>
-        ))}
-      </ol>
-      <p className="ruled mt-[1.6cqw] text-[max(12px,3.2cqw)] italic">{held ? `Last explored ${longDate(held.date)}` : 'Five stamps to collect'}</p>
-    </div>
+      <Button onClick={onClose}>Back to the passport</Button>
+    </Pop>
   );
 }
 
-const Lock = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true" className="absolute -top-[4%] -right-[9%] w-[34%]">
-    <circle cx="12" cy="12" r="11.300" fill="#fbf1da" stroke="#102b40" strokeWidth="1.100" />
-    <rect x="7" y="11" width="10" height="7" rx="1.200" fill="#102b40" />
-    <path d="M9 11V8.700a3 3 0 0 1 6 0V11" fill="none" stroke="#102b40" strokeWidth="1.700" />
-  </svg>
-);
+/** Makes a picture of one page, and only then offers to send it. */
+function SharePage({ leaf, hide, onClose }: { leaf: Leaf; hide: string[]; onClose: () => void }) {
+  const [card, setCard] = useState<{ blob: Blob; url: string } | null>(null);
+  const [note, setNote] = useState('');
+  useEffect(() => {
+    let url = '';
+    let gone = false;
+    import('../lib/pageshot')
+      .then((m) => m.shoot(leaf.picture(), hide, leaf.id === 'cover'))
+      .then((blob) => {
+        if (gone) return;
+        url = URL.createObjectURL(blob);
+        setCard({ blob, url });
+      })
+      .catch(() => !gone && setNote('The picture couldn’t be made. Close this and try again.'));
+    return () => {
+      gone = true;
+      if (url) URL.revokeObjectURL(url);
+    };
+    // made once, for the page it was opened on
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-const LastPage = () => (
-  <div className="flex h-full flex-col items-center justify-center text-center">
-    <p className="font-serif text-[max(22px,7cqw)] leading-tight text-teal italic">The world is wide. Turn back tomorrow.</p>
-  </div>
-);
+  async function send() {
+    if (!card) return;
+    const file = new File([card.blob], `${BRAND}-passport-${leaf.id.toLowerCase()}.png`, { type: 'image/png' });
+    if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], text: `${DEMO ? 'Sample: ' : ''}${leaf.says} ${LINK}` });
+        return;
+      } catch (e) {
+        if ((e as Error).name === 'AbortError') return; // they closed the share menu
+      }
+    }
+    const a = document.createElement('a');
+    a.href = card.url;
+    a.download = file.name;
+    a.click();
+    setNote('Picture saved. Post it anywhere.');
+  }
+
+  return (
+    <Pop label="Share this page" onClose={onClose}>
+      <div className="mx-auto grid aspect-[4/5] w-[min(100%,46dvh)] place-items-center overflow-hidden rounded-lg bg-stamp">
+        {card ? <img src={card.url} alt={`${leaf.label}, as others will see it`} className="size-full" /> : !note && <p role="status" className="text-[16px] text-navy-soft">Making the picture…</p>}
+      </div>
+      {leaf.id === 'me' && <p className="mt-2 text-center text-[15px] text-navy-soft">Your Google photo is left out. Your name and home country are on it.</p>}
+      <p role="status" className="my-2 min-h-6 text-center text-[16px] font-semibold">
+        {note}
+      </p>
+      <Button onClick={send} disabled={!card}>
+        Share the picture
+      </Button>
+      <button type="button" onClick={onClose} className="mt-1 min-h-11 w-full text-[16px] font-semibold text-teal underline underline-offset-4">
+        Keep it private
+      </button>
+    </Pop>
+  );
+}

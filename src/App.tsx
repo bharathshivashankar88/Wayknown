@@ -7,12 +7,12 @@ import { countryArt } from './lib/countries';
 import { useDare } from './lib/dare';
 import { Dared } from './screens/Dared';
 import { Home } from './screens/Home';
-import { Passport } from './screens/Passport';
 import { Play } from './screens/Play';
 import { Ranking } from './screens/Ranking';
 import { Today } from './screens/Today';
 
 // fetched when first opened, so the first page arrives sooner
+const Passport = lazy(() => import('./screens/Passport').then((m) => ({ default: m.Passport })));
 const Profile = lazy(() => import('./screens/Profile').then((m) => ({ default: m.Profile })));
 const Share = lazy(() => import('./screens/Share').then((m) => ({ default: m.Share })));
 
