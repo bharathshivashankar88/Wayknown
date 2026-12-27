@@ -32,7 +32,7 @@ export function HowToPlay({ art }: { art: CountryArt }) {
   return (
     <div className="how">
       <section aria-labelledby="how">
-        <Title id="how">A little trip, every day.</Title>
+        <Title id="how">How Rare Finds works.</Title>
         <ol className="how-steps">
           <li ref={type}>
             <div className="how-pic">
@@ -100,7 +100,7 @@ export function HowToPlay({ art }: { art: CountryArt }) {
         <p className="mt-3 text-center font-serif text-[18px] italic">Rarer answers earn more points.</p>
         <p className="text-center">
           <a href="#/today" className="poster-link">
-            Try today’s journey
+            Try today’s country
           </a>
         </p>
       </section>

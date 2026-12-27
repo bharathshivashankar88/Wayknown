@@ -185,3 +185,36 @@ export const stampsInOrder = (run: Run) => run.questions.map((q) => q.stamp);
 
 /** How many stamps of each level a run earned, Common first. */
 export const stampsOf = (run: Run | null) => [1, 2, 3, 4, 5].map((n) => run?.questions.filter((q) => q.stamp === n).length ?? 0);
+
+/* The five games of every country, and the points saved */
+
+export type GameId = 'rare' | 'pinpoint' | 'where' | 'table' | 'time';
+/** `ever`: finished at least once. `left`: sets this player has not had. `state` done is for today; waits: Rare Finds, until its country is the country of the day; soon: no questions yet. */
+export type GameState = { game: GameId; state: 'new' | 'going' | 'done' | 'waits' | 'soon'; ever: boolean; best: number | null; points: number | null; left: number };
+/** `points`: everything ever earned, never taken away by a bad day. */
+export type Explore = { points: number; today: string; saved: boolean; countries: { country_iso: string; country: string; games: GameState[] }[] };
+export type Show = { ask?: string; src?: string; name?: string; about?: string; options?: string[]; moments?: string[] };
+export type GameView = {
+  play: number;
+  game: Exclude<GameId, 'rare'>;
+  country_iso: string;
+  country: string;
+  parts: number;
+  part: number;
+  marks: number[];
+  /** This part, once its clock runs; empty between two parts. */
+  show: Show | null;
+  /** Seconds since it was first shown */
+  waited: number | null;
+  tries: number;
+  /** Where: options ruled out. Time Traveller: moments in their place. */
+  held: number[];
+  points: number | null;
+  finished: boolean;
+  left: number;
+};
+/** What the server says about an answer. Never what was missed. */
+export type GameReply = { game: GameView; points?: number; again?: boolean; stale?: boolean; km?: number; spot?: boolean; right?: number[] };
+export const getExplore = () => rpc<Explore>('explore');
+export const openGame = (iso: string, game: GameId) => rpc<GameView>('open_game', { p_iso: iso, p_game: game });
+export const answerGame = (v: GameView, answer: number | number[]) => rpc<GameReply>('answer_game', { p_play: v.play, p_part: v.part, p_answer: answer });

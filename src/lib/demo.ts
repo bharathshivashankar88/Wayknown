@@ -2,7 +2,8 @@
  * The demo, at ?demo: the whole app filled with made-up players, for showing roamly to people.
  * It never talks to the server, nothing here reaches the real ranking, and every page says "Sample data".
  */
-import type { Account, Daily, Dare, Pack, DayResult, Person, PassportCountry, Question, Bond, Circle, RankBoard, RankRow, Rankings, Reply, Run, Stats, Trail, Traveller } from './api';
+import type { Account, Daily, Dare, Pack, DayResult, Person, PassportCountry, Question, Bond, Circle, RankBoard, RankRow, Rankings, Reply, Run, Stats, Trail, Traveller, GameId } from './api';
+import { answerSample, openSample, sampleWorld } from './demo-games';
 
 /** Made-up people. The others still travel under their animal's name. */
 const PEOPLE: Record<string, [name: string, home: string]> = { Kingfisher: ['Ananya', 'IN'], Heron: ['Mateo', 'BR'], Camel: ['Layla', 'EG'], Otter: ['Freya', 'NO'], Turtle: ['Kenji', 'JP'], Crane: ['Chloé', 'FR'], Fox: ['Tomás', 'MX'] };
@@ -168,6 +169,12 @@ export function answer(fn: string, args: Record<string, unknown> = {}): unknown 
       const stamps = collection.reduce((a, c) => a + c.levels.length, 0);
       return { ...person(n, 3 + (points % 41), v), bond: bonds[code] ?? 'none', stats: { points, explored: countries, stamps, legendary: collection.filter((c) => c.levels.includes(5)).length, sets: 0, collection }, mine: myStats(), my_crest: crest } satisfies Traveller;
     }
+    case 'explore':
+      return sampleWorld(PACKS, trips, mine() ?? (run?.practice ? null : run));
+    case 'open_game':
+      return openSample(args.p_game as Exclude<GameId, 'rare'>);
+    case 'answer_game':
+      return answerSample(Number(args.p_play), args.p_answer as number[]);
     case 'circle': {
       const named = (bond: Bond) => Object.keys(bonds).filter((c) => bonds[c] === bond).map((c) => person(`Sunny ${c[0].toUpperCase()}${c.slice(1)}`, 12, 9));
       return { friends: named('friend'), asks: named('asks'), challenges: [] } satisfies Circle;

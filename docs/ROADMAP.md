@@ -17,7 +17,7 @@ Later: stamp exchange, place stamps by QR at partner locations, Ask an Insider, 
 
 Five short games about one country each day (5 to 10 minutes in all), 250 points a game, 1,250 an expedition. Each finished game colours a fifth of a wide postcard; all five give a wide Expedition stamp. Seven games in all: Rare Finds (today's game), Pinpoint, Where in the World?, Local Table, Time Traveller, Borderless, Lost in Translation; the two not used that day stay open in Explore. Golden Ticket: a partner's reward for a published, fixed achievement, shown to real players only once a partner has agreed to honour it. "Top 5%" labels only with enough real players.
 
-Playable in the sample version (`?demo#/expedition`, code in `src/expedition/`) since 28 December 2026: Rare Finds, Pinpoint, Where in the World?, Local Table and Time Traveller for Japan. Its questions ship inside the page, so they are samples and must never be used in the real game. No game shows what the player missed: Pinpoint gives the distance and a ring, the others only right or wrong. Before going live: rounds and scoring on the server, content for six countries, clean artwork.
+Live since 28 December 2026, in every country and not only today's (owner's decision): see `GAME.md`. Still to come: more sets, "Where in the World?" for Egypt, Brazil and Mexico (paintings), a ranking across all five games, Borderless and Lost in Translation, clean artwork, and something to use saved points for.
 
 ## The owner's long-term vision
 

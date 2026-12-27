@@ -1,16 +1,16 @@
-import { lazy, Suspense, useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import { Button, ButtonLink, Page } from './components/ui';
-import { getAccount, getDaily, getPack, getPassport, type Daily, type PassportCountry, type Run } from './lib/api';
-import { DEMO } from './lib/brand';
+import { getAccount, getDaily, getExplore, getPack, getPassport, type Daily, type Explore, type GameId, type PassportCountry, type Run } from './lib/api';
 import { countryArt } from './lib/countries';
 import { useDare } from './lib/dare';
 import { PERKS } from './lib/perks';
+import { Country } from './games/Country';
+import { GAMES, land, open } from './games/games';
 import { Dared } from './screens/Dared';
 import { Home } from './screens/Home';
 import { Play } from './screens/Play';
 import { Ranking } from './screens/Ranking';
-import { Today } from './screens/Today';
 
 // fetched when first opened, so the first page arrives sooner
 const Passport = lazy(() => import('./screens/Passport').then((m) => ({ default: m.Passport })));
@@ -19,10 +19,10 @@ const Profile = lazy(() => import('./screens/Profile').then((m) => ({ default: m
 const EditIdentity = lazy(() => import('./screens/Profile').then((m) => ({ default: m.EditIdentity })));
 const Settings = lazy(() => import('./screens/Settings').then((m) => ({ default: m.Settings })));
 const TravellerPage = lazy(() => import('./screens/TravellerPage').then((m) => ({ default: m.TravellerPage })));
-const Expedition = lazy(() => import('./expedition/Expedition')); // the Daily Five, sample version only
+const Game = lazy(() => import('./games/Play'));
 const Share = lazy(() => import('./screens/Share').then((m) => ({ default: m.Share })));
 
-/** Hash routes keep every screen working on static hosting: #/, #/today, #/play, #/play/again, #/ranking, #/ranking/week, #/ranking/world, #/ranking/friends, #/d/code (a friend's dare), #/passport, #/passport/been, #/passport/perks and #/perks/id (sample version only), #/profile(/edit, /settings), #/t/code (another traveller), #/share, #/share/stamp, #/share/last; #/c/IN(/play, /share, /share/stamp) for an open country; #/expedition(/game, /stamp) in the sample version */
+/** Hash routes keep every screen working on static hosting: #/, #/today, #/play, #/play/again, #/ranking, #/ranking/week, #/ranking/world, #/ranking/friends, #/d/code (a friend's dare), #/passport, #/passport/been, #/passport/perks and #/perks/id (sample version only), #/profile(/edit, /settings), #/t/code (another traveller), #/share, #/share/stamp, #/share/last; #/c/IN for a country and its games (#/today for today's): /play and /share(/stamp) are Rare Finds there, /pinpoint, /where, /table and /time the others, /stamp its Expedition stamp */
 const subscribe = (cb: () => void) => {
   window.addEventListener('hashchange', cb);
   return () => window.removeEventListener('hashchange', cb);
@@ -42,6 +42,20 @@ function Screens() {
   const [daily, setDaily] = useState<Daily | null>(null);
   const [passport, setPassport] = useState<PassportCountry[]>([]);
   const [failed, setFailed] = useState(false);
+  const [all, setAll] = useState<Explore | null>(null);
+  const asked = useRef(false);
+  const [unmapped, setUnmapped] = useState(false);
+  const refresh = useCallback(() => {
+    getExplore()
+      .then((x) => (setAll(x), setUnmapped(false)))
+      .catch(() => setUnmapped(true));
+  }, []);
+  // Home and the country pages always show where the player stands now
+  const place = /^\/(today(\/stamp)?|c\/\w\w(\/stamp)?)?$/.test(route);
+  useEffect(() => {
+    if (place || !asked.current) refresh();
+    asked.current = true;
+  }, [route, place, refresh]);
 
   useEffect(() => {
     getDaily().then(setDaily).catch(() => setFailed(true));
@@ -56,7 +70,7 @@ function Screens() {
   // an open country: #/c/IN and its pages
   const { dare, settle, forget } = useDare(route);
   const dared = route.startsWith('/d/');
-  const iso = route.startsWith('/c/') ? route.split('/')[2]?.toUpperCase() : dared && dare?.pack ? dare.country_iso : '';
+  const iso = /^\/c\/\w\w\/(play|share)/.test(route) ? route.slice(3, 5).toUpperCase() : dared && dare?.pack ? dare.country_iso : '';
   const [pack, setPack] = useState<Daily | null>(null);
   // a friend's dare brings the friend's own questions. Once met, that game stays for its result and share pages
   const met = pack?.country_iso === iso && pack.run?.finished && /\/(play|share)/.test(route) ? pack.dare : undefined;
@@ -86,7 +100,7 @@ function Screens() {
 
   if (route.startsWith('/profile/settings')) return <Settings />;
   if (route.startsWith('/profile/edit')) return <EditIdentity />;
-  if (route.startsWith('/profile')) return <Profile passport={passport} />;
+  if (route.startsWith('/profile')) return <Profile passport={passport} saved={all?.points ?? null} />;
   if (route.startsWith('/t/')) return <TravellerPage key={route} code={route.slice(3)} daily={daily} />;
   if (failed || (daily && !countryArt(daily.country_iso))) {
     return (
@@ -100,7 +114,7 @@ function Screens() {
   }
   if (dared && daily && dare !== undefined && (!iso || ready || lost === iso)) {
     if (dare && countryArt(dare.country_iso)) return <Dared dare={dare} daily={daily} pack={iso ? pack : null} onMet={forget} />;
-    return <Home daily={daily} passport={passport} dare={null} />; // their own link, or one that no longer exists
+    return <Home daily={daily} all={all} passport={passport} dare={null} />; // their own link, or one that no longer exists
   }
   if (iso && (lost === iso || !countryArt(iso))) {
     return (
@@ -115,7 +129,6 @@ function Screens() {
   if (iso && !dared && pack && ready) {
     if (route.endsWith('/play')) return <Play key={iso} daily={pack} practice={false} onRun={onPackRun} dare={dare?.pack && dare.country_iso === iso && dare.code !== code ? null : dare} onMet={settle} />;
     if (route.includes('/share') && pack.run?.finished) return <Share key={route} daily={pack} view={route.endsWith('/stamp') ? 'stamp' : 'postcard'} />;
-    return <Today daily={pack} />;
   }
   if (!daily || iso || dared) {
     return (
@@ -142,7 +155,27 @@ function Screens() {
     const again = route.startsWith('/play/again') && !!daily.run?.finished;
     return <Play key={again ? 'again' : 'today'} daily={daily} practice={again} onRun={onRun} dare={dare} onMet={settle} />;
   }
-  if (DEMO && route.startsWith('/expedition')) return <Expedition route={route} daily={daily} />;
-  if (route.startsWith('/today')) return <Today daily={daily} />;
-  return <Home daily={daily} passport={passport} dare={dare} />;
+  if (route.startsWith('/today') || route.startsWith('/c/')) {
+    const where = route.startsWith('/c/') ? route.slice(3, 5).toUpperCase() : daily.country_iso;
+    const game = GAMES.find((g) => g.id !== 'rare' && g.id === route.split('/')[3])?.id as Exclude<GameId, 'rare'> | undefined;
+    if (all && land(all, where) && countryArt(where)) {
+      if (game && open(land(all, where)!.games).some((g) => g.game === game)) return <Game key={route} iso={where} id={game} all={all} onDone={refresh} />;
+      return <Country iso={where} all={all} view={route.endsWith('/stamp') ? 'stamp' : undefined} />;
+    }
+    return (
+      <Page tab="Home">
+        <div role="status" className="m-auto max-w-[340px] text-center text-[18px]">
+          {all || unmapped ? (
+            <>
+              <p className="mb-5">This country didn’t open. Check your connection, or choose another one.</p>
+              <ButtonLink href="#/">Back to home</ButtonLink>
+            </>
+          ) : (
+            <p className="text-navy-soft">Opening the country…</p>
+          )}
+        </div>
+      </Page>
+    );
+  }
+  return <Home daily={daily} all={all} passport={passport} dare={dare} />;
 }

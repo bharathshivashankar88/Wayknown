@@ -17,3 +17,13 @@ for name, box in GAMES.items():
 for n in range(1, 6):
     p = Image.open(f'art/jp/original-{n}.webp').convert('RGB')
     p.crop((50, 172, 510, 968)).save(f'{OUT}/jp-{n}.webp', quality=80)
+
+# Where in the World?: the owner's paintings, 15 so far
+for iso in ('in', 'it'):
+    for n in range(1, 6):
+        p = Image.open(f'art/{iso}/{n}.webp').convert('RGB')
+        p.crop((62, 220, 962, 1266)).resize((520, 604), Image.LANCZOS).save(f'{OUT}/{iso}-{n}.webp', quality=80)
+# The wide postcard of every other country, from its first painting: (picture, top of the band)
+for iso, (src, top) in {'in': ('art/in/1.webp', .31), 'it': ('art/it/1.webp', .30), 'eg': ('art/eg/1.webp', .30), 'br': ('public/art/br/colour.webp', .182), 'mx': ('public/art/mx/colour.webp', .182)}.items():
+    p = Image.open(src).convert('RGB'); p = p.crop((p.width // 40, 0, p.width - p.width // 40, p.height)); w, h = p.size; b = round(w / 2.7); y = min(h - b, round(h * top))
+    p.crop((0, y, w, y + b)).save(f'{OUT}/{iso}-wide.webp', quality=82)

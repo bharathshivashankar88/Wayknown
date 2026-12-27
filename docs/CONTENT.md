@@ -19,3 +19,12 @@ With only one landscape stamp painting, `python3 art/build_country.py <iso>` mak
 ## A country with its five paintings
 
 Save them as `art/<iso>/1.webp` to `5.webp` (1024 by 1536, no frame or text, Common to Legendary), add the five places in `art/build_covers.py` and `PACKS`, and run it. It makes the stamps, the cover, the map in squares and the row. A missing painting borrows the first. Do not run `build_country.py` for that country again. The places can be answers to its questions, so ask the "name a place" question first.
+
+## Questions for the other four games
+
+One row in `public.game_sets` is one set of one game for one country: `parts` (what players see) and `answers` (never sent). Load them straight into the database, never through this repository. Players get one set a day, so every new row is another day of play.
+
+- **Pinpoint:** five sights as a wish ("Bow to the deer in Nara"), each with latitude and longitude. Outlines come from `python3 art/build_maps.py` (Natural Earth's India view, so India has its official border).
+- **Where in the World?:** five paintings per set, `public/art/expedition/<iso>-1.webp` to `-5.webp`, cut by `art/build_expedition.py` from `art/<iso>/`. The picture must show no text. Needs five painted places, so Egypt (two missing), Brazil and Mexico wait.
+- **Local Table:** a dish, one line about it, five things of which exactly two belong. The other three must be wrong in every household's version.
+- **Time Traveller:** five moments well apart in time, with dates nobody disputes.

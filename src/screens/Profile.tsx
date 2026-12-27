@@ -27,7 +27,7 @@ function useAccount() {
 }
 
 /** Who the player is in the world of roamly: the animal, the journey, the titles, the friends. */
-export function Profile({ passport }: { passport: PassportCountry[] }) {
+export function Profile({ passport, saved }: { passport: PassportCountry[]; /** every point ever earned */ saved: number | null }) {
   const { me, note } = useAccount();
   const [said, setSaid] = useState('');
   if (!me) return <Waiting note={note} />;
@@ -74,7 +74,7 @@ export function Profile({ passport }: { passport: PassportCountry[] }) {
 
         <Section title="Your journey" id="journey">
           <dl className="facts">
-            <Fact n={s.points} name="World points" />
+            <Fact n={saved ?? s.points} name={saved === null ? 'World points' : 'Points saved'} />
             <Fact n={s.explored} name={s.explored === 1 ? 'Country explored' : 'Countries explored'} more="in the game" />
             <Fact n={s.stamps} name={s.stamps === 1 ? 'Stamp collected' : 'Stamps collected'} />
             <Fact n={me.visited} name="Been there" more={me.show_travels ? 'others can see this' : 'only you see this'} />

@@ -1,15 +1,15 @@
-/* The Daily Five */
-.expedition > main {
+/* A country's games */
+.games > main {
   gap: clamp(8px, 1.5dvh, 16px);
 }
 @media (min-width: 860px) {
-  .expedition > main {
+  .games > main {
     width: 100%;
     max-width: 760px;
     margin-inline: auto;
   }
 }
-.expedition img {
+.games img {
   display: block;
 }
 .five-top {
@@ -30,7 +30,6 @@
 /* The postcard: grey until its games are played */
 .panorama {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
   gap: 3px;
   overflow: hidden;
   aspect-ratio: 2.7;
@@ -43,8 +42,6 @@
   gap: 0;
 }
 .panorama > span {
-  background-size: auto 100%;
-  background-size: 500% 100%;
   filter: grayscale(1) sepia(0.25) contrast(0.62) brightness(1.28);
   transition: filter 1.2s 0.2s ease;
 }
@@ -103,6 +100,14 @@
   background: var(--color-red);
   color: var(--color-page);
   font: 700 18px/1.2 var(--font-serif);
+}
+.five-game.shut {
+  border-style: dashed;
+  background: none;
+}
+.five-game.shut > img {
+  filter: grayscale(1);
+  opacity: 0.55;
 }
 .five-tick {
   width: 32px;
@@ -229,7 +234,6 @@
 }
 .reveal-games {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 6px;
   text-align: center;
 }
@@ -293,8 +297,8 @@
 }
 .pin-map {
   align-self: center;
-  width: min(100%, calc((100dvh - 330px) * 0.924));
   min-width: 230px;
+  max-height: 72dvh;
   border: 1.5px solid var(--color-gold);
   border-radius: 14px;
   cursor: crosshair;
@@ -450,13 +454,8 @@
 .dish {
   display: grid;
   justify-items: center;
+  padding-block: clamp(10px, 3dvh, 34px) clamp(4px, 1.5dvh, 16px);
   text-align: center;
-}
-.dish img {
-  height: clamp(70px, 15dvh, 150px);
-  mix-blend-mode: multiply;
-  -webkit-mask: linear-gradient(#0000 5%, #000 11%);
-  mask: linear-gradient(#0000 5%, #000 11%);
 }
 .dish p {
   color: var(--color-navy-soft);
@@ -504,7 +503,6 @@
   border: 7px solid #fffdf8;
   outline: 1.5px solid var(--color-gold);
   border-radius: 8px;
-  background-size: 500% 100%;
   animation: recolour 1.6s 0.3s ease both;
 }
 @keyframes recolour {
@@ -513,7 +511,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .expedition * {
+  .games * {
     animation: none !important;
     transition: none !important;
   }

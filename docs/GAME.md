@@ -28,7 +28,7 @@ Matching ignores accents, case and punctuation, accepts aliases, and forgives sm
 
 **The stamps** are built by `python3 art/build_stamps.py jp` from the paintings in `art/jp/`: every level has its own ink, pattern, printed value and name plate (Legendary is black and gold), plus `stamp-0` for a day without one. The finish screen and the shared picture put the stamp on the country's flag (`flag.svg` under `cloth.webp`); the share page is wrapped in the ink and pattern of the level.
 
-**The screens**: Home (`#/`) is the front door: the promise, today's country, how it works, the stories and what comes next. Today (`#/today`) is the challenge: the whole map and the way into the questions.
+**The screens**: Home (`#/`) is the front door: the globe, today's country, every country with its games, then the games themselves. Today (`#/today`) is today's country page with its five games.
 
 **Open countries (packs)**: India, Italy, Egypt, Brazil and Mexico stay open beside today's country (`#/c/IN`). Each offers one new set of five questions a day until the player has had them all; nobody meets a set twice. A set kept for a coming country of the day is held back until its day has passed, then joins its country (so Japan opens this way too). A friend's dare always brings the friend's own questions. They count for the passport and the World ranking, never for Today or This week, so the daily game stays fair. Server: `packs()`, `pack()`, `start_pack()`, `pack_result()`.
 
@@ -72,4 +72,21 @@ Tested on the real database, 24 Dec 2026, then rolled back: all five levels, clo
 - **Spelling:** one wrong letter is forgiven in words of five letters or more, two in words of eight or more, if the first letter is right. Rejected answers are kept in `dig_misses`; read them often and add what should have counted.
 - **Schedule:** never show one country two days running for longer than needed; each day's title after the colon is its theme.
 
-**The Daily Five** (sample version only, `#/expedition`): see `ROADMAP.md`. Artwork: `art/build_expedition.py`; the real map of Japan: `art/build_pinpoint.mjs`.
+## Five games in every country (28 December 2026)
+
+Every country page (`#/c/IN`, or `#/today` for today's) opens the same five games, 250 points each. Code: `src/games/`; server: migration `country_games`.
+
+| Game | How | Points |
+|---|---|---|
+| Rare Finds | the five questions above | as above |
+| Pinpoint | drop a pin, five places | 50 within 40 km, then 40, 30, 20, 10, 0 by 90, 160, 260, 450 km (wider in big countries: third value of the answer) |
+| Where in the World? | name a painting under mist, two tries | 50 for the first 6 seconds, 10 less every 4 seconds, 10 less for a second try |
+| Local Table | pick the two things in a dish, five dishes | 25 each |
+| Time Traveller | put five moments in order, two tries | 50 each at the first try, 25 at the second |
+
+- **One new set of each game a day**, in every country, until the player has had them all. A set started is resumed, and its points never change.
+- **The postcard** gains a part for each game played once. When every open game has been played, it is whole and the wide Expedition stamp is earned (`#/c/IN/stamp`). A game without questions yet says "Opening soon" and does not count.
+- **Japan's Rare Finds** opens only when Japan is today's country, because its sets are the daily ones.
+- **Points saved** (`private.points_book`): one line for every game that counted, never changed afterwards, earlier games included. The total is shown on Home, the country pages and the profile. A line with a negative number and the reason `used` is how points will be spent one day; nothing can be bought with them yet, so the app doesn't promise anything. They do not count for any ranking: those stay Rare Finds only.
+- **Calls:** `explore()` (points and every country's games), `open_game(p_iso, p_game)` (starts, resumes, or shows the finished one), `answer_game(p_play, p_part, p_answer)`. Answers, clock and points stay on the server. The reply never says what was missed: Pinpoint gives the distance and a ring, the others only what the player got right.
+- **The sample version** has its own small Japan set in `lib/demo-games.ts`, never used in the real game.

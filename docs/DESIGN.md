@@ -30,7 +30,7 @@ The owner's mockups and stamp sheet (24 Dec 2026) are the reference. Match them;
 The principle: every screen should make the player feel like a traveller, not somebody taking a quiz.
 
 - **Palette:** atlas navy #102B40, ivory #FAF3E5, vermilion #CB2919, ocean teal #126D70.
-- **Home order:** globe, today's journey, countries. The instructions stand in between only until the first game; after that they are a closed "How to play" at the bottom.
+- **Home order:** globe with points saved, today's country, every country (the little squares are its games), the five games. The instructions stand in between only until the first game; after that they are a closed "How to play" at the bottom.
 - **Ceremony** (`Ceremony` in `screens/Play.tsx`): the four squares turn over, the stamp rises out of the map, flies into the passport page and is cancelled. Continue works at any moment.
 - **Emblems** (`Emblem` in `components/ui.tsx`): `public/art/emblems/<animal>.webp`, one of the owner's engravings for each of the 24 animals in `private.random_name()`. A compass stands in for any other name. A new animal needs its engraving first.
 - **Postcard** (`drawPostcard`): map, score, rarest stamp, every stamp of the day, and who sent it. It is what players share first; the stamp alone is at `#/share/stamp`.

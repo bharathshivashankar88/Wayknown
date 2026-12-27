@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 
-import type { Pack } from '../lib/api';
 import { countryArt, flagOf } from '../lib/countries';
 import type { Earth } from '../lib/earth';
 import { calm } from '../lib/seen';
@@ -18,7 +17,7 @@ const nameOf = (iso: string) => (iso.length === 2 ? names.of(iso) : undefined);
 const ease = (dt: number, speed: number) => 1 - Math.exp(-dt * speed);
 
 /** The Earth. It turns by itself, follows a finger, and every country on it can be tapped. */
-export function Globe({ today, packs, done }: { today: string; packs: Pack[]; done: Set<string> }) {
+export function Globe({ today, done }: { today: string; done: Set<string> }) {
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const label = useRef<HTMLSpanElement>(null);
@@ -231,7 +230,6 @@ export function Globe({ today, packs, done }: { today: string; packs: Pack[]; do
     };
   }, []);
 
-  const pack = packs.find((p) => p.country_iso === pick);
   const hrefOf = (iso: string) => (iso === today ? '#/today' : `#/c/${iso}`);
   return (
     <div className="world">
@@ -259,7 +257,7 @@ export function Globe({ today, packs, done }: { today: string; packs: Pack[]; do
           {pick && OPEN.includes(pick) ? (
             <a key={pick} href={hrefOf(pick)} className="earth-go">
               <img src={flagOf(pick)} alt="" />
-              {pack?.finished ? `${pack.country}: ${pack.points} points` : `${pack?.started ? 'Carry on in' : 'Explore'} ${countryArt(pick)!.name}`}
+              Explore {countryArt(pick)!.name}
             </a>
           ) : (
             <p key={pick ?? ''} className={pick ? 'told' : ''}>{pick ? `${nameOf(pick)} isn’t open yet. Try a gold one.` : 'Spin to explore'}</p>
