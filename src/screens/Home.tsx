@@ -7,6 +7,7 @@ import { Tomorrow, Trail } from '../components/Trail';
 import { Face } from '../components/Traveller';
 import { ButtonLink, Page } from '../components/ui';
 import { getCircle, getDayResult, getPacks, getTrail, type Circle, type Daily, type Dare, type DayResult, type Pack, type PassportCountry, type Trail as Walk } from '../lib/api';
+import { DEMO } from '../lib/brand';
 import { countryArt, playable } from '../lib/countries';
 import { describe, isNew } from '../lib/result';
 import { calm, useSeen } from '../lib/seen';
@@ -71,6 +72,15 @@ export function Home({ daily, passport, dare }: { daily: Daily; passport: Passpo
         </button>
       </section>
 
+      {DEMO && (
+        <a href="#/expedition" className="five-door">
+          <img src={`${import.meta.env.BASE_URL}art/expedition/jp-wide.webp`} alt="" />
+          <span>
+            <b>The Daily Five</b>
+            <span>Five short games, one postcard to bring back to life</span>
+          </span>
+        </a>
+      )}
       {dare && dare.open && !(dare.pack ? dare.played : daily.run?.finished) && (
         <a href={`#/d/${dare.code}`} className="waiting">
           <Face who={dare} className="w-14 shrink-0" />

@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useState, useSyncExternalStore 
 
 import { Button, ButtonLink, Page } from './components/ui';
 import { getAccount, getDaily, getPack, getPassport, type Daily, type PassportCountry, type Run } from './lib/api';
+import { DEMO } from './lib/brand';
 import { countryArt } from './lib/countries';
 import { useDare } from './lib/dare';
 import { PERKS } from './lib/perks';
@@ -18,9 +19,10 @@ const Profile = lazy(() => import('./screens/Profile').then((m) => ({ default: m
 const EditIdentity = lazy(() => import('./screens/Profile').then((m) => ({ default: m.EditIdentity })));
 const Settings = lazy(() => import('./screens/Settings').then((m) => ({ default: m.Settings })));
 const TravellerPage = lazy(() => import('./screens/TravellerPage').then((m) => ({ default: m.TravellerPage })));
+const Expedition = lazy(() => import('./expedition/Expedition')); // the Daily Five, sample version only
 const Share = lazy(() => import('./screens/Share').then((m) => ({ default: m.Share })));
 
-/** Hash routes keep every screen working on static hosting: #/, #/today, #/play, #/play/again, #/ranking, #/ranking/week, #/ranking/world, #/ranking/friends, #/d/code (a friend's dare), #/passport, #/passport/been, #/passport/perks and #/perks/id (sample version only), #/profile(/edit, /settings), #/t/code (another traveller), #/share, #/share/stamp, #/share/last; #/c/IN(/play, /share, /share/stamp) for an open country */
+/** Hash routes keep every screen working on static hosting: #/, #/today, #/play, #/play/again, #/ranking, #/ranking/week, #/ranking/world, #/ranking/friends, #/d/code (a friend's dare), #/passport, #/passport/been, #/passport/perks and #/perks/id (sample version only), #/profile(/edit, /settings), #/t/code (another traveller), #/share, #/share/stamp, #/share/last; #/c/IN(/play, /share, /share/stamp) for an open country; #/expedition(/game, /stamp) in the sample version */
 const subscribe = (cb: () => void) => {
   window.addEventListener('hashchange', cb);
   return () => window.removeEventListener('hashchange', cb);
@@ -140,6 +142,7 @@ function Screens() {
     const again = route.startsWith('/play/again') && !!daily.run?.finished;
     return <Play key={again ? 'again' : 'today'} daily={daily} practice={again} onRun={onRun} dare={dare} onMet={settle} />;
   }
+  if (DEMO && route.startsWith('/expedition')) return <Expedition route={route} daily={daily} />;
   if (route.startsWith('/today')) return <Today daily={daily} />;
   return <Home daily={daily} passport={passport} dare={dare} />;
 }

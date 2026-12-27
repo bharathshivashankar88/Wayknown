@@ -9,7 +9,7 @@ import { Button, ButtonLink, Page, TextLink } from '../components/ui';
 import { acceptDare, answerDaily, at, exploredBy, getPackResult, getPacks, getRankings, getTrail, makeDare, openQuestion, overLimit, stampsInOrder, stampsOf, startDaily, startPack, type Daily, type Dare, type Pack, type Reply, type Run, type Trail as Walk } from '../lib/api';
 import { Stars } from '../components/Stars';
 import { countryArt, INKS, LEVELS, type CountryArt } from '../lib/countries';
-import { LINK } from '../lib/brand';
+import { DEMO, LINK } from '../lib/brand';
 import { dareLink, dareText, outOf } from '../lib/dare';
 import { flyTo } from '../lib/fly';
 import { useInstall } from '../lib/install';
@@ -432,7 +432,10 @@ function Finished({ daily, run, dare, onMet }: { daily: Daily; run: Run; dare?: 
           <ButtonLink href="#/">Back to home</ButtonLink>
         ) : (
           <>
-            <ButtonLink href={at(daily, 'share')}>Share my postcard</ButtonLink>
+            {DEMO && !daily.pack && <ButtonLink href="#/expedition">Back to the Daily Five</ButtonLink>}
+            <ButtonLink outline={DEMO && !daily.pack} href={at(daily, 'share')}>
+              Share my postcard
+            </ButtonLink>
             <Button outline onClick={challenge}>
               {same ? 'Challenge them back' : 'Challenge a friend'}
             </Button>

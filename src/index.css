@@ -2470,3 +2470,29 @@ body:has(.wrapping) {
     left: 50%;
   }
 }
+
+/* Home, sample version: the way into the Daily Five */
+.five-door {
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  max-width: 560px;
+  margin: 22px auto 0;
+  border: 1.5px solid var(--color-gold);
+  border-radius: 16px;
+  background: #fffdf8;
+}
+.five-door > img {
+  width: 100%;
+  aspect-ratio: 3.1;
+  object-fit: cover;
+}
+.five-door > span {
+  display: block;
+  padding: 10px 16px 14px;
+  font-size: 16px;
+}
+.five-door b {
+  display: block;
+  font: 700 25px/1.2 var(--font-serif);
+}

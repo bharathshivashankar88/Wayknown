@@ -71,3 +71,5 @@ Tested on the real database, 24 Dec 2026, then rolled back: all five levels, clo
 - **Instagram:** an optional username (`private.handles`), typed by the player and not checked. Only dares and the Friends board show it. Instagram has no sign-in for personal accounts.
 - **Spelling:** one wrong letter is forgiven in words of five letters or more, two in words of eight or more, if the first letter is right. Rejected answers are kept in `dig_misses`; read them often and add what should have counted.
 - **Schedule:** never show one country two days running for longer than needed; each day's title after the colon is its theme.
+
+**The Daily Five** (sample version only, `#/expedition`): see `ROADMAP.md`. Artwork: `art/build_expedition.py`; the real map of Japan: `art/build_pinpoint.mjs`.
