@@ -30,7 +30,7 @@ Matching ignores accents, case and punctuation, accepts aliases, and forgives sm
 
 **The screens**: Home (`#/`) is the front door: the promise, today's country, how it works, the stories and what comes next. Today (`#/today`) is the challenge: the whole map and the way into the questions.
 
-**Open countries (packs)**: India, Italy, Egypt, Brazil and Mexico stay open beside today's country (`#/c/IN`). Each can be played once, on any day. They count for the passport and the World ranking, never for Today or This week, so the daily game stays fair. Server: `packs()`, `pack()`, `start_pack()`, `pack_result()`.
+**Open countries (packs)**: India, Italy, Egypt, Brazil and Mexico stay open beside today's country (`#/c/IN`). Each offers one new set of five questions a day until the player has had them all; nobody meets a set twice. A set kept for a coming country of the day is held back until its day has passed, then joins its country (so Japan opens this way too). A friend's dare always brings the friend's own questions. They count for the passport and the World ranking, never for Today or This week, so the daily game stays fair. Server: `packs()`, `pack()`, `start_pack()`, `pack_result()`.
 
 
 

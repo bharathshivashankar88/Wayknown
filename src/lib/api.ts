@@ -15,9 +15,9 @@ export type Question = {
   answer: string | null;
 };
 export type Run = { id: number; practice: boolean; finished: boolean; score: number; points: number; questions: Question[] };
-/** `pack`: an open country beside today's, played once on any day. */
-export type Daily = { country_iso: string; country: string; theme?: string | null; questions: number; run: Run | null; pack?: boolean };
-export type Pack = { country_iso: string; country: string; started: boolean; finished: boolean; score: number | null; points: number | null };
+/** `pack`: an open country beside today's, with a new set of questions each day. `left`: its sets still to come. `dare`: the friend's dare whose questions these are. */
+export type Daily = { country_iso: string; country: string; theme?: string | null; questions: number; run: Run | null; pack?: boolean; left?: number; dare?: string };
+export type Pack = { country_iso: string; country: string; started: boolean; finished: boolean; score: number | null; points: number | null; /** sets still to come after this one */ left?: number };
 export type Reply = {
   status: 'correct' | 'again' | 'missed' | 'empty';
   round?: number;
@@ -80,7 +80,7 @@ export type DayResult = {
 };
 
 /** A friend's finished game, seen through their link. `open`: the same questions can still be played. */
-export type Dare = Omit<Person, 'code'> & { /** of the dare, not the traveller */ code: string; country_iso: string; country: string; pack: boolean; points: number; score: number; mine: boolean; open: boolean; stamps: number[] };
+export type Dare = Omit<Person, 'code'> & { /** of the dare, not the traveller */ code: string; country_iso: string; country: string; pack: boolean; points: number; score: number; mine: boolean; open: boolean; /** by this player */ played?: boolean; stamps: number[] };
 /** Days played in a row, where a single missed day doesn't count against the player. `week` ends with today. */
 export type Trail = { days: number; best: number; week: boolean[]; saved: boolean; companions: number; tomorrow: { country_iso: string; country: string; theme: string | null } | null };
 
@@ -124,14 +124,14 @@ export const startDaily = (practice = false) => rpc<Run>('start_daily', { p_prac
 const ROUTE = ['IN', 'IT', 'EG', 'BR', 'MX'];
 const stop = (p: Pack) => (ROUTE.includes(p.country_iso) ? ROUTE.indexOf(p.country_iso) : ROUTE.length);
 export const getPacks = async () => (await rpc<Pack[]>('packs')).sort((a, b) => stop(a) - stop(b));
-export const getPack = async (iso: string): Promise<Daily> => {
-  const p = await rpc<Daily | null>('pack', { p_iso: iso });
+export const getPack = async (iso: string, dare?: string): Promise<Daily> => {
+  const p = await rpc<Daily | null>('pack', { p_iso: iso, ...(dare && { p_dare: dare }) });
   if (!p) throw new Error('country not open');
-  return { ...p, pack: true };
+  return { ...p, pack: true, dare };
 };
-export const startPack = (iso: string) => rpc<Run>('start_pack', { p_iso: iso });
-export const getPackResult = async (iso: string) => {
-  const r = await rpc<DayResult | null>('pack_result', { p_iso: iso });
+export const startPack = (iso: string, dare?: string) => rpc<Run>('start_pack', { p_iso: iso, ...(dare && { p_dare: dare }) });
+export const getPackResult = async (iso: string, run: number) => {
+  const r = await rpc<DayResult | null>('pack_result', { p_iso: iso, p_run: run });
   return r && { ...r, pack: true };
 };
 /** Pages of today's game, or of an open country's. */

@@ -18,13 +18,14 @@ export function Share({ daily, view }: { daily: Daily; view: ShareView }) {
   const [note, setNote] = useState('');
   const { run, pack, country_iso: iso } = daily;
   const art = countryArt(result?.country_iso ?? iso)!;
+  const runId = run?.id;
   const key = run ? JSON.stringify({ explored: exploredBy(run), counts: stampsOf(run), points: run.points }) : '';
 
   useEffect(() => {
     let url = '';
     let gone = false;
     const draw = async () => {
-      const r = pack ? await getPackResult(iso) : await getDayResult(view !== 'last');
+      const r = pack ? await getPackResult(iso, runId!) : await getDayResult(view !== 'last');
       if (!r) throw new Error('no result');
       if (r.final) markSeen(r);
       if (!gone) setResult(r);
@@ -42,7 +43,7 @@ export function Share({ daily, view }: { daily: Daily; view: ShareView }) {
       gone = true;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [view, key, iso, pack]);
+  }, [view, key, iso, pack, runId]);
 
   // the link leads a friend to the same questions, with this score to beat
   const [link, setLink] = useState(LINK);

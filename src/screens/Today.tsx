@@ -22,7 +22,7 @@ export function Today({ daily }: { daily: Daily }) {
           <span className="font-serif text-[clamp(17px,4.6vw,20px)] font-bold">{daily.pack ? 'Open journey' : 'Today’s journey'}</span>
           <span className="h-px flex-1 bg-gold" />
           {daily.pack ? (
-            <span>Any day, once</span>
+            <span>{!done ? 'Five questions' : daily.left ? 'More tomorrow' : 'All played'}</span>
           ) : (
             <span className="flex items-center gap-1.5">
               <ClockIcon />
@@ -54,6 +54,7 @@ export function Today({ daily }: { daily: Daily }) {
           </div>
           {done ? (
             <>
+              {daily.pack && <p className="text-center text-[17px]">{daily.left ? `Five new questions about ${daily.country} tomorrow.` : `You’ve played every set for ${daily.country}. More are on the way.`}</p>}
               <ButtonLink href={at(daily, 'share')}>Dare a friend</ButtonLink>
               <TextLink href={daily.pack ? '#/ranking/world' : '#/play/again'}>{daily.pack ? 'See the World ranking' : 'Play again for fun'}</TextLink>
             </>

@@ -56,17 +56,22 @@ function Screens() {
   const dared = route.startsWith('/d/');
   const iso = route.startsWith('/c/') ? route.split('/')[2]?.toUpperCase() : dared && dare?.pack ? dare.country_iso : '';
   const [pack, setPack] = useState<Daily | null>(null);
+  // a friend's dare brings the friend's own questions. Once met, that game stays for its result and share pages
+  const met = pack?.country_iso === iso && pack.run?.finished && /\/(play|share)/.test(route) ? pack.dare : undefined;
+  const code = dare?.pack && dare.open && dare.country_iso === iso && (dared || !dare.played) ? dare.code : met;
+  const looking = dare === undefined;
   const [lost, setLost] = useState('');
   useEffect(() => {
-    if (!iso) return;
+    if (!iso || looking) return;
     let gone = false;
-    getPack(iso)
+    getPack(iso, code)
       .then((p) => !gone && setPack(p))
       .catch(() => !gone && setLost(iso));
     return () => {
       gone = true;
     };
-  }, [iso]);
+  }, [iso, code, looking]);
+  const ready = pack?.country_iso === iso && (!code || pack.dare === code);
   const onPackRun = useCallback((run: Run) => {
     setPack((p) => p && { ...p, run });
     if (run.finished) getPassport().then(setPassport).catch(() => {});
@@ -91,7 +96,7 @@ function Screens() {
       </Page>
     );
   }
-  if (dared && daily && dare !== undefined && (!iso || pack?.country_iso === iso || lost === iso)) {
+  if (dared && daily && dare !== undefined && (!iso || ready || lost === iso)) {
     if (dare && countryArt(dare.country_iso)) return <Dared dare={dare} daily={daily} pack={iso ? pack : null} onMet={forget} />;
     return <Home daily={daily} passport={passport} dare={null} />; // their own link, or one that no longer exists
   }
@@ -105,8 +110,8 @@ function Screens() {
       </Page>
     );
   }
-  if (iso && !dared && pack?.country_iso === iso) {
-    if (route.endsWith('/play')) return <Play key={iso} daily={pack} practice={false} onRun={onPackRun} dare={dare} onMet={settle} />;
+  if (iso && !dared && pack && ready) {
+    if (route.endsWith('/play')) return <Play key={iso} daily={pack} practice={false} onRun={onPackRun} dare={dare?.pack && dare.country_iso === iso && dare.code !== code ? null : dare} onMet={settle} />;
     if (route.includes('/share') && pack.run?.finished) return <Share key={route} daily={pack} view={route.endsWith('/stamp') ? 'stamp' : 'postcard'} />;
     return <Today daily={pack} />;
   }

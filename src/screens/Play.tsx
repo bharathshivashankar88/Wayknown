@@ -43,12 +43,12 @@ export function Play({ daily, practice, onRun, dare, onMet }: Props) {
     async (id?: number) => {
       setFailed(null);
       try {
-        keep(await openQuestion(id ?? (await (daily.pack ? startPack(daily.country_iso) : startDaily(practice))).id));
+        keep(await openQuestion(id ?? (await (daily.pack ? startPack(daily.country_iso, daily.dare) : startDaily(practice))).id));
       } catch (e) {
         setFailed(overLimit(e) ? 'limit' : 'open');
       }
     },
-    [keep, practice, daily.pack, daily.country_iso],
+    [keep, practice, daily.pack, daily.country_iso, daily.dare],
   );
 
   useEffect(() => {
@@ -353,7 +353,7 @@ function Finished({ daily, run, dare, onMet }: { daily: Daily; run: Run; dare?: 
       .then((all) => setNext(all.find((p) => !p.finished && p.country_iso !== daily.country_iso) ?? null))
       .catch(() => {});
     const line = daily.pack
-      ? getPackResult(daily.country_iso).then((r) => {
+      ? getPackResult(daily.country_iso, run.id).then((r) => {
           if (!r) return '';
           setCrest(r.crest);
           return r.beat_pct === null ? 'You’re the first to finish it.' : r.rank === 1 ? `Best score in ${daily.country} so far!` : `You beat ${r.beat_pct}% of travellers here.`;
@@ -363,7 +363,7 @@ function Finished({ daily, run, dare, onMet }: { daily: Daily; run: Run; dare?: 
           return !r.me ? '' : r.beat_pct === null ? 'You’re the first to finish today.' : r.me.rank === 1 ? 'Top of today’s ranking!' : `You beat ${r.beat_pct}% of today’s travellers.`;
         });
     line.then(setPlace).catch(() => {});
-  }, [run.practice, daily.pack, daily.country_iso, daily.country]);
+  }, [run.id, run.practice, daily.pack, daily.country_iso, daily.country]);
 
   const same = met && met.open && met.country_iso === daily.country_iso && met.pack === !!daily.pack;
   const perk = run.practice ? undefined : wonBy(run, daily.country_iso);
@@ -439,6 +439,7 @@ function Finished({ daily, run, dare, onMet }: { daily: Daily; run: Run; dare?: 
             <p role="status" className="text-center text-[16px] font-semibold text-teal empty:hidden">
               {note}
             </p>
+            {daily.pack && !!daily.left && <p className="text-center text-[17px] font-semibold">Five new questions about {daily.country} tomorrow.</p>}
             <div className="flex flex-wrap justify-center gap-x-7">
               <TextLink href={next ? `#/c/${next.country_iso}` : '#/passport'}>{next ? `Next stop: ${next.country}` : 'See your passport'}</TextLink>
               <TextLink href={met ? '#/ranking/friends' : daily.pack ? '#/ranking/world' : '#/ranking'}>{met ? 'Friends board' : 'Ranking'}</TextLink>

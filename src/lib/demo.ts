@@ -124,10 +124,10 @@ export function answer(fn: string, args: Record<string, unknown> = {}): unknown 
         ...Object.entries(trips).filter(([, r]) => r.finished).map(([iso, r]) => ({ country_iso: iso, score: r.score, points: r.points, stamps: [1, 2, 3, 4, 5].map((n) => r.questions.filter((q) => q.stamp === n).length), date: day(3) })),
       ] satisfies PassportCountry[];
     case 'packs':
-      return Object.entries(PACKS).map(([iso, country]) => ({ country_iso: iso, country, started: !!trips[iso], finished: !!trips[iso]?.finished, score: trips[iso]?.score ?? null, points: trips[iso]?.finished ? trips[iso].points : null })) satisfies Pack[];
+      return Object.entries(PACKS).map(([iso, country]) => ({ country_iso: iso, country, started: !!trips[iso], finished: !!trips[iso]?.finished, score: trips[iso]?.score ?? null, points: trips[iso]?.finished ? trips[iso].points : null, left: 3 })) satisfies Pack[];
     case 'pack': {
       const iso = String(args.p_iso);
-      return PACKS[iso] ? ({ country_iso: iso, country: PACKS[iso], questions: 5, run: trips[iso] ? copy(trips[iso]) : null } satisfies Daily) : null;
+      return PACKS[iso] ? ({ country_iso: iso, country: PACKS[iso], questions: 5, left: 3, run: trips[iso] ? copy(trips[iso]) : null } satisfies Daily) : null;
     }
     case 'start_pack': {
       const iso = String(args.p_iso);

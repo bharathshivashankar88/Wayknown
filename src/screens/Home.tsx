@@ -71,7 +71,7 @@ export function Home({ daily, passport, dare }: { daily: Daily; passport: Passpo
         </button>
       </section>
 
-      {dare && dare.open && !(dare.pack ? packs.find((p) => p.country_iso === dare.country_iso)?.finished : daily.run?.finished) && (
+      {dare && dare.open && !(dare.pack ? dare.played : daily.run?.finished) && (
         <a href={`#/d/${dare.code}`} className="waiting">
           <Face who={dare} className="w-14 shrink-0" />
           <span>
@@ -184,15 +184,16 @@ function Countries({ daily, packs, passport, done }: { daily: Daily; packs: Pack
     <section aria-labelledby="countries" className="countries">
       <img src={`${home}/sky.webp`} alt="" className="sky" />
       <Title id="countries">More countries to explore</Title>
-      <p className="mt-1 text-[17px] min-[860px]:text-[19px]">Play each country once and fill your passport.</p>
+      <p className="mt-1 text-[17px] min-[860px]:text-[19px]">{packs.some((p) => !p.finished || p.left) ? 'Finish a set today and the next one opens tomorrow.' : 'You’ve played every set so far. More are on the way.'}</p>
       <p className="mt-1 text-[17px] font-bold text-teal min-[860px]:text-[19px]">
         {done.size} of {list.length} explored
       </p>
       <ul className="shelf">
         {list.map(({ iso, art }, i) => {
           const pack = packs.find((p) => p.country_iso === iso);
-          const points = (iso === today ? daily.run?.points : pack?.points) ?? passport.find((p) => p.country_iso === iso)?.points;
-          const say = done.has(iso) ? `${points} points` : iso === today ? 'Today' : pack?.started ? 'Carry on' : 'Explore';
+          const { finished, points } = (iso === today ? daily.run : pack) ?? { finished: false, points: null };
+          const waits = iso !== today && !!pack && !finished; // questions to answer now
+          const say = finished ? (iso !== today && pack?.left ? 'More tomorrow' : `${points} points`) : iso === today ? 'Today' : !pack ? `${passport.find((p) => p.country_iso === iso)?.points ?? 0} points` : pack.started ? 'Carry on' : done.has(iso) ? 'New questions' : 'Explore';
           return (
             <ShelfItem key={iso} i={i}>
               <a href={iso === today ? '#/today' : pack ? `#/c/${iso}` : '#/passport'}>
@@ -201,7 +202,7 @@ function Countries({ daily, packs, passport, done }: { daily: Daily; packs: Pack
                   {done.has(iso) && <Postmark />}
                 </span>
                 <span className="block font-serif text-[clamp(23px,6.6vw,30px)] leading-tight font-bold italic">{art.name}</span>
-                <span className={`font-serif text-[19px] font-semibold italic ${done.has(iso) ? 'text-teal' : iso === today ? '' : 'border-b-2 border-red text-red'}`}>{say}</span>
+                <span className={`font-serif text-[19px] font-semibold italic ${waits ? 'border-b-2 border-red text-red' : iso === today && !finished ? '' : 'text-teal'}`}>{say}</span>
               </a>
             </ShelfItem>
           );
