@@ -34,7 +34,7 @@ export function Today({ daily }: { daily: Daily }) {
         </div>
         <div className="journey-title">
           <Heading>{done ? `${daily.country} explored` : `Explore ${daily.country}`}</Heading>
-          <p className="text-[clamp(16px,4.6vw,20px)] text-navy-soft">{done ? `${run.score} of ${daily.questions} right, ${run.points} points` : 'Bring the map back to life.'}</p>
+          <p className="text-[clamp(16px,4.6vw,20px)] text-navy-soft">{done ? `${run.score} of ${daily.questions} right, ${run.points} points` : (daily.theme ?? 'Bring the map back to life.')}</p>
         </div>
         <div className="journey-map">
           <div className="map-box">
@@ -54,7 +54,7 @@ export function Today({ daily }: { daily: Daily }) {
           </div>
           {done ? (
             <>
-              <ButtonLink href={at(daily, 'share')}>Send a postcard</ButtonLink>
+              <ButtonLink href={at(daily, 'share')}>Dare a friend</ButtonLink>
               <TextLink href={daily.pack ? '#/ranking/world' : '#/play/again'}>{daily.pack ? 'See the World ranking' : 'Play again for fun'}</TextLink>
             </>
           ) : (
@@ -63,7 +63,7 @@ export function Today({ daily }: { daily: Daily }) {
                 {run ? 'Carry on' : daily.pack ? 'Start' : 'Play today'}
               </ButtonLink>
               <p className="text-center text-[16px] text-navy-soft">
-                {daily.questions} questions · 2 tries each
+                {daily.questions} questions, 2 tries each. Rare stamps need an answer within 20 seconds.
               </p>
             </>
           )}

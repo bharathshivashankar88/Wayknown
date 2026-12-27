@@ -1,18 +1,22 @@
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 
 import { Button, ButtonLink, Page } from './components/ui';
 import { getDaily, getPack, getPassport, type Daily, type PassportCountry, type Run } from './lib/api';
 import { ACCOUNTS } from './lib/brand';
 import { countryArt } from './lib/countries';
+import { useDare } from './lib/dare';
+import { Dared } from './screens/Dared';
 import { Home } from './screens/Home';
 import { Passport } from './screens/Passport';
 import { Play } from './screens/Play';
-import { Profile } from './screens/Profile';
 import { Ranking } from './screens/Ranking';
-import { Share } from './screens/Share';
 import { Today } from './screens/Today';
 
-/** Hash routes keep every screen working on static hosting: #/, #/today, #/play, #/play/again, #/ranking, #/ranking/week, #/ranking/world, #/passport, #/passport/been, #/profile, #/share, #/share/stamp, #/share/last; #/c/IN(/play, /share, /share/stamp) for an open country */
+// fetched when first opened, so the first page arrives sooner
+const Profile = lazy(() => import('./screens/Profile').then((m) => ({ default: m.Profile })));
+const Share = lazy(() => import('./screens/Share').then((m) => ({ default: m.Share })));
+
+/** Hash routes keep every screen working on static hosting: #/, #/today, #/play, #/play/again, #/ranking, #/ranking/week, #/ranking/world, #/ranking/friends, #/d/code (a friend's dare), #/passport, #/passport/been, #/profile, #/share, #/share/stamp, #/share/last; #/c/IN(/play, /share, /share/stamp) for an open country */
 const subscribe = (cb: () => void) => {
   window.addEventListener('hashchange', cb);
   return () => window.removeEventListener('hashchange', cb);
@@ -20,6 +24,14 @@ const subscribe = (cb: () => void) => {
 const useRoute = () => useSyncExternalStore(subscribe, () => window.location.hash.replace(/^#/, '') || '/');
 
 export default function App() {
+  return (
+    <Suspense fallback={<Page>{null}</Page>}>
+      <Screens />
+    </Suspense>
+  );
+}
+
+function Screens() {
   const route = useRoute();
   const [daily, setDaily] = useState<Daily | null>(null);
   const [passport, setPassport] = useState<PassportCountry[]>([]);
@@ -35,7 +47,9 @@ export default function App() {
   }, [route]);
 
   // an open country: #/c/IN and its pages
-  const iso = route.startsWith('/c/') ? route.split('/')[2]?.toUpperCase() : '';
+  const { dare, settle, forget } = useDare(route);
+  const dared = route.startsWith('/d/');
+  const iso = route.startsWith('/c/') ? route.split('/')[2]?.toUpperCase() : dared && dare?.pack ? dare.country_iso : '';
   const [pack, setPack] = useState<Daily | null>(null);
   const [lost, setLost] = useState('');
   useEffect(() => {
@@ -69,6 +83,10 @@ export default function App() {
       </Page>
     );
   }
+  if (dared && daily && dare !== undefined && (!iso || pack?.country_iso === iso || lost === iso)) {
+    if (dare && countryArt(dare.country_iso)) return <Dared dare={dare} daily={daily} pack={iso ? pack : null} onMet={forget} />;
+    return <Home daily={daily} passport={passport} dare={null} />; // their own link, or one that no longer exists
+  }
   if (iso && (lost === iso || !countryArt(iso))) {
     return (
       <Page tab="Home">
@@ -79,16 +97,16 @@ export default function App() {
       </Page>
     );
   }
-  if (iso && pack?.country_iso === iso) {
-    if (route.endsWith('/play')) return <Play key={iso} daily={pack} practice={false} onRun={onPackRun} />;
+  if (iso && !dared && pack?.country_iso === iso) {
+    if (route.endsWith('/play')) return <Play key={iso} daily={pack} practice={false} onRun={onPackRun} dare={dare} onMet={settle} />;
     if (route.includes('/share') && pack.run?.finished) return <Share key={route} daily={pack} view={route.endsWith('/stamp') ? 'stamp' : 'postcard'} />;
     return <Today daily={pack} />;
   }
-  if (!daily || iso) {
+  if (!daily || iso || dared) {
     return (
       <Page>
         <p role="status" className="m-auto text-[18px] text-navy-soft">
-          {iso ? 'Opening the country…' : 'Finding today’s country…'}
+          {dared ? 'Opening the dare…' : iso ? 'Opening the country…' : 'Finding today’s country…'}
         </p>
       </Page>
     );
@@ -96,7 +114,7 @@ export default function App() {
 
   if (route.startsWith('/passport')) return <Passport passport={passport} been={route.endsWith('/been')} />;
   if (route.startsWith('/ranking')) {
-    const board = route.endsWith('/world') ? 'world' : route.endsWith('/week') ? 'week' : 'today';
+    const board = route.endsWith('/friends') ? 'friends' : route.endsWith('/world') ? 'world' : route.endsWith('/week') ? 'week' : 'today';
     return <Ranking key={board} board={board} country={daily.country} iso={daily.country_iso} finished={!!daily.run?.finished} />;
   }
   if (route.startsWith('/share/last') || (route.startsWith('/share') && daily.run?.finished)) {
@@ -105,8 +123,8 @@ export default function App() {
   }
   if (route.startsWith('/play')) {
     const again = route.startsWith('/play/again') && !!daily.run?.finished;
-    return <Play key={again ? 'again' : 'today'} daily={daily} practice={again} onRun={onRun} />;
+    return <Play key={again ? 'again' : 'today'} daily={daily} practice={again} onRun={onRun} dare={dare} onMet={settle} />;
   }
   if (route.startsWith('/today')) return <Today daily={daily} />;
-  return <Home daily={daily} passport={passport} />;
+  return <Home daily={daily} passport={passport} dare={dare} />;
 }

@@ -3,8 +3,9 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import { Countdown } from '../components/Countdown';
 import { Globe } from '../components/Globe';
 import { HowToPlay, Title } from '../components/HowToPlay';
-import { ButtonLink, Page } from '../components/ui';
-import { getDayResult, getPacks, type Daily, type DayResult, type Pack, type PassportCountry } from '../lib/api';
+import { Tomorrow, Trail } from '../components/Trail';
+import { ButtonLink, Emblem, Page } from '../components/ui';
+import { getDayResult, getPacks, getTrail, type Daily, type Dare, type DayResult, type Pack, type PassportCountry, type Trail as Walk } from '../lib/api';
 import { countryArt, playable } from '../lib/countries';
 import { describe, isNew } from '../lib/result';
 import { calm, useSeen } from '../lib/seen';
@@ -22,13 +23,15 @@ const hasPlayed = () => {
 };
 
 /** Globe, today's journey, then the other countries. The instructions stand in between only until the first game. */
-export function Home({ daily, passport }: { daily: Daily; passport: PassportCountry[] }) {
+export function Home({ daily, passport, dare }: { daily: Daily; passport: PassportCountry[]; dare?: Dare | null }) {
   const art = countryArt(daily.country_iso)!;
   const [last, setLast] = useState<DayResult | null>(null);
   const [packs, setPacks] = useState<Pack[]>([]);
+  const [walk, setWalk] = useState<Walk | null>(null);
   const [known] = useState(hasPlayed);
   const help = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
+    getTrail().then(setWalk).catch(() => {});
     getPacks()
       .then((all) => setPacks(all.filter((p) => countryArt(p.country_iso))))
       .catch(() => {});
@@ -59,13 +62,30 @@ export function Home({ daily, passport }: { daily: Daily; passport: PassportCoun
         <img src={`${home}/chart-right.webp`} alt="" className="chart east" />
         <h1>Where will you roam today?</h1>
         <Globe today={daily.country_iso} packs={packs} done={done} />
-        <Ticket daily={daily} next={packs.find((p) => !p.finished && p.country_iso !== daily.country_iso)} />
+        <Ticket daily={daily} returning={returning} next={packs.find((p) => !p.finished && p.country_iso !== daily.country_iso)} />
         <button type="button" onClick={showHelp} className="cover-help">
           How to play
         </button>
       </section>
 
+      {dare && dare.open && !(dare.pack ? packs.find((p) => p.country_iso === dare.country_iso)?.finished : daily.run?.finished) && (
+        <a href={`#/d/${dare.code}`} className="waiting">
+          <Emblem name={dare.name} className="w-14 shrink-0" />
+          <span>
+            <span className="block font-serif text-[20px] leading-tight font-bold">{dare.name} dares you</span>
+            <span className="block text-[16px]">
+              {dare.points} points in {dare.country}
+            </span>
+          </span>
+        </a>
+      )}
       {last && <LastResult result={last} />}
+      {returning && walk && (
+        <div className="home-trail">
+          <Trail walk={walk} />
+          {daily.run?.finished && <Tomorrow walk={walk} />}
+        </div>
+      )}
       {!returning && <HowToPlay art={art} />}
       <Countries daily={daily} packs={packs} passport={passport} done={done} />
       {returning && (
@@ -79,13 +99,14 @@ export function Home({ daily, passport }: { daily: Daily; passport: PassportCoun
 }
 
 /** Today's country as a travel ticket. */
-function Ticket({ daily, next }: { daily: Daily; next?: Pack }) {
+function Ticket({ daily, next, returning }: { daily: Daily; next?: Pack; returning: boolean }) {
   const { run, country } = daily;
   return (
     <section aria-label="Today’s journey" className="ticket today">
       <div className="today-words">
         <p className="font-serif text-[clamp(17px,4.8vw,21px)] leading-tight font-semibold text-red italic">{run?.finished ? 'Explored today' : 'Today’s journey'}</p>
         <h2 className="font-serif text-[clamp(34px,10.4vw,50px)] leading-[1.05] font-bold">{country}</h2>
+        {daily.theme && !run?.finished && <p className="font-serif text-[clamp(16px,4.6vw,20px)] leading-tight italic">{daily.theme}</p>}
         <p className="mt-1 text-[clamp(14px,4vw,17px)]">
           {run?.finished ? (
             <>
@@ -104,14 +125,14 @@ function Ticket({ daily, next }: { daily: Daily; next?: Pack }) {
       </div>
       {run?.finished ? (
         <div className="today-go">
-          <ButtonLink href={next ? `#/c/${next.country_iso}` : '#/share'}>{next ? `Next stop: ${next.country}` : 'Send a postcard'}</ButtonLink>
+          <ButtonLink href={next ? `#/c/${next.country_iso}` : '#/share'}>{next ? `Next stop: ${next.country}` : 'Dare a friend'}</ButtonLink>
           <a href={next ? '#/share' : '#/today'} className="mt-1 flex min-h-11 items-center justify-center font-semibold text-teal underline underline-offset-4">
-            {next ? `Send a postcard from ${country}` : 'See your map'}
+            {next ? `Dare a friend in ${country}` : 'See your map'}
           </a>
         </div>
       ) : (
         <div className="today-go">
-          <ButtonLink href="#/today">{run ? `Carry on in ${country}` : `Explore ${country}`}</ButtonLink>
+          <ButtonLink href={returning ? '#/play' : '#/today'}>{run ? `Carry on in ${country}` : `Explore ${country}`}</ButtonLink>
         </div>
       )}
     </section>

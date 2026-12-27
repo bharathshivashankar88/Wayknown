@@ -184,8 +184,8 @@
 
 /* The end of a game: the stamp on the country's flag, the map a small print beside it */
 .flag {
-  position: fixed;
-  inset: 0;
+  position: absolute;
+  inset: 0 0 auto;
   z-index: -1;
   background-color: #fffdfa;
   background-repeat: no-repeat;
@@ -307,8 +307,8 @@ body:has(.flag, .wrapping) {
   gap: clamp(12px, 2dvh, 20px);
 }
 .share-card {
-  width: min(100%, calc((100dvh - 345px) * 0.8));
-  min-width: 250px;
+  width: min(100%, calc((100dvh - 478px) * 0.8));
+  min-width: 210px;
   aspect-ratio: 4 / 5;
 }
 .share-card img {
@@ -434,7 +434,7 @@ body:has(.flag, .wrapping) {
 }
 /* The Earth in the middle, painted by the graphics chip, with a stamp floating over every open country */
 .world {
-  --s: min(100vw - 6px, (100dvh - 66px - var(--bar) - var(--rest-of-cover, 326px)) * 1.17, 520px);
+  --s: min(100vw - 6px, (100dvh - 66px - var(--bar) - var(--rest-of-cover, 348px)) * 1.17, 520px);
   position: relative;
   width: var(--s);
   height: calc(var(--s) * 0.85 + 26px);
@@ -1346,6 +1346,197 @@ body:has(.flag, .wrapping) {
   .onward {
     grid-area: onward;
     align-self: start;
+  }
+}
+
+/* The trail of days, tomorrow, and a friend's dare */
+.trail {
+  text-align: center;
+}
+.trail-days {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  max-width: 340px;
+  margin: 10px auto 6px;
+}
+.trail-days::before {
+  content: '';
+  position: absolute;
+  inset: 16px 20px auto;
+  border-top: 2px dashed rgb(18 109 112 / 0.5);
+}
+.trail-days li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: 40px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.trail-days svg {
+  width: 34px;
+  fill: var(--color-page);
+  stroke: rgb(18 109 112 / 0.55);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.trail-days .played svg {
+  fill: var(--color-teal);
+  stroke: var(--color-page);
+}
+.trail-days .now {
+  color: var(--color-red);
+}
+.trail-days .now:not(.played) svg {
+  stroke: var(--color-red);
+  stroke-width: 2.2;
+}
+.tomorrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.tomorrow img {
+  width: 104px;
+  rotate: -3deg;
+  filter: drop-shadow(0 4px 6px rgb(70 45 10 / 0.3));
+}
+.home-trail {
+  display: grid;
+  gap: 22px;
+  width: 100%;
+  max-width: 560px;
+  margin: 30px auto 0;
+}
+.waiting {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 560px;
+  margin: 24px auto 0;
+  padding: 10px 16px;
+  border: 2px solid var(--color-red);
+  border-radius: 14px;
+  background: #fbdfd0;
+}
+.versus {
+  padding: 14px 12px 16px;
+  border: 1.5px solid rgb(18 109 112 / 0.45);
+  border-radius: 14px;
+  background: rgb(255 253 248 / 0.8);
+  color: var(--color-navy);
+  text-align: center;
+}
+.versus-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+.versus-pair > * + * {
+  border-left: 1px solid rgb(16 43 64 / 0.25);
+}
+.after {
+  position: relative;
+  display: grid;
+  gap: 36px;
+  margin: 40px calc(50% - 50vw) 0;
+  padding: 32px max(20px, calc(50vw - 540px)) 48px;
+  border-top: 1.5px solid var(--color-gold);
+  background: var(--color-page);
+}
+.after-days {
+  display: grid;
+  gap: 24px;
+  align-content: start;
+}
+.recap {
+  margin-top: 12px;
+}
+.recap li {
+  padding: 12px 0 12px 16px;
+  border-left: 5px solid var(--ink);
+}
+.recap li + li {
+  margin-top: 10px;
+}
+.recap-level {
+  margin-left: 4px;
+  color: var(--ink);
+  font: italic 600 17px/1 var(--font-serif);
+}
+.dared {
+  position: relative;
+  justify-content: flex-start;
+}
+.dared::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(80% 55% at 50% 42%, #17506a, #123a54 58%, var(--color-navy));
+}
+.dared header a:not(.sample) {
+  color: var(--color-page);
+}
+.dared-card {
+  width: 100%;
+  max-width: 440px;
+  margin: auto auto 0;
+  text-align: center;
+  filter: drop-shadow(0 12px 22px rgb(2 14 28 / 0.45));
+}
+.dared > .dared-what {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 6px auto auto;
+  font-weight: 600;
+  color: var(--color-page);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.squares {
+  display: flex;
+  justify-content: center;
+  gap: 0.2em;
+  font-size: 19px;
+}
+.squares i {
+  width: 1em;
+  height: 1em;
+  border-radius: 0.16em;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35);
+}
+.squares .missed {
+  border: 0.1em dashed currentColor;
+  box-shadow: none;
+  opacity: 0.55;
+}
+.dared-card .versus {
+  border: 0;
+  background: none;
+}
+.dared-score {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin: 12px 0;
+}
+.dared-score img {
+  width: min(34vw, 17dvh, 140px);
+  rotate: -3deg;
+  filter: drop-shadow(0 4px 6px rgb(70 45 10 / 0.35));
+}
+@media (min-width: 860px) {
+  .after {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 64px;
   }
 }
 

@@ -6,7 +6,7 @@ import { getRankings, newName, type RankBoard, type RankRow, type Rankings } fro
 import { countryArt } from '../lib/countries';
 
 const LAUREL = `${import.meta.env.BASE_URL}art/ornament/laurel-`;
-const RANK = { today: 'Today’s rank', week: 'This week’s rank', world: 'World rank' };
+const RANK = { friends: 'Among friends', today: 'Today’s rank', week: 'This week’s rank', world: 'World rank' };
 
 export function Ranking({ board, country, iso, finished }: { board: RankBoard; country: string; iso: string; finished: boolean }) {
   const [data, setData] = useState<Rankings | null>(null);
@@ -36,7 +36,7 @@ export function Ranking({ board, country, iso, finished }: { board: RankBoard; c
   }
 
   const outside = data?.me && !data.top.some((r) => r.me) ? data.me : null;
-  const about = { today: `Points for exploring ${country} today.`, week: 'Your best two days, starting again every Monday.', world: 'Your best score in each country, added up.' }[board];
+  const about = { friends: 'Every point since Monday.', today: `Points for exploring ${country} today.`, week: 'Your best two days, starting again every Monday.', world: 'Your best score in each country, added up.' }[board];
 
   return (
     <Page tab="Ranking">
@@ -44,8 +44,9 @@ export function Ranking({ board, country, iso, finished }: { board: RankBoard; c
       <Switch
         options={[
           { href: '#/ranking', name: 'Today', on: board === 'today' },
-          { href: '#/ranking/week', name: 'This week', on: board === 'week' },
+          { href: '#/ranking/week', name: 'Week', on: board === 'week' },
           { href: '#/ranking/world', name: 'World', on: board === 'world' },
+          { href: '#/ranking/friends', name: 'Friends', on: board === 'friends' },
         ]}
       />
       <p className="mt-2 mb-3 text-center text-[16px] text-navy-soft">{about}</p>
@@ -75,9 +76,16 @@ export function Ranking({ board, country, iso, finished }: { board: RankBoard; c
                 <Row row={{ ...outside, me: true }} />
               </>
             )}
+            {board === 'friends' && data.players < 2 && (
+              <li className="rounded-xl border-2 border-dashed border-teal/50 px-5 py-6 text-center">
+                <p className="font-serif text-[22px] leading-tight font-bold">Travel is better together</p>
+                <p className="mx-auto mt-1 mb-4 max-w-[300px] text-[16px]">Dare a friend. Once they’ve played, you’ll both appear here.</p>
+                <ButtonLink href={finished ? '#/share' : '#/today'}>{finished ? 'Dare a friend' : `Explore ${country} first`}</ButtonLink>
+              </li>
+            )}
             {!data.top.length && <li className="py-4 text-center text-[17px] text-navy-soft">Nobody has set off yet. You could be first.</li>}
           </ol>
-          <Next iso={iso} country={country} finished={finished} />
+          {!(board === 'friends' && data.players < 2) && <Next iso={iso} country={country} finished={finished} />}
         </div>
       )}
     </Page>
@@ -140,7 +148,7 @@ const Next = ({ iso, country, finished }: { iso: string; country: string; finish
     <div className="text-center">
       <h2 className="font-serif text-[clamp(20px,5.7vw,27px)] leading-tight font-bold text-balance">{finished ? `You explored ${country}` : `Today’s journey: ${country}`}</h2>
       <ButtonLink href={finished ? '#/share' : '#/today'} className="mt-2 min-h-12! rounded-full! text-[20px]!">
-        {finished ? 'Send a postcard' : 'Play today'}
+        {finished ? 'Dare a friend' : 'Play today'}
       </ButtonLink>
       <p className="mt-1.5 flex items-center justify-center gap-1.5 text-[16px]">
         <ClockIcon />

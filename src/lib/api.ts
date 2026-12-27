@@ -15,7 +15,7 @@ export type Question = {
 };
 export type Run = { id: number; practice: boolean; finished: boolean; score: number; points: number; questions: Question[] };
 /** `pack`: an open country beside today's, played once on any day. */
-export type Daily = { country_iso: string; country: string; questions: number; run: Run | null; pack?: boolean };
+export type Daily = { country_iso: string; country: string; theme?: string | null; questions: number; run: Run | null; pack?: boolean };
 export type Pack = { country_iso: string; country: string; started: boolean; finished: boolean; score: number | null; points: number | null };
 export type Reply = {
   status: 'correct' | 'again' | 'missed' | 'empty';
@@ -33,7 +33,7 @@ export type Reply = {
 };
 /** `stamps` counts how many of each level the player holds, Common first. */
 export type PassportCountry = { country_iso: string; score: number; points: number; stamps: number[]; date: string };
-export type RankBoard = 'today' | 'week' | 'world';
+export type RankBoard = 'today' | 'week' | 'world' | 'friends';
 export type RankRow = { rank: number; name: string; points: number; countries: number; visited: number; me?: boolean };
 export type Rankings = { players: number; name: string; beat_pct: number | null; me: RankRow | null; top: RankRow[] };
 
@@ -53,6 +53,12 @@ export type DayResult = {
   pack?: boolean;
   mark: 'winner' | 'gold' | 'silver' | 'bronze' | 'explorer' | 'place';
 };
+
+/** A friend's finished game, seen through their link. `open`: the same questions can still be played. */
+export type Dare = { code: string; name: string; country_iso: string; country: string; pack: boolean; points: number; score: number; mine: boolean; open: boolean; stamps: number[] };
+/** Days played in a row, where a single missed day doesn't count against the player. `week` ends with today. */
+export type Trail = { days: number; best: number; week: boolean[]; saved: boolean; companions: number; tomorrow: { country_iso: string; country: string; theme: string | null } | null };
+export type Recap = { round: number; question: string; stamp: number | null; answer: string | null; common: { answer: string; share: number }; rare: string | null }[];
 
 /** The player's own profile. `shared`: the preview player everyone uses until real accounts are on. */
 export type Account = {
@@ -100,6 +106,11 @@ export const getPassport = () => rpc<PassportCountry[]>('passport');
 export const getRankings = (board: RankBoard) => rpc<Rankings>('rankings', { p_board: board });
 /** Today so far, or the last day finished before today. */
 export const getDayResult = (today: boolean) => rpc<DayResult | null>('day_result', { p_today: today });
+export const getTrail = () => rpc<Trail>('trail');
+export const getRecap = (run: number) => rpc<Recap | null>('recap', { p_run: run });
+export const makeDare = (run: number) => rpc<string>('dare', { p_run: run });
+export const getDare = (code: string) => rpc<Dare | null>('dare_view', { p_code: code });
+export const acceptDare = (code: string) => rpc<boolean>('accept_dare', { p_code: code });
 export const newName = () => rpc<string>('new_name');
 export const getAccount = () => rpc<Account>('account');
 export const setHome = (iso: string | null) => rpc<null>('set_home', { p_iso: iso });
@@ -111,6 +122,9 @@ export const setVisited = (iso: string, on: boolean) => rpc<string[]>('set_visit
 
 /** Rounds answered correctly: these regions of the map are explored. */
 export const exploredBy = (run: Run | null) => (run ? run.questions.filter((q) => q.answer).map((q) => q.round) : []);
+
+/** The stamp of each question in turn, empty where it was missed. */
+export const stampsInOrder = (run: Run) => run.questions.map((q) => q.stamp);
 
 /** How many stamps of each level a run earned, Common first. */
 export const stampsOf = (run: Run | null) => [1, 2, 3, 4, 5].map((n) => run?.questions.filter((q) => q.stamp === n).length ?? 0);

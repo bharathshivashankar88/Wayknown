@@ -33,6 +33,7 @@ export function Globe({ today, packs, done }: { today: string; packs: Pack[]; do
 
   useEffect(() => {
     const box = stage.current!;
+    const node = canvas.current!; // kept: the page may let go of it a frame before this ends
     const pins = OPEN.map((iso) => ({ iso, el: box.querySelector<HTMLElement>(`[data-pin="${iso}"]`)!, lon: PINS[iso][0] * rad, lat: PINS[iso][1] * rad }));
     const still = calm();
     let earth: Earth | null = null;
@@ -56,6 +57,7 @@ export function Globe({ today, packs, done }: { today: string; packs: Pack[]; do
     };
 
     const step = (now: number) => {
+      if (gone) return;
       frame = requestAnimationFrame(step);
       const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
       last = now;
@@ -83,7 +85,7 @@ export function Globe({ today, packs, done }: { today: string; packs: Pack[]; do
       }
       const [sl, cl] = [Math.sin(lat), Math.cos(lat)];
       if (earth) earth.draw([Math.cos(lon), -Math.sin(lon) * sl, Math.sin(lon) * cl, 0, cl, sl, -Math.sin(lon), -Math.cos(lon) * sl, Math.cos(lon) * cl], lit);
-      else canvas.current!.style.backgroundPositionX = `${-R - (lon / (2 * Math.PI)) * 4 * R}px`;
+      else node.style.backgroundPositionX = `${-R - (lon / (2 * Math.PI)) * 4 * R}px`;
 
       for (const p of pins) {
         let x = Math.cos(p.lat) * Math.sin(p.lon - lon);
@@ -107,7 +109,7 @@ export function Globe({ today, packs, done }: { today: string; packs: Pack[]; do
 
     /** The country under a point of the screen. */
     const under = (e: PointerEvent) => {
-      const b = canvas.current!.getBoundingClientRect();
+      const b = node.getBoundingClientRect();
       const r = (b.width / 2) * RADIUS;
       const [x, y] = [(e.clientX - b.left - b.width / 2) / r, -(e.clientY - b.top - b.height / 2) / r];
       const q = 1 - x * x - y * y;
@@ -139,7 +141,7 @@ export function Globe({ today, packs, done }: { today: string; packs: Pack[]; do
         drag.far = true;
         box.setPointerCapture(e.pointerId);
         box.style.cursor = 'grabbing';
-        label.current!.textContent = '';
+        if (label.current) label.current.textContent = '';
         hover = null;
         if (chosen) choose(null);
       }
@@ -164,7 +166,7 @@ export function Globe({ today, packs, done }: { today: string; packs: Pack[]; do
     const leave = () => {
       over = false;
       hover = null;
-      label.current!.textContent = '';
+      if (label.current) label.current.textContent = '';
     };
     // a drag that began on a stamp must not also press it
     let dragged = false;
@@ -188,13 +190,13 @@ export function Globe({ today, packs, done }: { today: string; packs: Pack[]; do
     box.addEventListener('pointerleave', leave);
 
     const fit = () => {
-      const w = canvas.current!.clientWidth;
+      const w = node.clientWidth;
       R = (w / 2) * (box.classList.contains('flat') ? 1 : RADIUS);
       box.style.setProperty('--r', `${R}px`);
       earth?.resize(w);
     };
     const size = new ResizeObserver(fit);
-    size.observe(canvas.current!);
+    size.observe(node);
     fit();
     const eye = new IntersectionObserver(([e]) => {
       if (e.isIntersecting === seen && frame) return;
@@ -210,16 +212,15 @@ export function Globe({ today, packs, done }: { today: string; packs: Pack[]; do
       setFlat(true);
     };
     import('../lib/earth')
-      .then(({ createEarth }) => createEarth(canvas.current!, RADIUS, OPEN, box.clientWidth * Math.min(devicePixelRatio, 2) > 900))
+      .then(({ createEarth }) => createEarth(node, RADIUS, OPEN, box.clientWidth * Math.min(devicePixelRatio, 2) > 900))
       .then((made) => {
         if (gone) return made.end();
         earth = made;
-        canvas.current!.addEventListener('webglcontextlost', lost);
+        node.addEventListener('webglcontextlost', lost);
         fit();
         box.dataset.ready = '';
       })
       .catch(() => !gone && setFlat(true));
-    const node = canvas.current!;
     return () => {
       gone = true;
       cancelAnimationFrame(frame);

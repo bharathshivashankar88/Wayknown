@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 
+import { Squares } from '../components/Squares';
 import { Page } from '../components/ui';
-import { at, exploredBy, getDayResult, getPackResult, stampsOf, type Daily, type DayResult } from '../lib/api';
-import { BRAND, DEMO, LINK, TAGLINE } from '../lib/brand';
+import { at, exploredBy, getDayResult, getPackResult, makeDare, stampsInOrder, stampsOf, type Daily, type DayResult } from '../lib/api';
+import { BRAND, DEMO, LINK } from '../lib/brand';
 import { countryArt, INKS, LEVELS } from '../lib/countries';
+import { dareLink, flagEmoji, squares } from '../lib/dare';
 import { drawPostcard, drawStamp } from '../lib/postcard';
 import { describe, markSeen } from '../lib/result';
 
@@ -42,15 +44,27 @@ export function Share({ daily, view }: { daily: Daily; view: ShareView }) {
     };
   }, [view, key, iso, pack]);
 
+  // the link leads a friend to the same questions, with this score to beat
+  const [link, setLink] = useState(LINK);
+  const id = view === 'last' ? undefined : run?.id;
+  useEffect(() => {
+    if (id) makeDare(id).then((code) => setLink(dareLink(code))).catch(() => {});
+  }, [id]);
+
   const said = view !== 'postcard' && result && describe(result);
   const line = `${DEMO ? 'Sample: ' : ''}${said
     ? `${result.stamp ? `I earned the ${LEVELS[result.stamp - 1].name} ${art.name} stamp. ` : `${art.name}: `}${said.big} ${said.small}, ${result.points} points.`
     : `${art.name} ${run?.score}/${daily.questions}, ${run?.points} points.`}`;
 
+  // short enough for any chat, and it gives no answers away
+  const text =
+    view !== 'last' && run
+      ? `${DEMO ? 'Sample: ' : ''}${BRAND} ${flagEmoji(iso)} ${daily.country}, ${run.points} points\n${squares(stampsInOrder(run))}\nCan you beat me? ${link}`
+      : `${line} ${link}`;
+
   async function share() {
     if (!card) return;
     const file = new File([card.blob], `${BRAND}-${art.name.toLowerCase()}-${view === 'postcard' ? 'postcard' : 'stamp'}.png`, { type: 'image/png' });
-    const text = `${line} ${TAGLINE} ${LINK}`;
     if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
       try {
         await navigator.share({ files: [file], text });
@@ -68,17 +82,17 @@ export function Share({ daily, view }: { daily: Daily; view: ShareView }) {
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(LINK);
-      setNote('Link copied.');
+      await navigator.clipboard.writeText(text);
+      setNote('Copied. Paste it in any chat.');
     } catch {
-      setNote(LINK);
+      setNote(link);
     }
   }
 
   const level = view === 'postcard' ? 0 : (result?.stamp ?? 0);
   const title =
     view === 'postcard'
-      ? `Your postcard from ${art.name}`
+      ? `Who can beat ${run?.points} in ${art.name}?`
       : view === 'last' && result
         ? `Final result, ${new Date(`${result.date}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}`
         : level
@@ -92,13 +106,24 @@ export function Share({ daily, view }: { daily: Daily; view: ShareView }) {
         <div className="share-card">{card && <img key={card.url} src={card.url} alt={`${view === 'postcard' ? 'Postcard' : 'Stamp'}: ${line}`} className="lands size-full" />}</div>
         <div className="flex w-full max-w-[400px] flex-col gap-3 text-center">
           <h1 className="font-serif text-[clamp(25px,7vw,40px)] leading-tight font-bold text-balance">{title}</h1>
+          {view === 'postcard' && run && (
+            <p className="-mt-1 text-[16px]">
+              <Squares stamps={stampsInOrder(run)} className="mb-2 text-[24px]" />
+              Your friend gets the same five questions. No answers given away.
+            </p>
+          )}
           {view === 'stamp' && <p className="-mt-1 text-[15px] min-[860px]:mb-3 min-[860px]:text-[17px]">{pack ? 'Your rank can still move as more people play.' : 'Your rank can still move. The final postmark comes tomorrow.'}</p>}
           <button type="button" onClick={share} disabled={!card} className="min-h-14 rounded-xl bg-page text-[19px] font-bold text-navy hover:bg-stamp disabled:opacity-60">
-            {view === 'postcard' ? 'Send my postcard' : 'Share my stamp'}
+            {view === 'postcard' ? 'Send to a friend' : 'Share my stamp'}
           </button>
+          {view !== 'last' && (
+            <a href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer" className="flex min-h-12 items-center justify-center rounded-xl border-2 border-page/70 text-[18px] font-bold">
+              Dare on WhatsApp
+            </a>
+          )}
           <div className="flex flex-wrap justify-center gap-x-7 text-[16px] font-semibold">
             <button type="button" onClick={copy} className="min-h-11 underline underline-offset-4">
-              Copy link
+              Copy
             </button>
             {view !== 'last' && (
               <a href={view === 'stamp' ? at(daily, 'share') : `${at(daily, 'share')}/stamp`} className="flex min-h-11 items-center underline underline-offset-4">

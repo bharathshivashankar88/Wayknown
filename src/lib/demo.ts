@@ -2,7 +2,7 @@
  * The demo, at ?demo: the whole app filled with made-up players, for showing roamly to people.
  * It never talks to the server, nothing here reaches the real ranking, and every page says "Sample data".
  */
-import type { Account, Daily, Pack, DayResult, PassportCountry, Question, RankBoard, RankRow, Rankings, Reply, Run } from './api';
+import type { Account, Daily, Dare, Pack, DayResult, PassportCountry, Question, RankBoard, RankRow, Rankings, Recap, Reply, Run, Trail } from './api';
 
 const NAME = 'Amber Falcon 27';
 const PLAYERS = 1248;
@@ -16,6 +16,7 @@ type Row = [name: string, points: number, countries: number, visited: number];
 const BOARDS: Record<RankBoard, Row[]> = {
   today: [['Golden Kingfisher 89', 210, 1, 41], ['Quiet Heron 57', 200, 1, 18], ['Lucky Camel 73', 190, 1, 27], ['Windy Puffin 18', 180, 1, 9], ['Roaming Otter 62', 180, 1, 33], ['Silver Lynx 04', 170, 1, 12], ['Sunny Ibex 31', 170, 1, 22], ['Coral Turtle 95', 160, 1, 7], ['Brave Yak 40', 160, 1, 15], ['Midnight Crane 12', 150, 1, 52]],
   week: [['Quiet Heron 57', 420, 1, 18], ['Midnight Crane 12', 410, 1, 52], ['Golden Kingfisher 89', 400, 1, 41], ['Coral Turtle 95', 380, 1, 7], ['Lucky Camel 73', 370, 1, 27], ['Misty Fox 66', 360, 1, 30], ['Roaming Otter 62', 350, 1, 33], ['Brave Yak 40', 330, 1, 15], ['Velvet Gecko 21', 320, 1, 11], ['Windy Puffin 18', 310, 1, 9]],
+  friends: [['Quiet Heron 57', 610, 4, 18], ['Lucky Camel 73', 540, 3, 27], ['Coral Turtle 95', 390, 3, 7], ['Sunny Ibex 31', 280, 2, 22], ['Velvet Gecko 21', 0, 1, 11]],
   world: [['Midnight Crane 12', 930, 6, 52], ['Golden Kingfisher 89', 890, 6, 41], ['Quiet Heron 57', 810, 6, 18], ['Misty Fox 66', 740, 5, 30], ['Lucky Camel 73', 620, 4, 27], ['Coral Turtle 95', 540, 4, 7], ['Roaming Otter 62', 510, 3, 33], ['Velvet Gecko 21', 430, 3, 11], ['Brave Yak 40', 380, 2, 15], ['Silver Lynx 04', 190, 1, 12]],
 };
 
@@ -43,7 +44,7 @@ const copy = <T,>(x: T): T => structuredClone(x);
 const mine = () => (run?.finished && !run.practice ? run : null);
 
 function board(which: RankBoard): Rankings {
-  const points = which === 'week' ? 340 + (mine()?.points ?? 0) / 10 : which === 'world' ? 210 + Object.values(trips).reduce((a, r) => a + (r.finished ? r.points : 0), 0) : mine()?.points;
+  const points = which === 'friends' ? 310 + (mine()?.points ?? 0) : which === 'week' ? 340 + (mine()?.points ?? 0) / 10 : which === 'world' ? 210 + Object.values(trips).reduce((a, r) => a + (r.finished ? r.points : 0), 0) : mine()?.points;
   const rows: RankRow[] = BOARDS[which].map(([n, p, c, v]) => ({ rank: 0, name: n, points: p, countries: c, visited: v }));
   let me: RankRow | null = null;
   if (points !== undefined) {
@@ -52,7 +53,7 @@ function board(which: RankBoard): Rankings {
   }
   rows.sort((a, b) => b.points - a.points || Number(!!b.me) - Number(!!a.me));
   for (const r of rows) r.rank = rows.findIndex((x) => x.points === r.points) + 1;
-  return { players: PLAYERS, name, beat_pct: me ? 99 : null, me, top: rows };
+  return { players: which === 'friends' ? rows.length : PLAYERS, name, beat_pct: me ? 99 : null, me, top: rows };
 }
 
 function result(today: boolean): DayResult | null {
@@ -80,7 +81,7 @@ function reply(guess: string): Reply {
 export function answer(fn: string, args: Record<string, unknown> = {}): unknown {
   switch (fn) {
     case 'daily':
-      return { country_iso: 'JP', country: 'Japan', questions: 5, run: mine() && copy(mine()) } satisfies Daily;
+      return { country_iso: 'JP', country: 'Japan', theme: 'Snow country', questions: 5, run: mine() && copy(mine()) } satisfies Daily;
     case 'start_daily':
       run = fresh(!!args.p_practice);
       live = run;
@@ -119,6 +120,16 @@ export function answer(fn: string, args: Record<string, unknown> = {}): unknown 
       const r = trips[String(args.p_iso)];
       return r?.finished ? ({ country_iso: String(args.p_iso), name, players: 412, date: day(0), final: false, points: r.points, score: r.score, rank: 9, beat_pct: 98, stamp: Math.max(...r.questions.map((q) => q.stamp ?? 0)), mark: 'place' } satisfies DayResult) : null;
     }
+    case 'trail':
+      return { days: mine() ? 12 : 11, best: 19, week: [true, true, true, false, true, true, !!mine()], saved: true, companions: 6, tomorrow: { country_iso: 'IN', country: 'India', theme: 'Open house' } } satisfies Trail;
+    case 'recap':
+      return LEVELS.map((stamp, i) => ({ round: i + 1, question: 'Sample question', stamp, answer: 'Sample answer', common: { answer: 'A popular answer', share: 0.21 }, rare: 'A rare one' })) satisfies Recap;
+    case 'dare':
+      return 'sample';
+    case 'dare_view':
+      return { code: 'sample', name: 'Quiet Heron 57', country_iso: 'JP', country: 'Japan', pack: false, points: 200, score: 5, mine: false, open: true, stamps: [3, 4, 5, 3, 5] } satisfies Dare;
+    case 'accept_dare':
+      return true;
     case 'rankings':
       return board(args.p_board as RankBoard);
     case 'day_result':

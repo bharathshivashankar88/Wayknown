@@ -43,7 +43,7 @@ export function HowToPlay({ art }: { art: CountryArt }) {
             </div>
             <div>
               <h3>Answer 5 questions</h3>
-              <p>Two tries each.</p>
+              <p>Two tries each. Rare stamps need a quick answer: 20 seconds.</p>
             </div>
           </li>
           <li ref={map}>

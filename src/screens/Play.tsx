@@ -1,17 +1,21 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
-import { flushSync } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 
 import { MapGrid, StampRow } from '../components/Board';
 import { Route } from '../components/Route';
+import { Tomorrow, Trail } from '../components/Trail';
+import { Versus } from '../components/Versus';
 import { BrandLine, Button, ButtonLink, Page, TextLink } from '../components/ui';
-import { answerDaily, at, exploredBy, getPackResult, getPacks, getRankings, openQuestion, overLimit, stampsOf, startDaily, startPack, type Daily, type Pack, type Reply, type Run } from '../lib/api';
+import { acceptDare, answerDaily, at, exploredBy, getPackResult, getPacks, getRankings, getRecap, getTrail, openQuestion, overLimit, stampsInOrder, stampsOf, startDaily, startPack, type Daily, type Dare, type Pack, type Recap, type Reply, type Run, type Trail as Walk } from '../lib/api';
 import { CLOTH, countryArt, LEVELS, type CountryArt } from '../lib/countries';
 import { flyTo } from '../lib/fly';
+import { useInstall } from '../lib/install';
 import { calm } from '../lib/seen';
 
-type Props = { daily: Daily; practice: boolean; onRun: (run: Run) => void };
+/** `dare`: a friend's score waiting to be met; `onMet` once this player has finished a game. */
+type Props = { daily: Daily; practice: boolean; onRun: (run: Run) => void; dare?: Dare | null; onMet: () => void };
 
-export function Play({ daily, practice, onRun }: Props) {
+export function Play({ daily, practice, onRun, dare, onMet }: Props) {
   const [run, setRun] = useState<Run | null>(practice ? null : daily.run);
   const [reply, setReply] = useState<Reply | null>(null);
   const [guess, setGuess] = useState('');
@@ -120,7 +124,7 @@ export function Play({ daily, practice, onRun }: Props) {
               <ButtonLink href="#/">Back to home</ButtonLink>
             </div>
           ) : finished ? (
-            <Finished daily={daily} run={run!} />
+            <Finished daily={daily} run={run!} dare={practice ? null : dare} onMet={onMet} />
           ) : settled ? (
             <Result reply={reply!} art={art} kept={!practice}>
               <Button ref={next} onClick={carryOn}>
@@ -161,6 +165,7 @@ export function Play({ daily, practice, onRun }: Props) {
           )}
         </div>
       </div>
+      {finished && !practice && <After run={run!} />}
     </Page>
   );
 }
@@ -306,7 +311,10 @@ function Won({ art, level, run }: { art: CountryArt; level: number; run: Run }) 
       const { left, top, width, height } = spot.current!.getBoundingClientRect();
       const size = height * art.flagSize;
       const y = top + scrollY + height / 2;
-      setFlag({ backgroundPosition: `center, ${left + width / 2 - size / 2}px ${y - size / 2}px`, backgroundSize: `cover, ${size}px` });
+      // it ends where the trail and the recap begin, and scrolls away with the stamp
+      const after = document.querySelector('.after')?.getBoundingClientRect().top;
+      const end = after === undefined ? Math.max(innerHeight, spot.current!.closest('.on-flag')!.getBoundingClientRect().bottom + scrollY) : after + scrollY;
+      setFlag({ height: end, backgroundPosition: `center, ${left + width / 2 - size / 2}px ${y - size / 2}px`, backgroundSize: `cover, ${size}px` });
     };
     place();
     const seen = new ResizeObserver(place);
@@ -317,7 +325,7 @@ function Won({ art, level, run }: { art: CountryArt; level: number; run: Run }) 
 
   return (
     <div className="won">
-      <div aria-hidden="true" className="flag" style={{ backgroundImage: `url(${CLOTH}), url(${art.flag})`, ...flag }} />
+      {createPortal(<div aria-hidden="true" className="flag" style={{ backgroundImage: `url(${CLOTH}), url(${art.flag})`, ...flag }} />, document.body)}
       <div ref={spot} className="won-stamp">
         <div className={`lands size-full ${level === 5 ? 'foil' : ''}`} style={{ ['--shape' as string]: `url(${stamp.src})` }}>
           <img src={stamp.src} alt={`${LEVELS[level - 1].name} stamp: ${stamp.name}`} className="size-full" />
@@ -330,23 +338,46 @@ function Won({ art, level, run }: { art: CountryArt; level: number; run: Run }) 
   );
 }
 
-function Finished({ daily, run }: { daily: Daily; run: Run }) {
+function Finished({ daily, run, dare, onMet }: { daily: Daily; run: Run; dare?: Dare | null; onMet: () => void }) {
   const [place, setPlace] = useState('');
   const [next, setNext] = useState<Pack | null>(null);
+  const [name, setName] = useState('');
+  const [met, setMet] = useState<Dare | null>(null);
+
+  // the friend whose link brought them here: from now on each sees the other on the Friends board
+  useEffect(() => {
+    if (!dare || run.practice) return;
+    acceptDare(dare.code)
+      .then((ok) => {
+        if (ok) setMet(dare);
+        onMet();
+      })
+      .catch(() => {}); // the dare stays on the device and is tried again after the next game
+  }, [dare, run.practice, onMet]);
+
   useEffect(() => {
     if (run.practice) return;
     getPacks()
       .then((all) => setNext(all.find((p) => !p.finished && p.country_iso !== daily.country_iso) ?? null))
       .catch(() => {});
     const line = daily.pack
-      ? getPackResult(daily.country_iso).then((r) => r && (r.beat_pct === null ? 'You’re the first to finish it.' : r.rank === 1 ? `Best score in ${daily.country} so far!` : `You beat ${r.beat_pct}% of travellers here.`))
-      : getRankings('today').then((r) => r.me && (r.beat_pct === null ? 'You’re the first to finish today.' : r.me.rank === 1 ? 'Top of today’s ranking!' : `You beat ${r.beat_pct}% of today’s travellers.`));
-    line.then((t) => t && setPlace(t)).catch(() => {});
+      ? getPackResult(daily.country_iso).then((r) => {
+          if (!r) return '';
+          setName(r.name);
+          return r.beat_pct === null ? 'You’re the first to finish it.' : r.rank === 1 ? `Best score in ${daily.country} so far!` : `You beat ${r.beat_pct}% of travellers here.`;
+        })
+      : getRankings('today').then((r) => {
+          setName(r.name);
+          return !r.me ? '' : r.beat_pct === null ? 'You’re the first to finish today.' : r.me.rank === 1 ? 'Top of today’s ranking!' : `You beat ${r.beat_pct}% of today’s travellers.`;
+        });
+    line.then(setPlace).catch(() => {});
   }, [run.practice, daily.pack, daily.country_iso, daily.country]);
+
+  const same = met && met.open && met.country_iso === daily.country_iso && met.pack === !!daily.pack;
   return (
     <div className="flex flex-col gap-3 text-center">
       <div>
-        <BrandLine />
+        {!met && <BrandLine />}
         <h2 className="font-serif text-[36px] leading-tight font-bold">{daily.country} explored</h2>
         <p className="mt-1 text-[19px] font-semibold">
           {run.score} of {daily.questions} right, {run.points} points
@@ -355,19 +386,80 @@ function Finished({ daily, run }: { daily: Daily; run: Run }) {
           {run.practice ? 'Games for fun don’t count towards your passport.' : place}
         </p>
       </div>
+      {same && <Versus dare={met} points={run.points} stamps={stampsInOrder(run)} name={name} />}
+      {met && !same && <p className="text-[17px] font-semibold text-teal">You and {met.name} are now travel companions.</p>}
       {run.practice ? (
         <ButtonLink href="#/">Back to home</ButtonLink>
       ) : (
         <>
-          <ButtonLink href={at(daily, 'share')}>Send a postcard</ButtonLink>
+          <ButtonLink href={at(daily, 'share')}>{same ? 'Dare them back' : 'Dare a friend'}</ButtonLink>
           <ButtonLink href={next ? `#/c/${next.country_iso}` : '#/ranking/world'} outline>
             {next ? `Next stop: ${next.country}` : 'See the World ranking'}
           </ButtonLink>
           <div className="flex justify-center gap-8">
-            <TextLink href={daily.pack ? '#/ranking/world' : '#/ranking'}>Ranking</TextLink>
+            <TextLink href={met ? '#/ranking/friends' : daily.pack ? '#/ranking/world' : '#/ranking'}>{met ? 'Friends board' : 'Ranking'}</TextLink>
             <TextLink href="#/">Back to home</TextLink>
           </div>
         </>
+      )}
+    </div>
+  );
+}
+
+/** Below the result: the trail, what waits tomorrow, and what others said. */
+function After({ run }: { run: Run }) {
+  const [walk, setWalk] = useState<Walk | null>(null);
+  const [said, setSaid] = useState<Recap>([]);
+  const install = useInstall();
+  useEffect(() => {
+    getTrail().then(setWalk).catch(() => {});
+    getRecap(run.id)
+      .then((r) => r && setSaid(r))
+      .catch(() => {});
+  }, [run.id]);
+  if (!walk && !said.length) return null;
+  return (
+    <div className="after">
+      {walk && (
+        <div className="after-days">
+          <Trail walk={walk} />
+          <Tomorrow walk={walk} />
+          {walk.days > 1 && !walk.saved && (
+            <TextLink href="#/profile" className="justify-self-center">
+              Save your trail, so it’s safe if you change phones
+            </TextLink>
+          )}
+          {install && (
+            <Button outline onClick={install} className="min-h-12! text-[18px]!">
+              Put roamly on your home screen
+            </Button>
+          )}
+        </div>
+      )}
+      {said.length > 0 && (
+        <section aria-labelledby="said">
+          <h2 id="said" className="font-serif text-[26px] leading-tight font-bold">
+            The roads not taken
+          </h2>
+          <ol className="recap">
+            {said.map((q) => (
+              <li key={q.round} style={{ ['--ink' as string]: q.stamp ? LEVELS[q.stamp - 1].colour : 'var(--color-navy-soft)' }}>
+                <p className="text-[15px] leading-snug text-navy-soft">{q.question}</p>
+                <p className="mt-0.5 font-serif text-[20px] leading-tight font-bold">
+                  {q.answer ?? 'Missed'} {q.stamp && <span className="recap-level">{LEVELS[q.stamp - 1].name}</span>}
+                </p>
+                <p className="mt-1 text-[15px] leading-snug">
+                  {q.answer !== q.common.answer && <>Most popular: {q.common.answer}. </>}
+                  {q.rare && q.rare !== q.answer && (
+                    <>
+                      Legendary: <strong>{q.rare}</strong>.
+                    </>
+                  )}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </section>
       )}
     </div>
   );
