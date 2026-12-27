@@ -83,6 +83,13 @@ export function Ranking({ board, country, iso, finished }: { board: RankBoard; c
                 <ButtonLink href={finished ? '#/share' : '#/today'}>{finished ? 'Dare a friend' : `Explore ${country} first`}</ButtonLink>
               </li>
             )}
+            {board === 'friends' && data.top.some((r) => r.me && r.instagram === null) && (
+              <li className="text-center">
+                <a href="#/profile" className="inline-flex min-h-11 items-center text-[16px] font-semibold text-teal underline underline-offset-4">
+                  Add your Instagram, so friends know it’s you
+                </a>
+              </li>
+            )}
             {!data.top.length && <li className="py-4 text-center text-[17px] text-navy-soft">Nobody has set off yet. You could be first.</li>}
           </ol>
           {!(board === 'friends' && data.players < 2) && <Next iso={iso} country={country} finished={finished} />}
@@ -133,6 +140,11 @@ function Row({ row }: { row: RankRow }) {
       <span className="min-w-0 flex-1 leading-tight">
         {row.name.replace(/ (\d+)$/, '\u00a0$1')}
         {row.me && <span className="you-tag">You</span>}
+        {row.instagram && (
+          <a href={`https://www.instagram.com/${row.instagram}/`} target="_blank" rel="noopener noreferrer" className="block truncate font-sans text-[15px] font-semibold text-teal underline-offset-4 hover:underline">
+            @{row.instagram}
+          </a>
+        )}
       </span>
       <span className="traveller-points">
         {row.points}

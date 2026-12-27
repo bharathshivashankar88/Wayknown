@@ -2,7 +2,7 @@
  * The demo, at ?demo: the whole app filled with made-up players, for showing roamly to people.
  * It never talks to the server, nothing here reaches the real ranking, and every page says "Sample data".
  */
-import type { Account, Daily, Dare, Pack, DayResult, PassportCountry, Question, RankBoard, RankRow, Rankings, Recap, Reply, Run, Trail } from './api';
+import type { Account, Daily, Dare, Pack, DayResult, PassportCountry, Question, RankBoard, RankRow, Rankings, Reply, Run, Trail } from './api';
 
 const NAME = 'Amber Falcon 27';
 const PLAYERS = 1248;
@@ -22,6 +22,7 @@ const BOARDS: Record<RankBoard, Row[]> = {
 
 let name = NAME;
 let home: string | null = 'IN';
+let instagram: string | null = null;
 let run: Run | null = null;
 let live: Run | null = null; // the game being played, today's or an open country's
 let asked = 'Japan';
@@ -122,12 +123,10 @@ export function answer(fn: string, args: Record<string, unknown> = {}): unknown 
     }
     case 'trail':
       return { days: mine() ? 12 : 11, best: 19, week: [true, true, true, false, true, true, !!mine()], saved: true, companions: 6, tomorrow: { country_iso: 'IN', country: 'India', theme: 'Open house' } } satisfies Trail;
-    case 'recap':
-      return LEVELS.map((stamp, i) => ({ round: i + 1, question: 'Sample question', stamp, answer: 'Sample answer', common: { answer: 'A popular answer', share: 0.21 }, rare: 'A rare one' })) satisfies Recap;
     case 'dare':
       return 'sample';
     case 'dare_view':
-      return { code: 'sample', name: 'Quiet Heron 57', country_iso: 'JP', country: 'Japan', pack: false, points: 200, score: 5, mine: false, open: true, stamps: [3, 4, 5, 3, 5] } satisfies Dare;
+      return { code: 'sample', name: 'Quiet Heron 57', instagram: null, country_iso: 'JP', country: 'Japan', pack: false, points: 200, score: 5, mine: false, open: true, stamps: [3, 4, 5, 3, 5] } satisfies Dare;
     case 'accept_dare':
       return true;
     case 'rankings':
@@ -137,10 +136,13 @@ export function answer(fn: string, args: Record<string, unknown> = {}): unknown 
     case 'new_name':
       return (name = `${['Amber', 'Indigo', 'Rusty', 'Cloudy', 'Mellow'][games++ % 5]} ${['Falcon', 'Quokka', 'Heron', 'Lynx', 'Puffin'][games % 5]} ${10 + ((games * 37) % 90)}`);
     case 'account':
-      return { name, home, since: day(143), saved: true, shared: false, email: 'traveller@example.com', days: 34, stamps: 119, visited: visited.length } satisfies Account;
+      return { name, home, instagram, since: day(143), saved: true, shared: false, email: 'traveller@example.com', days: 34, stamps: 119, visited: visited.length } satisfies Account;
     case 'set_home':
       home = (args.p_iso as string | null) ?? null;
       return null;
+    case 'set_instagram':
+      instagram = (args.p_name as string) || null;
+      return instagram;
     case 'visited':
       return [...visited];
     case 'set_visited':

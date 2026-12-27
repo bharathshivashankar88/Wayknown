@@ -1454,21 +1454,6 @@ body:has(.flag, .wrapping) {
   gap: 24px;
   align-content: start;
 }
-.recap {
-  margin-top: 12px;
-}
-.recap li {
-  padding: 12px 0 12px 16px;
-  border-left: 5px solid var(--ink);
-}
-.recap li + li {
-  margin-top: 10px;
-}
-.recap-level {
-  margin-left: 4px;
-  color: var(--ink);
-  font: italic 600 17px/1 var(--font-serif);
-}
 .dared {
   position: relative;
   justify-content: flex-start;
@@ -1534,9 +1519,12 @@ body:has(.flag, .wrapping) {
   filter: drop-shadow(0 4px 6px rgb(70 45 10 / 0.35));
 }
 @media (min-width: 860px) {
-  .after {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    gap: 64px;
+  .after-days {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    max-width: 900px;
+    margin-inline: auto;
+    width: 100%;
   }
 }
 

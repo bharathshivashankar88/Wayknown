@@ -62,6 +62,7 @@ Tested on the real database, 24 Dec 2026, then rolled back: all five levels, clo
 - **Dare:** every finished game that counts has a link, `#/d/<code>` (`public.dare`, `dare_view`, `accept_dare`; tables `private.dares`, `private.companions`). It shows the sender's traveller name, points and stamp levels, never an answer. Today's questions can be met on the same day; an open country on any day. Once the friend has finished a game, the two are companions and share the Friends board: every point since Monday.
 - **What is shared:** the postcard, or a short text with one coloured square per question, black where it was missed.
 - **Trail:** days played (`public.trail`). One missed day is a rest day; two in a row start a new trail. Deliberately no countdowns, lost lives or guilt: one game a day that counts, and then it is done.
-- **The roads not taken** (`public.recap`): after the game, the most popular answer and one Legendary answer for every question.
+- **No answers:** the game never shows an answer the player didn't give, not after a miss and not at the end (owner's decision, 27 December).
+- **Instagram:** an optional username (`private.handles`), typed by the player and not checked. Only dares and the Friends board show it. Instagram has no sign-in for personal accounts. Hidden until migration `20261227160000_instagram_no_answers` is applied.
 - **Spelling:** one wrong letter is forgiven in words of five letters or more, two in words of eight or more, if the first letter is right. Rejected answers are kept in `dig_misses`; read them often and add what should have counted.
 - **Schedule:** never show one country two days running for longer than needed; each day's title after the colon is its theme.

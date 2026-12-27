@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 
 import { Button, Page, Rule, Emblem } from '../components/ui';
-import { deleteAccount, getAccount, newName, overLimit, setHome, type Account } from '../lib/api';
+import { deleteAccount, getAccount, newName, overLimit, setHome, setInstagram, type Account } from '../lib/api';
 import { trouble } from '../lib/returning';
 
 type Place = { iso: string; name: string };
@@ -36,13 +36,18 @@ export function Profile() {
     try {
       await work();
     } catch (e) {
-      setNote(overLimit(e) ? 'That’s enough new names for today. More tomorrow.' : sorry);
+      setNote(overLimit(e) ? 'That’s enough changes for today. More tomorrow.' : sorry);
     } finally {
       setBusy(false);
     }
   }
   const rename = () => run(async () => { const name = await newName(); setMe((m) => m && { ...m, name }); }, 'That didn’t save. Check your connection.');
   const live = (iso: string) => run(async () => { await setHome(iso || null); setMe((m) => m && { ...m, home: iso || null }); }, 'That didn’t save. Check your connection.');
+  const insta = (typed: string) =>
+    run(async () => {
+      const instagram = await setInstagram(typed);
+      setMe((m) => m && { ...m, instagram });
+    }, 'That didn’t save. Check the username and your connection.');
   const startAgain = () => {
     location.hash = '/';
     location.reload();
@@ -121,6 +126,13 @@ export function Profile() {
           </select>
         </Block>
 
+        {/* hidden until the database can keep it */}
+        {!me.shared && me.instagram !== undefined && (
+          <Block title="Instagram">
+            <Instagram key={me.instagram ?? ''} now={me.instagram ?? ''} busy={busy} onSave={insta} />
+          </Block>
+        )}
+
         {me.shared ? (
           <Block title="Preview player">
             <p className="text-[17px]">Everyone shares this player while roamly is being tested. Your own passport arrives when accounts open.</p>
@@ -171,7 +183,7 @@ export function Profile() {
 
         <Block title="What we keep">
           <p className="text-[16px] leading-snug text-navy-soft">
-            Your answers, stamps, home country and the countries you tick. If you save with Google, also your email address and the name and photo Google sends. Other players see only your traveller name, points and how many countries you’ve visited.{' '}
+            Your answers, stamps, home country and the countries you tick. If you save with Google, also your email address and the name and photo Google sends. Other players see only your traveller name, points and how many countries you’ve visited.{me.instagram !== undefined && ' If you add an Instagram username, people you dare, or who dare you, see it too.'}{' '}
             <a href={`${import.meta.env.BASE_URL}privacy.html`} className="font-semibold text-teal underline underline-offset-4">
               Privacy
             </a>
@@ -185,6 +197,43 @@ export function Profile() {
       </div>
       <Remove ref={removing} busy={busy} onYes={remove} />
     </Page>
+  );
+}
+
+/** Only a username, typed by the player: Instagram doesn't let games sign people in. */
+function Instagram({ now, busy, onSave }: { now: string; busy: boolean; onSave: (name: string) => void }) {
+  const [typed, setTyped] = useState(now);
+  // a pasted profile link or an @ works too
+  const name = typed.trim().toLowerCase().replace(/^(https?:\/\/)?(www\.)?instagram\.com\//, '').replace(/^@/, '').replace(/[/?].*$/, '');
+  const fine = name === '' || /^[a-z0-9_][a-z0-9._]{0,29}$/.test(name);
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (fine && name !== now) onSave(name);
+      }}
+    >
+      <div className="flex gap-2.5">
+        <input
+          aria-label="Instagram username"
+          aria-describedby="insta-help"
+          value={typed}
+          onChange={(e) => setTyped(e.target.value)}
+          placeholder="@username"
+          autoCapitalize="none"
+          autoCorrect="off"
+          autoComplete="off"
+          spellCheck={false}
+          className="min-h-13 min-w-0 flex-1 rounded-xl border-2 border-navy/45 bg-white px-3.5 text-[18px] focus:border-navy"
+        />
+        <button type="submit" disabled={busy || !fine || name === now} className="min-h-13 shrink-0 rounded-xl bg-navy px-5 text-[17px] font-bold text-page disabled:opacity-40">
+          {now && !name ? 'Remove' : now && name === now ? 'Saved' : 'Save'}
+        </button>
+      </div>
+      <p id="insta-help" className={`mt-2 text-[15px] leading-snug ${fine ? 'text-navy-soft' : 'font-semibold text-red-deep'}`}>
+        {fine ? 'Optional. It shows on your dares and the Friends board, so friends know who you are. Anyone who opens a dare link of yours can see it.' : 'Usernames have only letters, numbers, dots and underscores.'}
+      </p>
+    </form>
   );
 }
 

@@ -6,7 +6,7 @@ import { Route } from '../components/Route';
 import { Tomorrow, Trail } from '../components/Trail';
 import { Versus } from '../components/Versus';
 import { BrandLine, Button, ButtonLink, Page, TextLink } from '../components/ui';
-import { acceptDare, answerDaily, at, exploredBy, getPackResult, getPacks, getRankings, getRecap, getTrail, openQuestion, overLimit, stampsInOrder, stampsOf, startDaily, startPack, type Daily, type Dare, type Pack, type Recap, type Reply, type Run, type Trail as Walk } from '../lib/api';
+import { acceptDare, answerDaily, at, exploredBy, getPackResult, getPacks, getRankings, getTrail, openQuestion, overLimit, stampsInOrder, stampsOf, startDaily, startPack, type Daily, type Dare, type Pack, type Reply, type Run, type Trail as Walk } from '../lib/api';
 import { CLOTH, countryArt, LEVELS, type CountryArt } from '../lib/countries';
 import { flyTo } from '../lib/fly';
 import { useInstall } from '../lib/install';
@@ -165,7 +165,7 @@ export function Play({ daily, practice, onRun, dare, onMet }: Props) {
           )}
         </div>
       </div>
-      {finished && !practice && <After run={run!} />}
+      {finished && !practice && <After />}
     </Page>
   );
 }
@@ -207,7 +207,7 @@ function Result({ reply, art, kept, children }: { reply: Reply; art: CountryArt;
       <div className="arrives text-center" aria-live="polite">
         <h2 className="font-serif text-[34px] leading-tight font-bold">Not this time</h2>
         <p className="mt-1 mb-6 text-[19px]">
-          You could have said <strong>{reply.answer}</strong>.
+          Which answers would have counted? That stays a secret. Ask a friend what they’d say.
         </p>
         {children}
       </div>
@@ -311,7 +311,7 @@ function Won({ art, level, run }: { art: CountryArt; level: number; run: Run }) 
       const { left, top, width, height } = spot.current!.getBoundingClientRect();
       const size = height * art.flagSize;
       const y = top + scrollY + height / 2;
-      // it ends where the trail and the recap begin, and scrolls away with the stamp
+      // it ends where the trail begins, and scrolls away with the stamp
       const after = document.querySelector('.after')?.getBoundingClientRect().top;
       const end = after === undefined ? Math.max(innerHeight, spot.current!.closest('.on-flag')!.getBoundingClientRect().bottom + scrollY) : after + scrollY;
       setFlag({ height: end, backgroundPosition: `center, ${left + width / 2 - size / 2}px ${y - size / 2}px`, backgroundSize: `cover, ${size}px` });
@@ -406,18 +406,14 @@ function Finished({ daily, run, dare, onMet }: { daily: Daily; run: Run; dare?: 
   );
 }
 
-/** Below the result: the trail, what waits tomorrow, and what others said. */
-function After({ run }: { run: Run }) {
+/** Below the result: the trail and what waits tomorrow. */
+function After() {
   const [walk, setWalk] = useState<Walk | null>(null);
-  const [said, setSaid] = useState<Recap>([]);
   const install = useInstall();
   useEffect(() => {
     getTrail().then(setWalk).catch(() => {});
-    getRecap(run.id)
-      .then((r) => r && setSaid(r))
-      .catch(() => {});
-  }, [run.id]);
-  if (!walk && !said.length) return null;
+  }, []);
+  if (!walk) return null;
   return (
     <div className="after">
       {walk && (
@@ -435,31 +431,6 @@ function After({ run }: { run: Run }) {
             </Button>
           )}
         </div>
-      )}
-      {said.length > 0 && (
-        <section aria-labelledby="said">
-          <h2 id="said" className="font-serif text-[26px] leading-tight font-bold">
-            The roads not taken
-          </h2>
-          <ol className="recap">
-            {said.map((q) => (
-              <li key={q.round} style={{ ['--ink' as string]: q.stamp ? LEVELS[q.stamp - 1].colour : 'var(--color-navy-soft)' }}>
-                <p className="text-[15px] leading-snug text-navy-soft">{q.question}</p>
-                <p className="mt-0.5 font-serif text-[20px] leading-tight font-bold">
-                  {q.answer ?? 'Missed'} {q.stamp && <span className="recap-level">{LEVELS[q.stamp - 1].name}</span>}
-                </p>
-                <p className="mt-1 text-[15px] leading-snug">
-                  {q.answer !== q.common.answer && <>Most popular: {q.common.answer}. </>}
-                  {q.rare && q.rare !== q.answer && (
-                    <>
-                      Legendary: <strong>{q.rare}</strong>.
-                    </>
-                  )}
-                </p>
-              </li>
-            ))}
-          </ol>
-        </section>
       )}
     </div>
   );

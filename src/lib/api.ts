@@ -34,7 +34,7 @@ export type Reply = {
 /** `stamps` counts how many of each level the player holds, Common first. */
 export type PassportCountry = { country_iso: string; score: number; points: number; stamps: number[]; date: string };
 export type RankBoard = 'today' | 'week' | 'world' | 'friends';
-export type RankRow = { rank: number; name: string; points: number; countries: number; visited: number; me?: boolean };
+export type RankRow = { rank: number; name: string; points: number; countries: number; visited: number; me?: boolean; /** friends only */ instagram?: string | null };
 export type Rankings = { players: number; name: string; beat_pct: number | null; me: RankRow | null; top: RankRow[] };
 
 /** One day's outcome. Not final until the day is over. */
@@ -55,15 +55,16 @@ export type DayResult = {
 };
 
 /** A friend's finished game, seen through their link. `open`: the same questions can still be played. */
-export type Dare = { code: string; name: string; country_iso: string; country: string; pack: boolean; points: number; score: number; mine: boolean; open: boolean; stamps: number[] };
+export type Dare = { code: string; name: string; instagram: string | null; country_iso: string; country: string; pack: boolean; points: number; score: number; mine: boolean; open: boolean; stamps: number[] };
 /** Days played in a row, where a single missed day doesn't count against the player. `week` ends with today. */
 export type Trail = { days: number; best: number; week: boolean[]; saved: boolean; companions: number; tomorrow: { country_iso: string; country: string; theme: string | null } | null };
-export type Recap = { round: number; question: string; stamp: number | null; answer: string | null; common: { answer: string; share: number }; rare: string | null }[];
 
 /** The player's own profile. `shared`: the preview player everyone uses until real accounts are on. */
 export type Account = {
   name: string;
   home: string | null;
+  /** missing until the database can keep it */
+  instagram?: string | null;
   since: string;
   saved: boolean;
   shared: boolean;
@@ -107,13 +108,14 @@ export const getRankings = (board: RankBoard) => rpc<Rankings>('rankings', { p_b
 /** Today so far, or the last day finished before today. */
 export const getDayResult = (today: boolean) => rpc<DayResult | null>('day_result', { p_today: today });
 export const getTrail = () => rpc<Trail>('trail');
-export const getRecap = (run: number) => rpc<Recap | null>('recap', { p_run: run });
 export const makeDare = (run: number) => rpc<string>('dare', { p_run: run });
 export const getDare = (code: string) => rpc<Dare | null>('dare_view', { p_code: code });
 export const acceptDare = (code: string) => rpc<boolean>('accept_dare', { p_code: code });
 export const newName = () => rpc<string>('new_name');
 export const getAccount = () => rpc<Account>('account');
 export const setHome = (iso: string | null) => rpc<null>('set_home', { p_iso: iso });
+/** An empty name removes it. Returns what was kept. */
+export const setInstagram = (name: string) => rpc<string | null>('set_instagram', { p_name: name });
 export const deleteAccount = () => rpc<null>('delete_account');
 /** The server's daily limit on games for fun and new names */
 export const overLimit = (e: unknown) => (e as { code?: string })?.code === 'P0429';

@@ -33,6 +33,7 @@ export function Dared({ dare, daily, pack, onMet }: { dare: Dare; daily: Daily; 
           <>
             <Emblem name={dare.name} className="mx-auto w-[min(34vw,18dvh,150px)]" />
             <p className="mt-2 font-serif text-[clamp(21px,6vw,27px)] leading-tight font-bold">{dare.name}</p>
+            {dare.instagram && <p className="text-[17px] font-semibold text-teal">@{dare.instagram}</p>}
             <p className="font-serif text-[18px] text-red italic">{dare.open ? 'dares you to explore' : 'explored'}</p>
             <h1 className="font-serif text-[clamp(40px,12.5vw,60px)] leading-[1.05] font-bold">{dare.country}</h1>
             <div className="dared-score">
