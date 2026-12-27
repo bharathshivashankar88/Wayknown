@@ -1081,9 +1081,7 @@ body:has(.wrapping) {
 .fan:not(.dealt) .how-stamp:last-child {
   translate: -45%;
 }
-.shelf-item:not(.pressed) :is(img, .postmark) {
-  opacity: 0;
-}
+/* always there to see: the press only adds a movement when they come into view */
 .shelf-item.pressed img {
   animation: press 0.55s cubic-bezier(0.4, 0, 0.6, 1) backwards;
   animation-delay: calc(var(--i) * 130ms);
@@ -1091,11 +1089,9 @@ body:has(.wrapping) {
 @keyframes press {
   0% {
     transform: scale(1.18) rotate(4deg);
-    opacity: 0;
   }
   70% {
     transform: scale(0.97) rotate(-1deg);
-    opacity: 1;
   }
 }
 @media (prefers-reduced-motion: reduce) {

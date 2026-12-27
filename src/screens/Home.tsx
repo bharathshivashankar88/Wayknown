@@ -197,7 +197,7 @@ function Countries({ daily, packs, passport, done }: { daily: Daily; packs: Pack
             <ShelfItem key={iso} i={i}>
               <a href={iso === today ? '#/today' : pack ? `#/c/${iso}` : '#/passport'}>
                 <span className="shelf-stamp">
-                  <img src={art.cover} alt="" loading="lazy" />
+                  <img src={art.cover} alt="" />
                   {done.has(iso) && <Postmark />}
                 </span>
                 <span className="block font-serif text-[clamp(23px,6.6vw,30px)] leading-tight font-bold italic">{art.name}</span>

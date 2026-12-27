@@ -59,7 +59,7 @@ export function HowToPlay({ art }: { art: CountryArt }) {
           <li ref={fan}>
             <div className={`how-pic fan ${dealt ? 'dealt' : ''}`}>
               {[0, 4].map((i) => (
-                <img key={i} src={art.stamps[i].small} alt="" loading="lazy" className="how-stamp" />
+                <img key={i} src={art.stamps[i].small} alt="" className="how-stamp" />
               ))}
             </div>
             <div>
