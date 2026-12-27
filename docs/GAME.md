@@ -79,9 +79,9 @@ Every country page (`#/c/IN`, or `#/today` for today's) opens the same five game
 | Game | How | Points |
 |---|---|---|
 | Rare Finds | the five questions above | as above |
-| Pinpoint | drop a pin, five places | 50 within 40 km, then 40, 30, 20, 10, 0 by 90, 160, 260, 450 km (wider in big countries: third value of the answer) |
-| Where in the World? | name a painting under mist, two tries | 50 for the first 6 seconds, 10 less every 4 seconds, 10 less for a second try |
-| Local Table | pick the two things in a dish, five dishes | 25 each |
+| Pinpoint | drop a pin, five places | 50 within 40 km, then 40, 30, 20, 10, 0 by 90, 160, 260, 450 km (times a measure per country, the third value of the answer, so all six are about equally hard) |
+| Where in the World? | name a painting under mist, two tries | 50 for the first 6 seconds, then 10 less every 4 seconds; half for a second try |
+| Local Table | pick the two things in a dish, five dishes | 50 for both, 10 for one |
 | Time Traveller | put five moments in order, two tries | 50 each at the first try, 25 at the second |
 
 - **One new set of each game a day**, in every country, until the player has had them all. A set started is resumed, and its points never change.
@@ -89,4 +89,5 @@ Every country page (`#/c/IN`, or `#/today` for today's) opens the same five game
 - **Japan's Rare Finds** uses the daily sets, so each opens on Japan's page once its day has passed. With none left it says "Opens when Japan is today's country".
 - **Points saved** (`private.points_book`): one line for every game that counted, never changed afterwards, earlier games included. The total is shown on Home, the country pages and the profile. A line with a negative number and the reason `used` is how points will be spent one day; nothing can be bought with them yet, so the app doesn't promise anything. They do not count for any ranking: those stay Rare Finds only.
 - **Calls:** `explore()` (points and every country's games), `open_game(p_iso, p_game)` (starts, resumes, or shows the finished one), `answer_game(p_play, p_part, p_answer)`. Answers, clock and points stay on the server. The reply never says what was missed: Pinpoint gives the distance and a ring, the others only what the player got right.
+- **Balance** (audit of 28 December 2026): pure luck scores about 85 of 250 in Where in the World?, 55 in Local Table, 75 in Time Traveller and 20 to 60 in Pinpoint. Check this again whenever a rule changes. Every set must have an order of its own: the answers may never stand in the same places from country to country.
 - **The sample version** has its own small Japan set in `lib/demo-games.ts`, never used in the real game.

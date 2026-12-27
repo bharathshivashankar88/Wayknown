@@ -99,7 +99,7 @@ function said(id: Id, r: GameReply | null, view: GameView) {
   if (!r) return null;
   if (id === 'pinpoint') return r.spot ? 'Right on the spot.' : `${count(r.km ?? 0)} km away, somewhere on that ring.`;
   if (id === 'where') return r.points ? (r.points === 50 ? 'Through all that mist!' : 'Well spotted.') : 'This place keeps its secret.';
-  if (id === 'table') return ['Send it back to the kitchen.', 'One of the two. Nearly there.', 'You could run this kitchen.'][r.right?.length ?? 0];
+  if (id === 'table') return ['Send it back to the kitchen.', 'One of the two. The other one got away.', 'You could run this kitchen.'][r.right?.length ?? 0];
   const held = r.right?.length ?? 0;
   return held === view.parts ? 'All five in their place.' : `${held} of 5 in their place.`;
 }
@@ -250,14 +250,14 @@ function Where({ view, reply, busy, say, children }: Part) {
     return () => clearInterval(t);
   }, [reply]);
   // the same sum as the server's, which allows two seconds for the picture to arrive
-  const step = Math.min(4, Math.floor(Math.max(0, (now - born) / 1000 - 2) / 4) + view.tries);
+  const step = Math.min(4, Math.floor(Math.max(0, (now - born) / 1000 - 2) / 4));
   const won = !!reply?.points;
   return (
     <>
       <p className="ask">Which place in {view.country} is this?</p>
       <div className="misted">
         <img src={art(src!)} alt={won ? options![picked!] : `A painted place in ${view.country}, still partly in the mist`} data-step={won ? 5 : step} />
-        {!reply && <span className="worth">{50 - step * 10} points</span>}
+        {!reply && <span className="worth">{(50 - step * 10) / (view.tries + 1)} points</span>}
       </div>
       {reply ? (
         <>
@@ -282,7 +282,7 @@ function Where({ view, reply, busy, say, children }: Part) {
             ))}
           </div>
           <p role="status" className="hint">
-            {view.tries ? 'Not that one. One more try.' : 'The sooner you know, the more it’s worth.'}
+            {view.tries ? 'Not that one. One more try, for half the points.' : 'The sooner you know, the more it’s worth.'}
           </p>
         </div>
       )}

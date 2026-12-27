@@ -28,3 +28,9 @@ One row in `public.game_sets` is one set of one game for one country: `parts` (w
 - **Where in the World?:** five paintings per set, `public/art/expedition/<iso>-1.webp` to `-5.webp`, cut by `art/build_expedition.py` from `art/<iso>/`. The picture must show no text. Needs five painted places, so Egypt (two missing), Brazil and Mexico wait.
 - **Local Table:** a dish, one line about it, five things of which exactly two belong. The other three must be wrong in every household's version.
 - **Time Traveller:** five moments well apart in time, with dates nobody disputes.
+
+## Audits
+
+- **28 December 2026:** all 186 questions and 39 game sets read through. 2,960 missing but valid answers added; nine ingredients that some kitchens do use swapped out; seven questions that gave away an answer reworded; the first trial's two sets retired; no day in the schedule repeated until 18 January 2027.
+- Before a set goes live, check: is any wrong option right in somebody's kitchen, does the question say its own answer, is one thing listed twice under two names, and would a local's first ten answers all be accepted?
+

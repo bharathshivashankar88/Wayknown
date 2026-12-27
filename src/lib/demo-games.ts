@@ -50,14 +50,14 @@ export function answerSample(play: number, answer: number | number[]): GameReply
     points = km <= 40 ? 50 : km <= 90 ? 40 : km <= 160 ? 30 : km <= 260 ? 20 : km <= 450 ? 10 : 0;
     Object.assign(say, { km: Math.round(km), spot: points === 50 });
   } else if (v.game === 'where') {
-    if (answer === right) points = 50 - 10 * Math.min(4, Math.floor(Math.max(0, (Date.now() - v.opened) / 1000 - 2) / 4) + v.tries);
+    if (answer === right) points = (50 - 10 * Math.min(4, Math.floor(Math.max(0, (Date.now() - v.opened) / 1000 - 2) / 4))) / (v.tries + 1);
     else if (!v.tries) {
       Object.assign(v, { tries: 1, held: [answer] });
       return { again: true, game: out(v) };
     }
   } else if (v.game === 'table') {
     say.right = given.filter((i) => (right as number[]).includes(i));
-    points = say.right.length * 25;
+    points = [0, 10, 50][say.right.length];
   } else {
     const held = given.flatMap((p, i) => (p === (right as number[])[i] ? [i] : []));
     if (!v.tries && held.length < 5) {
