@@ -1,16 +1,19 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
-import { createPortal, flushSync } from 'react-dom';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { flushSync } from 'react-dom';
 
 import { MapGrid, StampRow } from '../components/Board';
 import { Route } from '../components/Route';
 import { Tomorrow, Trail } from '../components/Trail';
 import { Versus } from '../components/Versus';
-import { BrandLine, Button, ButtonLink, Page, TextLink } from '../components/ui';
-import { acceptDare, answerDaily, at, exploredBy, getPackResult, getPacks, getRankings, getTrail, openQuestion, overLimit, stampsInOrder, stampsOf, startDaily, startPack, type Daily, type Dare, type Pack, type Reply, type Run, type Trail as Walk } from '../lib/api';
+import { Button, ButtonLink, Page, TextLink } from '../components/ui';
+import { acceptDare, answerDaily, at, exploredBy, getPackResult, getPacks, getRankings, getTrail, makeDare, openQuestion, overLimit, stampsInOrder, stampsOf, startDaily, startPack, type Daily, type Dare, type Pack, type Reply, type Run, type Trail as Walk } from '../lib/api';
 import { Stars } from '../components/Stars';
-import { CLOTH, countryArt, LEVELS, type CountryArt } from '../lib/countries';
+import { countryArt, INKS, LEVELS, type CountryArt } from '../lib/countries';
+import { LINK } from '../lib/brand';
+import { dareLink, dareText, outOf } from '../lib/dare';
 import { flyTo } from '../lib/fly';
 import { useInstall } from '../lib/install';
+import { wonBy } from '../lib/perks';
 import { calm } from '../lib/seen';
 
 /** `dare`: a friend's score waiting to be met; `onMet` once this player has finished a game. */
@@ -88,28 +91,31 @@ export function Play({ daily, practice, onRun, dare, onMet }: Props) {
     // Focus inside the tap itself: phones only bring up the keyboard then, and the clock is about to start
     flushSync(() => setReply(null));
     input.current?.focus();
-    if (!run!.finished) void open(run!.id);
+    if (run!.finished) scrollTo(0, 0);
+    else void open(run!.id);
   }
 
   const art = countryArt(daily.country_iso)!;
 
   // A stamp just won is still in the player's hand: it joins the row on Continue
   const counts = stampsOf(run).map((n, i) => n - (settled && reply?.stamp === i + 1 ? 1 : 0));
-  const best = Math.max(0, ...(run?.questions.map((q) => q.stamp ?? 0) ?? []));
-  // How much height everything but the map needs, so the map takes what is left
-  const rest = finished ? '520px' : '466px';
+  if (finished) {
+    return (
+      <Page tab={daily.pack ? 'Passport' : 'Today'}>
+        <Finished daily={daily} run={run!} dare={practice ? null : dare} onMet={onMet} />
+        {!practice && <After />}
+      </Page>
+    );
+  }
   return (
-    <Page className={finished && best > 0 ? `on-flag ${art.bold ? 'bold' : ''}` : ''} right={!finished && <Route run={run} round={round} total={daily.questions} />}>
-      <div className={`screen ${finished ? '' : 'playing'}`} style={{ ['--rest' as string]: rest }}>
+    <Page right={<Route run={run} round={round} total={daily.questions} />}>
+      {/* --rest: how much height everything but the map needs, so the map takes what is left */}
+      <div className="screen playing" style={{ ['--rest' as string]: '466px' }}>
         <div>
-          <h1 className={`country-title font-serif text-[34px] leading-none font-bold ${finished ? 'sr-only' : ''}`}>{daily.country}</h1>
-          {finished && best > 0 ? (
-            <Won art={art} level={best} run={run!} />
-          ) : (
-            <div className="map-box">
-              <MapGrid art={art} explored={exploredBy(run)} next={words && !settled && !finished ? round : undefined} missed={reply?.status === 'missed' ? round : undefined} />
-            </div>
-          )}
+          <h1 className="country-title font-serif text-[34px] leading-none font-bold">{daily.country}</h1>
+          <div className="map-box">
+            <MapGrid art={art} explored={exploredBy(run)} next={words && !settled ? round : undefined} missed={reply?.status === 'missed' ? round : undefined} />
+          </div>
           <StampRow art={art} counts={counts} />
         </div>
 
@@ -124,8 +130,6 @@ export function Play({ daily, practice, onRun, dare, onMet }: Props) {
               <p className="mb-4 text-[18px]">That’s 30 games for fun today. More tomorrow.</p>
               <ButtonLink href="#/">Back to home</ButtonLink>
             </div>
-          ) : finished ? (
-            <Finished daily={daily} run={run!} dare={practice ? null : dare} onMet={onMet} />
           ) : settled ? (
             <Result reply={reply!} art={art}>
               <Button ref={next} onClick={carryOn}>
@@ -166,7 +170,6 @@ export function Play({ daily, practice, onRun, dare, onMet }: Props) {
           )}
         </div>
       </div>
-      {finished && !practice && <After />}
     </Page>
   );
 }
@@ -304,50 +307,34 @@ function Ceremony({ stamp, country, ink }: { stamp: CountryArt['stamps'][number]
   );
 }
 
-/** The end of a game: the rarest stamp of the day on the country's flag, with the map as a small print beside it. */
-function Won({ art, level, run }: { art: CountryArt; level: number; run: Run }) {
-  const stamp = art.stamps[level - 1];
-  const spot = useRef<HTMLDivElement>(null);
-  const [flag, setFlag] = useState<CSSProperties>();
-
-  // the flag fills the page, with its emblem right behind the stamp
-  useLayoutEffect(() => {
-    const place = () => {
-      const { left, top, width, height } = spot.current!.getBoundingClientRect();
-      const size = height * art.flagSize;
-      const y = top + scrollY + height / 2;
-      // it ends where the trail begins, and scrolls away with the stamp
-      const after = document.querySelector('.after')?.getBoundingClientRect().top;
-      const end = after === undefined ? Math.max(innerHeight, spot.current!.closest('.on-flag')!.getBoundingClientRect().bottom + scrollY) : after + scrollY;
-      setFlag({ height: end, backgroundPosition: `center, ${left + width / 2 - size / 2}px ${y - size / 2}px`, backgroundSize: `cover, ${size}px` });
-    };
-    place();
-    const seen = new ResizeObserver(place);
-    seen.observe(document.body);
-    seen.observe(spot.current!);
-    return () => seen.disconnect();
-  }, [art.flagSize]);
-
-  return (
-    <div className="won">
-      {createPortal(<div aria-hidden="true" className="flag" style={{ backgroundImage: `url(${CLOTH}), url(${art.flag})`, ...flag }} />, document.body)}
-      <div ref={spot} className="won-stamp">
-        <div className={`lands size-full ${level === 5 ? 'foil' : ''}`} style={{ ['--shape' as string]: `url(${stamp.src})` }}>
-          <img src={stamp.src} alt={`${LEVELS[level - 1].name} stamp: ${stamp.name}`} className="size-full" />
-        </div>
-      </div>
-      <div className="won-map arrives" role="img" aria-label={`Your map, ${run.score} of 5 found`}>
-        <MapGrid art={art} explored={exploredBy(run)} />
-      </div>
-    </div>
-  );
-}
-
 function Finished({ daily, run, dare, onMet }: { daily: Daily; run: Run; dare?: Dare | null; onMet: () => void }) {
   const [place, setPlace] = useState('');
   const [next, setNext] = useState<Pack | null>(null);
   const [crest, setCrest] = useState('');
   const [met, setMet] = useState<Dare | null>(null);
+  const [note, setNote] = useState('');
+  const art = countryArt(daily.country_iso)!;
+
+  // ready before it is needed: phones only open their share menu straight from a tap
+  const [link, setLink] = useState(LINK);
+  useEffect(() => {
+    if (run.practice) return;
+    makeDare(run.id)
+      .then((code) => setLink(dareLink(code)))
+      .catch(() => {});
+  }, [run.id, run.practice]);
+  async function challenge() {
+    const text = dareText(daily, run, link);
+    try {
+      if (matchMedia('(pointer: coarse)').matches && navigator.share) await navigator.share({ text });
+      else {
+        await navigator.clipboard.writeText(text);
+        setNote('Challenge copied. Paste it in any chat.');
+      }
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') setNote(link);
+    }
+  }
 
   // the friend whose link brought them here: from now on each sees the other on the Friends board
   useEffect(() => {
@@ -379,34 +366,86 @@ function Finished({ daily, run, dare, onMet }: { daily: Daily; run: Run; dare?: 
   }, [run.practice, daily.pack, daily.country_iso, daily.country]);
 
   const same = met && met.open && met.country_iso === daily.country_iso && met.pack === !!daily.pack;
+  const perk = run.practice ? undefined : wonBy(run, daily.country_iso);
   return (
-    <div className="flex flex-col gap-3 text-center">
-      <div>
-        {!met && <BrandLine />}
-        <h2 className="font-serif text-[36px] leading-tight font-bold">{daily.country} explored</h2>
-        <p className="mt-1 text-[19px] font-semibold">
-          {run.score} of {daily.questions} right, {run.points} points
-        </p>
-        <p className="min-h-7 text-[17px] text-navy-soft" aria-live="polite">
-          {run.practice ? 'Games for fun don’t count towards your passport.' : place}
-        </p>
+    <div className="complete">
+      <div className="complete-top">
+        <p className="ruled text-[17px]">{run.practice ? 'Just for fun' : 'Journey complete'}</p>
+        <h1 className="font-serif text-[clamp(33px,9.6vw,58px)] leading-[1.06] font-bold text-balance">{run.score ? `${daily.country}, discovered.` : `${daily.country} keeps its secrets.`}</h1>
       </div>
-      {same && <Versus dare={met} points={run.points} stamps={stampsInOrder(run)} crest={crest} />}
-      {met && !same && <p className="text-[17px] font-semibold text-teal">You and {met.name} are now travel companions.</p>}
-      {run.practice ? (
-        <ButtonLink href="#/">Back to home</ButtonLink>
-      ) : (
-        <>
-          <ButtonLink href={at(daily, 'share')}>{same ? 'Dare them back' : 'Dare a friend'}</ButtonLink>
-          <ButtonLink href={next ? `#/c/${next.country_iso}` : '#/ranking/world'} outline>
-            {next ? `Next stop: ${next.country}` : 'See the World ranking'}
-          </ButtonLink>
-          <div className="flex justify-center gap-8">
-            <TextLink href={met ? '#/ranking/friends' : daily.pack ? '#/ranking/world' : '#/ranking'}>{met ? 'Friends board' : 'Ranking'}</TextLink>
-            <TextLink href="#/">Back to home</TextLink>
+      <div className="complete-map">
+        <div className="perforated">
+          <MapGrid art={art} explored={exploredBy(run)} />
+        </div>
+      </div>
+      <div className="complete-side">
+        <section aria-label="Your score" className="score">
+          <p className="score-points">
+            <strong>{run.points}</strong>
+            <span>/ {outOf(daily)} points</span>
+          </p>
+          <div className="score-words">
+            <p className="text-[19px] leading-tight font-bold">
+              {run.score} of {daily.questions} right
+            </p>
+            <p className="min-h-6 text-[16px] leading-snug text-navy-soft" aria-live="polite">
+              {run.practice ? 'This one doesn’t count towards your passport.' : place}
+            </p>
           </div>
-        </>
-      )}
+          <ol className="score-stamps">
+            {run.questions.map((q, i) => (
+              <li key={q.round} style={{ animationDelay: `${250 + i * 130}ms`, ['--ink' as string]: q.stamp ? INKS[q.stamp - 1] : undefined }} className={q.stamp ? 'lands' : 'none'}>
+                {q.stamp ? (
+                  <>
+                    <div className="perforated">
+                      <img src={art.stamps[q.stamp - 1].scene} alt="" />
+                      <p>
+                        <Stars level={q.stamp} />
+                        <span>
+                          {q.points}
+                          <span className="sr-only"> points</span>
+                        </span>
+                      </p>
+                    </div>
+                    <b>{LEVELS[q.stamp - 1].name}</b>
+                  </>
+                ) : (
+                  <span>Missed</span>
+                )}
+              </li>
+            ))}
+          </ol>
+        </section>
+        {same && <Versus dare={met} points={run.points} stamps={stampsInOrder(run)} crest={crest} />}
+        {met && !same && <p className="text-center text-[17px] font-semibold text-teal">You and {met.name} are now travel companions.</p>}
+        {perk && (
+          <a href={`#/perks/${perk.id}`} className="won-perk">
+            <img src={perk.art} alt="" />
+            <span>
+              <span className="block font-serif text-[16px] italic">New perk, as an example</span>
+              <span className="block font-serif text-[21px] leading-tight font-bold">{perk.title}</span>
+              <span className="block text-[16px] font-bold text-red-deep underline underline-offset-4">See the offer</span>
+            </span>
+          </a>
+        )}
+        {run.practice ? (
+          <ButtonLink href="#/">Back to home</ButtonLink>
+        ) : (
+          <>
+            <ButtonLink href={at(daily, 'share')}>Share my postcard</ButtonLink>
+            <Button outline onClick={challenge}>
+              {same ? 'Challenge them back' : 'Challenge a friend'}
+            </Button>
+            <p role="status" className="text-center text-[16px] font-semibold text-teal empty:hidden">
+              {note}
+            </p>
+            <div className="flex flex-wrap justify-center gap-x-7">
+              <TextLink href={next ? `#/c/${next.country_iso}` : '#/passport'}>{next ? `Next stop: ${next.country}` : 'See your passport'}</TextLink>
+              <TextLink href={met ? '#/ranking/friends' : daily.pack ? '#/ranking/world' : '#/ranking'}>{met ? 'Friends board' : 'Ranking'}</TextLink>
+            </div>
+          </>
+        )}
+      </div>
     </div>
   );
 }
@@ -426,7 +465,7 @@ function After() {
           <Trail walk={walk} />
           <Tomorrow walk={walk} />
           {walk.days > 1 && !walk.saved && (
-            <TextLink href="#/profile" className="justify-self-center">
+            <TextLink href="#/profile/settings" className="justify-self-center">
               Save your trail, so it’s safe if you change phones
             </TextLink>
           )}

@@ -1,10 +1,10 @@
 import { lazy, Suspense, useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 
 import { Button, ButtonLink, Page } from './components/ui';
-import { getDaily, getPack, getPassport, type Daily, type PassportCountry, type Run } from './lib/api';
-import { ACCOUNTS } from './lib/brand';
+import { getAccount, getDaily, getPack, getPassport, type Daily, type PassportCountry, type Run } from './lib/api';
 import { countryArt } from './lib/countries';
 import { useDare } from './lib/dare';
+import { PERKS } from './lib/perks';
 import { Dared } from './screens/Dared';
 import { Home } from './screens/Home';
 import { Play } from './screens/Play';
@@ -13,10 +13,14 @@ import { Today } from './screens/Today';
 
 // fetched when first opened, so the first page arrives sooner
 const Passport = lazy(() => import('./screens/Passport').then((m) => ({ default: m.Passport })));
+const PerkPage = lazy(() => import('./screens/PerkPage').then((m) => ({ default: m.PerkPage })));
 const Profile = lazy(() => import('./screens/Profile').then((m) => ({ default: m.Profile })));
+const EditIdentity = lazy(() => import('./screens/Profile').then((m) => ({ default: m.EditIdentity })));
+const Settings = lazy(() => import('./screens/Settings').then((m) => ({ default: m.Settings })));
+const TravellerPage = lazy(() => import('./screens/TravellerPage').then((m) => ({ default: m.TravellerPage })));
 const Share = lazy(() => import('./screens/Share').then((m) => ({ default: m.Share })));
 
-/** Hash routes keep every screen working on static hosting: #/, #/today, #/play, #/play/again, #/ranking, #/ranking/week, #/ranking/world, #/ranking/friends, #/d/code (a friend's dare), #/passport, #/passport/been, #/profile, #/share, #/share/stamp, #/share/last; #/c/IN(/play, /share, /share/stamp) for an open country */
+/** Hash routes keep every screen working on static hosting: #/, #/today, #/play, #/play/again, #/ranking, #/ranking/week, #/ranking/world, #/ranking/friends, #/d/code (a friend's dare), #/passport, #/passport/been, #/passport/perks and #/perks/id (sample version only), #/profile(/edit, /settings), #/t/code (another traveller), #/share, #/share/stamp, #/share/last; #/c/IN(/play, /share, /share/stamp) for an open country */
 const subscribe = (cb: () => void) => {
   window.addEventListener('hashchange', cb);
   return () => window.removeEventListener('hashchange', cb);
@@ -40,6 +44,7 @@ function Screens() {
   useEffect(() => {
     getDaily().then(setDaily).catch(() => setFailed(true));
     getPassport().then(setPassport).catch(() => {});
+    getAccount().catch(() => {}); // for the animal in the corner of every page
   }, []);
 
   useEffect(() => {
@@ -72,7 +77,10 @@ function Screens() {
     if (run.finished) getPassport().then(setPassport).catch(() => {});
   }, []);
 
-  if (ACCOUNTS && route.startsWith('/profile')) return <Profile />;
+  if (route.startsWith('/profile/settings')) return <Settings />;
+  if (route.startsWith('/profile/edit')) return <EditIdentity />;
+  if (route.startsWith('/profile')) return <Profile passport={passport} />;
+  if (route.startsWith('/t/')) return <TravellerPage key={route} code={route.slice(3)} daily={daily} />;
   if (failed || (daily && !countryArt(daily.country_iso))) {
     return (
       <Page>
@@ -112,7 +120,9 @@ function Screens() {
     );
   }
 
-  if (route.startsWith('/passport')) return <Passport passport={passport} been={route.endsWith('/been')} />;
+  const perk = route.startsWith('/perks/') && PERKS.find((p) => p.id === route.slice(7));
+  if (perk) return <PerkPage key={perk.id} perk={perk} passport={passport} />;
+  if (route.startsWith('/passport')) return <Passport passport={passport} been={route.endsWith('/been')} perks={PERKS.length > 0 && route.endsWith('/perks')} />;
   if (route.startsWith('/ranking')) {
     const board = route.endsWith('/friends') ? 'friends' : route.endsWith('/world') ? 'world' : route.endsWith('/week') ? 'week' : 'today';
     return <Ranking key={board} board={board} country={daily.country} iso={daily.country_iso} finished={!!daily.run?.finished} />;

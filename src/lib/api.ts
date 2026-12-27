@@ -1,4 +1,5 @@
 import { DEMO } from './brand';
+import { rememberCrest } from './identity';
 
 /** Server calls. The server owns the questions, the clock, the matching, the points and the stamps. */
 export type Question = {
@@ -43,10 +44,19 @@ export type Person = {
   /** only if they chose to show it */
   photo: string | null;
   days: number;
-  visited: number;
+  /** countries really visited; empty unless they chose to show it */
+  visited: number | null;
+  /** leads to their page, #/t/code */
+  code: string;
   /** only friends get this */
   instagram?: string | null;
 };
+/** What someone has done in the game. `stamps` counts each stamp once, `sets` the countries with all five. */
+export type Stats = { points: number; explored: number; stamps: number; legendary: number; sets: number; collection: { country_iso: string; levels: number[] }[] };
+/** asked: I asked them. asks: they asked me. */
+export type Bond = 'me' | 'friend' | 'asked' | 'asks' | 'none';
+export type Traveller = Person & { bond: Bond; stats: Stats; mine: Stats; my_crest: string };
+export type Circle = { friends: Person[]; asks: Person[]; challenges: Dare[] };
 export type RankRow = Person & { rank: number; points: number; countries: number; me?: boolean };
 export type Rankings = { players: number; name: string; crest: string; /** the player's own name, not an animal's */ chosen: boolean; beat_pct: number | null; me: RankRow | null; top: RankRow[] };
 
@@ -70,12 +80,15 @@ export type DayResult = {
 };
 
 /** A friend's finished game, seen through their link. `open`: the same questions can still be played. */
-export type Dare = Person & { code: string; country_iso: string; country: string; pack: boolean; points: number; score: number; mine: boolean; open: boolean; stamps: number[] };
+export type Dare = Omit<Person, 'code'> & { /** of the dare, not the traveller */ code: string; country_iso: string; country: string; pack: boolean; points: number; score: number; mine: boolean; open: boolean; stamps: number[] };
 /** Days played in a row, where a single missed day doesn't count against the player. `week` ends with today. */
 export type Trail = { days: number; best: number; week: boolean[]; saved: boolean; companions: number; tomorrow: { country_iso: string; country: string; theme: string | null } | null };
 
 /** The player's own profile. `shared`: the preview player everyone uses until real accounts are on. */
 export type Account = {
+  code: string;
+  stats: Stats;
+  show_travels: boolean;
   name: string;
   crest: string;
   chosen: boolean;
@@ -133,14 +146,28 @@ export const getTrail = () => rpc<Trail>('trail');
 export const makeDare = (run: number) => rpc<string>('dare', { p_run: run });
 export const getDare = (code: string) => rpc<Dare | null>('dare_view', { p_code: code });
 export const acceptDare = (code: string) => rpc<boolean>('accept_dare', { p_code: code });
-/** Another animal. The name follows it, unless the player chose one. */
-export const newName = () => rpc<string>('new_name');
-/** An empty name goes back to the animal's. Returns what was kept. */
-export const setName = (name: string) => rpc<string>('set_name', { p_name: name });
 export const setPhoto = (on: boolean) => rpc<boolean>('set_photo', { p_on: on });
 /** The server won't keep that name or username */
 export const refused = (e: unknown) => (e as { code?: string })?.code === '22023';
-export const getAccount = () => rpc<Account>('account');
+export const getAccount = () =>
+  rpc<Account>('account').then((a) => {
+    rememberCrest(a.crest);
+    return a;
+  });
+export const getTraveller = (code: string) => rpc<Traveller | null>('traveller', { p_code: code });
+export const getCircle = () => rpc<Circle>('circle');
+/** Asks, or says yes to someone who asked. Returns how things stand now. */
+export const askFriend = (code: string) => rpc<Bond>('ask_friend', { p_code: code });
+/** Says no, takes back a request, or ends a friendship. */
+export const leaveFriend = (code: string) => rpc<Bond>('leave_friend', { p_code: code });
+export const challengeFriend = (run: number, code: string) => rpc<boolean>('challenge', { p_run: run, p_code: code });
+/** An animal with a word before it, or with a name of one's own. */
+export const setIdentity = (crest: string, word: string | null, own: string | null) =>
+  rpc<string>('set_identity', { p_crest: crest, p_word: word, p_own: own }).then((name) => {
+    rememberCrest(crest);
+    return name;
+  });
+export const setTravels = (on: boolean) => rpc<boolean>('set_travels', { p_on: on });
 export const setHome = (iso: string | null) => rpc<null>('set_home', { p_iso: iso });
 /** An empty name removes it. Returns what was kept. */
 export const setInstagram = (name: string) => rpc<string | null>('set_instagram', { p_name: name });

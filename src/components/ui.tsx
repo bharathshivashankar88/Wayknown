@@ -1,6 +1,7 @@
 import type { AnchorHTMLAttributes, ComponentProps, ReactNode } from 'react';
 
-import { ACCOUNTS, BRAND, DEMO, LINK, PROMISE } from '../lib/brand';
+import { BRAND, DEMO, LINK } from '../lib/brand';
+import { ANIMALS, useCrest } from '../lib/identity';
 
 const SHAPE = 'flex min-h-14 w-full items-center justify-center rounded-[18px] px-6 text-[22px] font-bold transition-[transform,background-color] duration-150 active:scale-[0.98]';
 const MAIN = `${SHAPE} bg-red font-serif text-page hover:bg-red-deep disabled:opacity-60`;
@@ -24,8 +25,6 @@ export const Logo = () => (
   </a>
 );
 
-/** The brand's promise, above a country's name */
-export const BrandLine = () => <p className="mb-1 font-serif text-[clamp(14.5px,4.4vw,18px)] leading-snug text-teal italic min-[860px]:text-[21px]">{PROMISE}</p>;
 
 /** A title between two short lines, as on an old postcard */
 export const Rule = ({ children, as: Tag = 'p', className = '' }: { children: ReactNode; as?: 'p' | 'h1'; className?: string }) => (
@@ -80,6 +79,7 @@ const TABS: { href: string; name: Tab; icon: ReactNode }[] = [
 
 /** Header, content and, away from the game, the three tabs */
 export function Page({ tab, children, right, className = '' }: { tab?: Tab; children: ReactNode; right?: ReactNode; className?: string }) {
+  const crest = useCrest();
   return (
     <div className={`mx-auto flex min-h-dvh w-full max-w-[460px] flex-col px-5 min-[860px]:max-w-[1240px] min-[860px]:px-10 ${className}`}>
       <header className="flex h-[clamp(52px,8dvh,72px)] shrink-0 items-center justify-between">
@@ -92,8 +92,8 @@ export function Page({ tab, children, right, className = '' }: { tab?: Tab; chil
         <div className="flex items-center gap-3.5">
           {right}
           {tab && (
-            <a href={ACCOUNTS ? '#/profile' : '#/passport'} aria-label={ACCOUNTS ? 'Your profile' : 'Your passport'} className="grid size-11 place-items-center rounded-full border-2 border-navy hover:bg-navy/5">
-              <PersonIcon />
+            <a href="#/profile" aria-label="Your profile" aria-current={tab === 'Profile' ? 'page' : undefined} className={`grid size-12 place-items-center rounded-full ${crest ? '' : 'border-2 border-navy'} hover:bg-navy/5 aria-[current]:ring-2 aria-[current]:ring-red`}>
+              {crest ? <Emblem crest={crest} className="size-12" /> : <PersonIcon />}
             </a>
           )}
         </div>
@@ -149,11 +149,10 @@ const Flourish = () => (
   </svg>
 );
 
-const ANIMALS = 'albatross camel condor crane dolphin falcon fox gecko heron ibex kingfisher koala lynx otter panda pelican puffin quokka swallow tern tiger toucan turtle whale'.split(' ');
 /** Every traveller's animal, engraved. A name without a known animal carries a compass. */
 export const emblemOf = (crest: string) => {
   const animal = crest.toLowerCase();
-  return `${import.meta.env.BASE_URL}art/emblems/${ANIMALS.includes(animal) ? animal : 'compass'}.webp`;
+  return `${import.meta.env.BASE_URL}art/emblems/${ANIMALS.some((a) => a.toLowerCase() === animal) ? animal : 'compass'}.webp`;
 };
 export const Emblem = ({ crest, className = '' }: { crest: string; className?: string }) => <img src={emblemOf(crest)} alt="" width="240" height="240" className={`emblem ${className}`} />;
 
@@ -162,4 +161,14 @@ export const ClockIcon = () => (
     <circle cx="12" cy="12" r="9.5" />
     <path d="M12 6.500V12l3.500 2.500" />
   </svg>
+);
+
+/** The way back to the page above */
+export const Back = ({ href, children }: { href: string; children: string }) => (
+  <a href={href} className="inline-flex min-h-11 items-center gap-2 self-start text-[16px] font-semibold text-teal underline-offset-4 hover:underline">
+    <svg viewBox="0 0 24 24" className="w-5" fill="none" stroke="currentColor" strokeWidth="2.200" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M20 12H4.500M11 5l-7 7 7 7" />
+    </svg>
+    {children}
+  </a>
 );

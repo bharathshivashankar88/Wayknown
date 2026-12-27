@@ -6,7 +6,7 @@ import { HowToPlay, Title } from '../components/HowToPlay';
 import { Tomorrow, Trail } from '../components/Trail';
 import { Face } from '../components/Traveller';
 import { ButtonLink, Page } from '../components/ui';
-import { getDayResult, getPacks, getTrail, type Daily, type Dare, type DayResult, type Pack, type PassportCountry, type Trail as Walk } from '../lib/api';
+import { getCircle, getDayResult, getPacks, getTrail, type Circle, type Daily, type Dare, type DayResult, type Pack, type PassportCountry, type Trail as Walk } from '../lib/api';
 import { countryArt, playable } from '../lib/countries';
 import { describe, isNew } from '../lib/result';
 import { calm, useSeen } from '../lib/seen';
@@ -29,10 +29,12 @@ export function Home({ daily, passport, dare }: { daily: Daily; passport: Passpo
   const [last, setLast] = useState<DayResult | null>(null);
   const [packs, setPacks] = useState<Pack[]>([]);
   const [walk, setWalk] = useState<Walk | null>(null);
+  const [circle, setCircle] = useState<Circle | null>(null);
   const [known] = useState(hasPlayed);
   const help = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     getTrail().then(setWalk).catch(() => {});
+    getCircle().then(setCircle).catch(() => {});
     getPacks()
       .then((all) => setPacks(all.filter((p) => countryArt(p.country_iso))))
       .catch(() => {});
@@ -77,6 +79,29 @@ export function Home({ daily, passport, dare }: { daily: Daily; passport: Passpo
             <span className="block text-[16px]">
               {dare.points} points in {dare.country}
             </span>
+          </span>
+        </a>
+      )}
+      {circle?.challenges
+        .filter((c) => c.code !== dare?.code)
+        .slice(0, 3)
+        .map((c) => (
+          <a key={c.code} href={`#/d/${c.code}`} className="waiting">
+            <Face who={c} className="w-14 shrink-0" />
+            <span>
+              <span className="block font-serif text-[20px] leading-tight font-bold">{c.name} challenges you</span>
+              <span className="block text-[16px]">
+                {c.points} points in {c.country}
+              </span>
+            </span>
+          </a>
+        ))}
+      {!!circle?.asks.length && (
+        <a href="#/profile" className="waiting">
+          <Face who={circle.asks[0]} className="w-14 shrink-0" />
+          <span>
+            <span className="block font-serif text-[20px] leading-tight font-bold">{circle.asks[0].name}</span>
+            <span className="block text-[16px]">{circle.asks.length > 1 ? `and ${circle.asks.length - 1} more want to be friends` : 'wants to be friends'}</span>
           </span>
         </a>
       )}

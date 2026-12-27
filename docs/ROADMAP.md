@@ -8,4 +8,7 @@
 6. **Streaks**, gently.
 7. **Share your "been there" map.**
 
-Later: place stamps by QR at partner locations, Ask an Insider, country clubs.
+8. **Travel clubs**: private boards for a family, a team or a class, with a name, an emblem and a weekly ranking. Members compare scores and stamps, never answers (the owner's rule: no answers are shown).
+9. **Perks**: see `PERKS.md`. Screens are in the sample version; a pilot with independent Indian businesses comes once players return.
+
+Later: stamp exchange, place stamps by QR at partner locations, Ask an Insider, country clubs.

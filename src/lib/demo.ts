@@ -2,14 +2,14 @@
  * The demo, at ?demo: the whole app filled with made-up players, for showing roamly to people.
  * It never talks to the server, nothing here reaches the real ranking, and every page says "Sample data".
  */
-import type { Account, Daily, Dare, Pack, DayResult, Person, PassportCountry, Question, RankBoard, RankRow, Rankings, Reply, Run, Trail } from './api';
+import type { Account, Daily, Dare, Pack, DayResult, Person, PassportCountry, Question, Bond, Circle, RankBoard, RankRow, Rankings, Reply, Run, Stats, Trail, Traveller } from './api';
 
 /** Made-up people. The others still travel under their animal's name. */
 const PEOPLE: Record<string, [name: string, home: string]> = { Kingfisher: ['Ananya', 'IN'], Heron: ['Mateo', 'BR'], Camel: ['Layla', 'EG'], Otter: ['Freya', 'NO'], Turtle: ['Kenji', 'JP'], Crane: ['Chloé', 'FR'], Fox: ['Tomás', 'MX'] };
 const person = (called: string, days: number, visited: number): Person => {
   const crest = called.split(' ')[1];
   const real = PEOPLE[crest];
-  return { name: real?.[0] ?? called.replace(/ \d+$/, ''), crest, home: real?.[1] ?? null, google: !!real, photo: null, days, visited };
+  return { name: real?.[0] ?? called.replace(/ \d+$/, ''), crest, home: real?.[1] ?? null, google: !!real, photo: null, days, visited: visited % 2 ? visited : null, code: crest.toLowerCase() };
 };
 const PLAYERS = 1248;
 const QUESTIONS = ['Name something you would pack for Japan.', 'Name a sound you might hear in Tokyo.', 'Name something worth waking up early for in Japan.', 'Name a gift you would take to a friend in Japan.', 'Name something you would photograph in Japan.'];
@@ -38,6 +38,14 @@ let games = 0;
 let opened = 0;
 let visited = ['IN', 'JP', 'LK', 'NP', 'TH', 'VN', 'SG', 'ID', 'AE', 'TR', 'EG', 'KE', 'IT', 'FR', 'ES', 'PT', 'GB', 'IS', 'US', 'MX', 'PE', 'BR', 'AU', 'NZ'];
 
+let showTravels = false;
+const bonds: Record<string, Bond> = { heron: 'friend', camel: 'friend', turtle: 'friend', ibex: 'friend', gecko: 'friend', otter: 'asks' };
+const myStats = (): Stats => {
+  const won = Object.entries(trips).filter(([, t]) => t.finished).map(([iso, t]) => ({ country_iso: iso, levels: [1, 2, 3, 4, 5].filter((l) => t.questions.some((q) => q.stamp === l)) }));
+  const collection = [{ country_iso: 'JP', levels: [1, 2, 3, 4, 5] }, ...won];
+  return { points: 210 + Object.values(trips).reduce((a, t) => a + (t.finished ? t.points : 0), 0), explored: collection.length, stamps: collection.reduce((a, c) => a + c.levels.length, 0), legendary: 5, sets: collection.filter((c) => c.levels.length === 5).length, collection };
+};
+
 const fresh = (practice: boolean): Run => ({
   id: ++games,
   practice,
@@ -57,7 +65,7 @@ function board(which: RankBoard): Rankings {
   const rows: RankRow[] = BOARDS[which].map(([n, p, c, v]) => ({ ...person(n, 3 + (p % 41), v), rank: 0, points: p, countries: c }));
   let me: RankRow | null = null;
   if (points !== undefined) {
-    me = { rank: 0, name, crest, home, google: true, photo: null, days: 34, instagram, points, countries: which === 'world' ? 1 + Object.values(trips).filter((r) => r.finished).length : 1, visited: visited.length, me: true };
+    me = { code: 'me', rank: 0, name, crest, home, google: true, photo: null, days: 34, instagram, points, countries: which === 'world' ? 1 + Object.values(trips).filter((r) => r.finished).length : 1, visited: visited.length, me: true };
     rows.push(me);
   }
   rows.sort((a, b) => b.points - a.points || Number(!!b.me) - Number(!!a.me));
@@ -134,7 +142,7 @@ export function answer(fn: string, args: Record<string, unknown> = {}): unknown 
     case 'dare':
       return 'sample';
     case 'dare_view':
-      return { code: 'sample', ...person('Quiet Heron 57', 12, 18), instagram: null, country_iso: 'JP', country: 'Japan', pack: false, points: 200, score: 5, mine: false, open: true, stamps: [3, 4, 5, 3, 5] } satisfies Dare;
+      return { ...person('Quiet Heron 57', 12, 18), code: 'sample', instagram: null, country_iso: 'JP', country: 'Japan', pack: false, points: 200, score: 5, mine: false, open: true, stamps: [3, 4, 5, 3, 5] } satisfies Dare;
     case 'accept_dare':
       return true;
     case 'rankings':
@@ -145,11 +153,33 @@ export function answer(fn: string, args: Record<string, unknown> = {}): unknown 
       crest = ['Falcon', 'Quokka', 'Heron', 'Lynx', 'Puffin'][++games % 5];
       if (!chosen) name = `Amber ${crest}`;
       return name;
-    case 'set_name':
-      chosen = !!args.p_name;
-      return (name = (args.p_name as string) || `Amber ${crest}`);
+    case 'set_identity':
+      crest = String(args.p_crest);
+      chosen = !!args.p_own;
+      return (name = (args.p_own as string) || `${args.p_word} ${crest}`);
+    case 'set_travels':
+      return (showTravels = !!args.p_on);
+    case 'traveller': {
+      const code = String(args.p_code);
+      const row = BOARDS.world.concat(BOARDS.today, BOARDS.friends).find(([n]) => n.split(' ')[1].toLowerCase() === code);
+      if (!row) return null;
+      const [n, points, countries, v] = row;
+      const collection = ['JP', 'IN', 'EG', 'IT', 'BR', 'MX'].slice(0, countries).map((iso, i) => ({ country_iso: iso, levels: [1, 2, 3, 4, 5].filter((l) => (l * 3 + i + n.length) % 4 || l === 1) }));
+      const stamps = collection.reduce((a, c) => a + c.levels.length, 0);
+      return { ...person(n, 3 + (points % 41), v), bond: bonds[code] ?? 'none', stats: { points, explored: countries, stamps, legendary: collection.filter((c) => c.levels.includes(5)).length, sets: 0, collection }, mine: myStats(), my_crest: crest } satisfies Traveller;
+    }
+    case 'circle': {
+      const named = (bond: Bond) => Object.keys(bonds).filter((c) => bonds[c] === bond).map((c) => person(`Sunny ${c[0].toUpperCase()}${c.slice(1)}`, 12, 9));
+      return { friends: named('friend'), asks: named('asks'), challenges: [] } satisfies Circle;
+    }
+    case 'ask_friend':
+      return (bonds[String(args.p_code)] = bonds[String(args.p_code)] === 'asks' ? 'friend' : 'asked');
+    case 'leave_friend':
+      return (bonds[String(args.p_code)] = 'none');
+    case 'challenge':
+      return bonds[String(args.p_code)] === 'friend';
     case 'account':
-      return { name, crest, chosen, first_name: null, google: true, photo: null, show_photo: false, home, instagram, since: day(143), saved: true, shared: false, email: 'traveller@example.com', days: 34, stamps: 119, visited: visited.length } satisfies Account;
+      return { code: 'me', stats: myStats(), show_travels: showTravels, name, crest, chosen, first_name: null, google: true, photo: null, show_photo: false, home, instagram, since: day(143), saved: true, shared: false, email: 'traveller@example.com', days: 34, stamps: 119, visited: visited.length } satisfies Account;
     case 'set_home':
       home = (args.p_iso as string | null) ?? null;
       return null;

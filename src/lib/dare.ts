@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import { getDare, type Dare } from './api';
-import { DEMO, LINK } from './brand';
+import { getDare, stampsInOrder, type Daily, type Dare, type Run } from './api';
+import { BRAND, DEMO, LINK } from './brand';
+import { LEVELS } from './countries';
 
 /** A dare's link, #/d/code, brings a friend to the same questions. It waits on their device until they have played. */
 const KEY = DEMO ? 'roamly-demo:dare' : 'roamly:dare';
@@ -59,3 +60,21 @@ export function useDare(route: string) {
 const SQUARES = ['⬛', '⬜', '🟩', '🟦', '🟪', '🟨'];
 export const squares = (stamps: (number | null)[]) => stamps.map((s) => SQUARES[s ?? 0]).join('');
 export const flagEmoji = (iso: string) => String.fromCodePoint(...[...iso].map((c) => 0x1f1a5 + c.charCodeAt(0)));
+/** What a game is out of: 50 a question. */
+export const outOf = (daily: Daily) => daily.questions * 50;
+/** The message a friend gets. It shows how rare the answers were, and never what they were. */
+export function dareText(daily: Daily, run: Run, link: string) {
+  const stamps = stampsInOrder(run);
+  const rare = [5, 4, 3].flatMap((n) => {
+    const count = stamps.filter((s) => s === n).length;
+    return count ? [`${count} ${LEVELS[n - 1].name}`] : [];
+  });
+  return [
+    `${DEMO ? 'Sample: ' : ''}${BRAND}. ${daily.country} ${flagEmoji(daily.country_iso)}`,
+    `${run.points} / ${outOf(daily)} points`,
+    squares(stamps),
+    ...(rare.length ? [`🏅 ${rare.join(', ')}`] : []),
+    `Think you know ${daily.country} better than me?`,
+    link,
+  ].join('\n');
+}

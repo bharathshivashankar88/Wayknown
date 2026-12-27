@@ -5,7 +5,7 @@ import { Page } from '../components/ui';
 import { at, exploredBy, getDayResult, getPackResult, makeDare, stampsInOrder, stampsOf, type Daily, type DayResult } from '../lib/api';
 import { BRAND, DEMO, LINK } from '../lib/brand';
 import { countryArt, INKS, LEVELS } from '../lib/countries';
-import { dareLink, flagEmoji, squares } from '../lib/dare';
+import { dareLink, dareText } from '../lib/dare';
 import { drawPostcard, drawStamp } from '../lib/postcard';
 import { describe, markSeen } from '../lib/result';
 
@@ -59,7 +59,7 @@ export function Share({ daily, view }: { daily: Daily; view: ShareView }) {
   // short enough for any chat, and it gives no answers away
   const text =
     view !== 'last' && run
-      ? `${DEMO ? 'Sample: ' : ''}${BRAND} ${flagEmoji(iso)} ${daily.country}, ${run.points} points\n${squares(stampsInOrder(run))}\nCan you beat me? ${link}`
+      ? dareText(daily, run, link)
       : `${line} ${link}`;
 
   async function share() {
@@ -113,7 +113,7 @@ export function Share({ daily, view }: { daily: Daily; view: ShareView }) {
             </p>
           )}
           {view === 'postcard' && result && !result.chosen && (
-            <a href="#/profile" className="-my-1 flex min-h-11 items-center justify-center text-[16px] font-semibold underline underline-offset-4">
+            <a href="#/profile/edit" className="-my-1 flex min-h-11 items-center justify-center text-[16px] font-semibold underline underline-offset-4">
               Friends will see “{result.name}”. Use your own name
             </a>
           )}

@@ -182,110 +182,9 @@
   }
 }
 
-/* The end of a game: the stamp on the country's flag, the map a small print beside it */
-.flag {
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: -1;
-  background-color: #fffdfa;
-  background-repeat: no-repeat;
-  background-blend-mode: multiply;
-  animation: arrives 0.6s ease-out;
-}
-body:has(.flag, .wrapping) {
+body:has(.wrapping) {
   background: none;
 }
-.won {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  padding-block: 4px 10px;
-}
-.won-stamp {
-  height: clamp(210px, calc(100dvh - 519px), 660px);
-  aspect-ratio: 560 / 1130;
-  flex-shrink: 0;
-  rotate: -2.5deg;
-  filter: drop-shadow(0 12px 18px rgb(60 8 8 / 0.42));
-}
-.won-map {
-  position: absolute;
-  bottom: 14px;
-  right: 2px;
-  width: clamp(58px, 9dvh, 96px);
-  padding: 4px;
-  rotate: 4deg;
-  background: #fffdfa;
-  box-shadow: 0 4px 12px rgb(60 8 8 / 0.28);
-}
-.won-map .map-grid {
-  width: 100%;
-  gap: 1px;
-}
-.on-flag .desk-card {
-  min-height: 0;
-  border: 0;
-  outline: 0;
-  background: none;
-  box-shadow: none;
-}
-@media (min-width: 860px) {
-  .won-stamp {
-    height: clamp(340px, calc(100dvh - 230px), 780px);
-  }
-  .won-map {
-    right: auto;
-    left: calc(50% + 27dvh);
-  }
-}
-
-/* Flags with strong colours: words sit on paper */
-.on-flag.bold > header {
-  margin-inline: calc(50% - 50vw);
-  padding-inline: calc(50vw - 50% + 0px);
-  background: #fffdfa;
-}
-.on-flag.bold .desk-card {
-  padding: 16px 16px 6px;
-  border-radius: 14px;
-  background: #fffdfa;
-  box-shadow: 0 8px 26px rgb(20 12 4 / 0.3);
-}
-.on-flag.bold .stamp-row {
-  padding: 5px 8px;
-  border-radius: 8px;
-  background: #fffdfa;
-}
-@media (min-width: 860px) {
-  .on-flag.bold .desk-card {
-    padding: 36px 36px 20px;
-  }
-}
-
-/* A light passes over the gold of a Legendary stamp */
-.foil {
-  position: relative;
-}
-.foil::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(112deg, #0000 40%, rgb(255 236 170 / 0.75) 49%, rgb(255 255 255 / 0.85) 51%, #0000 60%) 130% 0 / 260% 100% no-repeat;
-  mix-blend-mode: soft-light;
-  -webkit-mask: var(--shape) center / 100% 100%;
-  mask: var(--shape) center / 100% 100%;
-  animation: foil 4.2s 0.9s ease-in-out infinite;
-}
-@keyframes foil {
-  0% {
-    background-position: 130% 0;
-  }
-  45%,
-  100% {
-    background-position: -40% 0;
-  }
-}
-
 /* The share page: wrapped in the ink and pattern of the stamp's level */
 .wrapping {
   position: fixed;
@@ -1785,6 +1684,494 @@ body:has(.flag, .wrapping) {
 }
 .traveller .face-photo > .emblem {
   width: 42%;
+}
+
+/* The end of a journey: the map, the score, the stamps in the order they were won */
+.complete {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.complete-top {
+  text-align: center;
+}
+.complete-map {
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 5px 8px rgb(70 45 10 / 0.28));
+}
+.complete-map > .perforated {
+  padding: 10px;
+}
+.complete-map .map-grid {
+  width: min(66vw, 33dvh, 330px);
+}
+.complete-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.score {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px 14px;
+  padding: 12px;
+  border: 1.5px solid rgb(185 138 46 / 0.65);
+  border-radius: 14px;
+  background: rgb(255 253 248 / 0.6);
+}
+.score-points {
+  padding-right: 14px;
+  text-align: center;
+  border-right: 1.5px solid rgb(185 138 46 / 0.5);
+}
+.score-points strong {
+  display: block;
+  color: var(--color-red);
+  font: 700 clamp(46px, 14vw, 64px) / 0.95 var(--font-serif);
+}
+.score-points span {
+  font-size: 15px;
+  white-space: nowrap;
+}
+.score-stamps {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.score-stamps li {
+  animation-fill-mode: backwards;
+}
+.score-stamps .perforated {
+  --r: 2px;
+  --g: 6px;
+  padding: 5px;
+}
+.score-stamps img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.score-stamps p {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  padding: 3px 0 2px;
+  color: #fffdfa;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  background: var(--ink);
+}
+.score-stamps b {
+  display: block;
+  margin: 3px -3px 0;
+  color: var(--ink);
+  font-size: clamp(10.5px, 2.95vw, 13.5px);
+  letter-spacing: -0.015em;
+  text-align: center;
+}
+.score-stamps .stars {
+  --star: 7px;
+  gap: 1px;
+}
+.score-stamps .none {
+  display: grid;
+  place-items: center;
+  color: var(--color-navy-soft);
+  font-size: 13px;
+  font-weight: 600;
+  border: 1.5px dashed rgb(16 43 64 / 0.35);
+  border-radius: 3px;
+}
+.won-perk {
+  display: grid;
+  grid-template-columns: 42% minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 10px;
+  border-radius: 14px;
+  background: linear-gradient(120deg, #f7e7bb, #f3dc9d);
+}
+.won-perk img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border: 4px solid #fffdfa;
+  border-radius: 3px;
+  box-shadow: 0 2px 6px rgb(70 45 10 / 0.3);
+}
+@media (min-width: 860px) {
+  .complete {
+    flex: 1;
+    grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 500px);
+    align-content: center;
+    column-gap: clamp(32px, 5vw, 80px);
+    padding-block: 10px 30px;
+  }
+  .complete-map {
+    grid-row: 1 / 3;
+  }
+  .complete-top {
+    grid-column: 2;
+    align-self: end;
+  }
+  .complete-side {
+    grid-column: 2;
+    align-content: start;
+  }
+  .complete-map .map-grid {
+    width: min(38vw, 62dvh, 560px);
+  }
+}
+
+/* A traveller's page */
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  font: italic 700 24px/1.2 var(--font-serif);
+}
+.section-title::after {
+  content: '';
+  flex: 1;
+  border-top: 1.5px solid rgb(16 43 64 / 0.4);
+}
+.small-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 18px;
+  font-size: 17px;
+  font-weight: 700;
+  border: 1.5px solid var(--color-navy);
+  border-radius: 10px;
+}
+.small-button:hover {
+  background: rgb(16 43 64 / 0.05);
+}
+.facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.facts > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  padding: 10px 6px 12px;
+  text-align: center;
+}
+.facts > :nth-child(odd) {
+  border-right: 1.5px solid rgb(16 43 64 / 0.3);
+}
+.facts > :nth-child(-n + 2) {
+  border-bottom: 1.5px solid rgb(16 43 64 / 0.3);
+}
+.facts dt {
+  font-size: 17px;
+  line-height: 1.25;
+}
+.facts dt span {
+  display: block;
+  color: var(--color-teal);
+  font-size: 14.5px;
+}
+.facts dd {
+  font: 700 44px/1.05 var(--font-serif);
+}
+.collection {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+  padding: 12px 16px 12px 12px;
+  border: 1.5px solid rgb(185 138 46 / 0.65);
+  border-radius: 14px;
+  background: linear-gradient(120deg, #fdf5e0, #f7e7bb);
+}
+.meter {
+  display: block;
+  height: 10px;
+  margin-top: 6px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgb(185 138 46 / 0.35);
+}
+.meter span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--color-teal);
+}
+.friends {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 12px 10px;
+}
+.friends a,
+.friends button {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.friends .plus {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  color: var(--color-teal);
+  font: 400 38px/1 var(--font-serif);
+  border: 2px dashed rgb(18 109 112 / 0.55);
+  border-radius: 50%;
+}
+.titles {
+  display: grid;
+  gap: 10px;
+}
+.titles li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.titles svg {
+  flex-shrink: 0;
+  width: 46px;
+  fill: none;
+  stroke-width: 3;
+}
+.titles .track {
+  stroke: rgb(16 43 64 / 0.15);
+}
+.titles .run {
+  stroke: var(--color-teal);
+}
+.titles .rose {
+  fill: rgb(16 43 64 / 0.22);
+}
+.titles .done .run {
+  stroke: var(--color-gold);
+}
+.titles .done .rose {
+  fill: var(--color-gold);
+}
+.emblems {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px 12px;
+}
+.emblems label {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  font-size: clamp(13px, 3.7vw, 16px);
+  text-align: center;
+  cursor: pointer;
+}
+.emblems .emblem {
+  width: 100%;
+  border-radius: 50%;
+}
+.emblems :checked + .emblem {
+  outline: 3.5px solid var(--color-red);
+  outline-offset: 1px;
+}
+.emblems label:has(:checked) {
+  color: var(--color-red-deep);
+  font-weight: 700;
+}
+.emblems :focus-visible + .emblem {
+  outline: 3.5px solid var(--color-teal);
+  outline-offset: 4px;
+}
+.save-bar {
+  position: sticky;
+  bottom: 64px;
+  z-index: 5;
+  margin-top: 16px;
+  padding: 12px 0;
+  background: linear-gradient(#0000, var(--color-page) 14px);
+}
+.compare {
+  width: 100%;
+  table-layout: fixed;
+  text-align: center;
+  border-collapse: collapse;
+}
+.compare thead th {
+  padding-bottom: 8px;
+  font: 700 17px/1.2 var(--font-serif);
+  vertical-align: top;
+}
+.compare tbody tr {
+  border-top: 1.5px solid rgb(16 43 64 / 0.22);
+}
+.compare tbody th {
+  padding: 9px 0;
+  font: italic 500 16px/1.2 var(--font-serif);
+}
+.compare tbody td {
+  font: 700 24px/1 var(--font-serif);
+}
+.compare .more {
+  color: var(--color-teal);
+}
+.featured {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  justify-items: center;
+  gap: 12px;
+}
+.featured img {
+  width: 100%;
+  max-width: 116px;
+  filter: drop-shadow(0 4px 6px rgb(70 45 10 / 0.35));
+}
+.featured li > span {
+  display: block;
+  margin-top: 5px;
+  font: italic 700 16px/1.2 var(--font-serif);
+  text-align: center;
+}
+/* the whole row of a ranking opens the traveller */
+.traveller {
+  position: relative;
+}
+.row-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 11px;
+}
+
+/* Perks: tickets torn from the road */
+.perk {
+  display: grid;
+  grid-template-columns: 40% minmax(0, 1fr);
+  min-height: 132px;
+  overflow: hidden;
+  border: 1.5px solid var(--color-gold);
+  border-radius: 12px;
+  background: #fffaf0;
+  box-shadow: 0 3px 8px rgb(70 45 10 / 0.12);
+}
+.perk-art {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  background: #f3e4c3;
+}
+.perk-words {
+  position: relative;
+  padding: 11px 12px 11px 18px;
+  border-left: 3px dotted var(--color-gold);
+}
+/* the two bites a ticket has where it tears */
+.perk-words::before,
+.perk-words::after {
+  content: '';
+  position: absolute;
+  left: -11px;
+  width: 19px;
+  height: 19px;
+  border: 1.5px solid var(--color-gold);
+  border-radius: 50%;
+  background: var(--color-page);
+}
+.perk-words::before {
+  top: -11px;
+}
+.perk-words::after {
+  bottom: -11px;
+}
+.perk.shut .perk-art {
+  filter: saturate(0.35) opacity(0.75);
+}
+.perk-state {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 3px;
+  color: var(--color-teal);
+  font: italic 600 15px/1.25 var(--font-serif);
+}
+.perk-state svg {
+  flex-shrink: 0;
+  width: 18px;
+}
+.perk-view {
+  position: relative;
+  margin-inline: calc(50% - min(50vw, 300px));
+}
+.perk-view > img:first-child {
+  width: 100%;
+  aspect-ratio: 1.55;
+  object-fit: cover;
+  -webkit-mask: radial-gradient(75% 75% at 50% 48%, #000 62%, #0000);
+  mask: radial-gradient(75% 75% at 50% 48%, #000 62%, #0000);
+}
+.perk-stamp {
+  position: absolute;
+  right: 7%;
+  bottom: -4%;
+  width: 25%;
+  rotate: 4deg;
+  filter: drop-shadow(0 6px 9px rgb(40 25 5 / 0.45));
+}
+.perk-ticket {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  margin-top: 14px;
+  padding: 16px 0 16px 20px;
+  border: 1.5px solid var(--color-gold);
+  outline: 1px solid rgb(185 138 46 / 0.45);
+  outline-offset: -7px;
+  border-radius: 12px;
+  background: #fffaf0;
+  box-shadow: 0 5px 14px rgb(70 45 10 / 0.18);
+}
+.perk-off {
+  margin-left: 14px;
+  padding-inline: 18px 22px;
+  color: var(--color-red);
+  font: 700 clamp(38px, 12vw, 54px) / 0.95 var(--font-serif);
+  border-left: 3px dotted var(--color-gold);
+}
+.perk-off span {
+  display: block;
+  font-size: 0.8em;
+}
+.perk-details {
+  margin-top: 8px;
+  text-align: left;
+}
+.perk-details summary {
+  min-height: 44px;
+  padding-top: 10px;
+  color: var(--color-teal);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  list-style: none;
+}
+.perk-details ul {
+  padding: 4px 8px 4px 26px;
+  font-size: 16px;
+  list-style: disc;
 }
 
 /* Rarity at a glance: stars, and the rarer the stamp the bigger the moment */

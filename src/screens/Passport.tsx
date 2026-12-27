@@ -4,12 +4,14 @@ import { Picker, useBeen } from '../components/Been';
 import { Book, type Moment, type Sheet } from '../components/Book';
 import { EntryStamp, SIZES, stampDate } from '../components/Ink';
 import { CoverPage, EndPage, IdentityPage, MapPage, PER_PAGE, VisaPage, VisitsPage } from '../components/PassportPages';
+import { Perks } from '../components/Perks';
 import { Stars } from '../components/Stars';
 import { Button, Heading, Page, Switch } from '../components/ui';
 import { getAccount, type Account, type PassportCountry } from '../lib/api';
 import { BRAND, DEMO, LINK } from '../lib/brand';
 import { countryArt, LEVELS, playable } from '../lib/countries';
 import { leather, LOOKS } from '../lib/looks';
+import { PERKS } from '../lib/perks';
 
 type Leaf = Sheet & { picture: () => ReactElement; says: string };
 
@@ -29,7 +31,7 @@ const Hot = ({ at: [x, y, w, h], children, className = '', ...rest }: { at: numb
 };
 
 /** An unofficial passport: cover, photo page, a visa page per country played, and entry stamps for real travels. Private until a page is shared. */
-export function Passport({ passport, been: startAtBeen }: { passport: PassportCountry[]; been: boolean }) {
+export function Passport({ passport, been: startAtBeen, perks }: { passport: PassportCountry[]; been: boolean; perks: boolean }) {
   const [me, setMe] = useState<Account | null>(null);
   const places = useBeen();
   const picker = useRef<HTMLDialogElement>(null);
@@ -133,6 +135,10 @@ export function Passport({ passport, been: startAtBeen }: { passport: PassportCo
   const beenTo = been.length ? 'been-0' : 'been';
   const now = Math.max(0, index(open ?? (startAtBeen ? beenTo : countries[0].iso)));
   const inBeen = now >= index('been');
+  const turnTo = (id: string) => {
+    setOpen(id);
+    if (perks) location.hash = '/passport';
+  };
   const right = Math.ceil(now / 2) * 2;
   const facing = [sheets[right - 1], sheets[right]].filter((s) => s && s.id !== 'end');
   const contents = useRef<HTMLDialogElement>(null);
@@ -142,10 +148,16 @@ export function Passport({ passport, been: startAtBeen }: { passport: PassportCo
       <Heading>Your passport</Heading>
       <Switch
         options={[
-          { name: 'Stamps', on: !inBeen, go: () => setOpen(countries[0].iso) },
-          { name: 'Been there', on: inBeen, go: () => setOpen(beenTo) },
+          { name: 'Stamps', on: !perks && !inBeen, go: () => turnTo(countries[0].iso) },
+          { name: 'Been there', on: !perks && inBeen, go: () => turnTo(beenTo) },
+          // only where there are perks to show
+          ...(PERKS.length ? [{ name: 'Perks', on: perks, href: '#/passport/perks' }] : []),
         ]}
       />
+      {perks ? (
+        <Perks passport={passport} />
+      ) : (
+        <>
       <Book sheets={sheets} open={now} leather={leather(me?.home)[1]} onOpen={(n) => setOpen(sheets[n].id)}>
         <button type="button" onClick={() => (inBeen ? picker : contents).current?.showModal()} className="min-h-11 px-1 text-[16px] whitespace-nowrap font-semibold text-red underline underline-offset-4">
           {inBeen ? 'Add a country' : 'All countries'}
@@ -193,13 +205,15 @@ export function Passport({ passport, been: startAtBeen }: { passport: PassportCo
         </Button>
         <p className="mt-1.5 text-[15px] text-navy-soft">Private, unless you share a page.</p>
       </div>
+        </>
+      )}
       {loupe && <Loupe {...loupe} held={passport.find((p) => p.country_iso === loupe.iso)!} onClose={() => setLoupe(null)} />}
       {sharing && <SharePage key={sharing.id} leaf={sharing} hide={leather(me?.home)} onClose={() => setSharing(null)} />}
       <p role="status" className="mt-2 text-center text-[16px] font-semibold text-red-deep empty:hidden">
         {note}
       </p>
       {me && !me.saved && !me.shared && (
-        <a href="#/profile" className="mx-auto mt-3 flex min-h-11 items-center text-[16px] font-semibold text-teal underline-offset-4 hover:underline">
+        <a href="#/profile/settings" className="mx-auto mt-3 flex min-h-11 items-center text-[16px] font-semibold text-teal underline-offset-4 hover:underline">
           Only on this device. Save your passport
         </a>
       )}

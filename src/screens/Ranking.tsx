@@ -48,8 +48,8 @@ export function Ranking({ board, country, iso, finished }: { board: RankBoard; c
         <div className="ranking">
           <div className="ranking-you">
             <You data={data} board={board} />
-            <a href="#/profile" className="mx-auto inline-flex min-h-11 items-center px-3 text-[16px] font-semibold text-teal underline underline-offset-4">
-              {data.chosen ? 'Edit how others see you' : 'Use your own name'}
+            <a href="#/profile/edit" className="mx-auto inline-flex min-h-11 items-center px-3 text-[16px] font-semibold text-teal underline underline-offset-4">
+              {data.chosen ? 'Edit your identity' : 'Use your own name'}
             </a>
           </div>
           <ol aria-label="Travellers" className="ranking-list">
@@ -73,7 +73,7 @@ export function Ranking({ board, country, iso, finished }: { board: RankBoard; c
             )}
             {board === 'friends' && data.top.some((r) => r.me && r.instagram === null) && (
               <li className="text-center">
-                <a href="#/profile" className="inline-flex min-h-11 items-center text-[16px] font-semibold text-teal underline underline-offset-4">
+                <a href="#/profile/settings" className="inline-flex min-h-11 items-center text-[16px] font-semibold text-teal underline underline-offset-4">
                   Add your Instagram, so friends know it’s you
                 </a>
               </li>
@@ -129,12 +129,14 @@ function Row({ row }: { row: RankRow }) {
       <span className="traveller-rank">{row.rank <= 3 ? <img src={`${LAUREL}${row.rank}.webp`} alt={`${row.rank}`} /> : row.rank}</span>
       <Face who={row} />
       <span className="min-w-0 flex-1 leading-tight wrap-anywhere">
-        {row.name}
+        <a href={row.me ? '#/profile' : `#/t/${row.code}`} className="row-link">
+          {row.name}
+        </a>
         <Marks who={row} />
         {row.me && <span className="you-tag">You</span>}
         {record(row) && <span className="block font-sans text-[14px] leading-snug font-medium text-navy-soft">{record(row)}</span>}
         {row.instagram && (
-          <a href={`https://www.instagram.com/${row.instagram}/`} target="_blank" rel="noopener noreferrer" className="block truncate font-sans text-[15px] font-semibold text-teal underline-offset-4 hover:underline">
+          <a href={`https://www.instagram.com/${row.instagram}/`} target="_blank" rel="noopener noreferrer" className="relative z-1 block truncate font-sans text-[15px] font-semibold text-teal underline-offset-4 hover:underline">
             @{row.instagram}
           </a>
         )}
