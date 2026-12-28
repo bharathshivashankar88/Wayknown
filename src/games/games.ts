@@ -8,9 +8,7 @@ export const GAMES: { id: GameId; name: string; about: string }[] = [
   { id: 'table', name: 'Local Table', about: 'Pick what goes in it' },
   { id: 'time', name: 'Time Traveller', about: 'Put moments in order' },
 ];
-export const FULL = 100;
-/** The Roam Score of a country: the best go at each of its games, averaged. Out of 100, at most one decimal; a game not played yet counts as nothing. */
-export const roam = (games: GameState[]) => Math.round((open(games).reduce((a, g) => a + (g.best ?? 0), 0) / open(games).length) * 10) / 10;
+export const FULL = 250;
 export const art = (name: string) => `${import.meta.env.BASE_URL}art/expedition/${name}.webp`;
 export const wide = (iso: string) => art(`${iso.toLowerCase()}-wide`);
 export const nameOf = (id: GameId) => GAMES.find((g) => g.id === id)!.name;

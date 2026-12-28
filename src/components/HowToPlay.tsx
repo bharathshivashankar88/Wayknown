@@ -91,13 +91,13 @@ export function HowToPlay({ art }: { art: CountryArt }) {
                       <Stars level={level + 1} />
                     </span>
                   </td>
-                  <td>{(level + 1) * 4}</td>
+                  <td>{(level + 1) * 10}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-center font-serif text-[18px] italic">The rarer your answer, the more points it earns.</p>
+        <p className="mt-3 text-center font-serif text-[18px] italic">Rarer answers earn more points, and Rare Finds counts double in your saved points.</p>
         <p className="text-center">
           <a href="#/today" className="poster-link">
             Try today’s country

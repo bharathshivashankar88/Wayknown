@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 
-import { Back, ButtonLink, Page, TextLink } from '../components/ui';
+import { Back, Button, ButtonLink, Page, TextLink } from '../components/ui';
 import { getToBeat, type Explore, type GameState, type ToBeat } from '../lib/api';
+import { BRAND, DEMO, LINK } from '../lib/brand';
+import { flagEmoji } from '../lib/dare';
 import { Ask } from './Help';
-import { art, count, FULL, GAMES, homeOf, hrefOf, land, open, ready, roam, whole, wide } from './games';
+import { art, count, FULL, GAMES, homeOf, hrefOf, land, open, ready, whole, wide } from './games';
 import './games.css';
 
 /** A country and its games. Each game, once finished, gives its part of the postcard the colour back for good. */
@@ -46,20 +48,12 @@ export function Country({ iso, all, view }: { iso: string; all: Explore; view?: 
             'No scores yet today. Set the first one.'
           ) : (
             <>
-              <b>{beat.top.points}%</b> {beat.top.me ? 'is today’s best Roam Score, and it’s yours' : `to beat today, by ${beat.top.name}`}
+              <b>{count(beat.top.points)}</b> {beat.top.me ? 'in total. You lead today' : `in total to beat today, by ${beat.top.name}`}
             </>
           )}
         </span>
       </a>
       <Panorama iso={iso} country={country} lit={there.map((g) => g.ever)} />
-      {games.some((g) => g.ever) && (
-        <a href={`${homeOf(iso, all)}/score`} className="five-mine">
-          <span>
-            Your Roam Score <b>{roam(games)}%</b>
-          </span>
-          <i>Share</i>
-        </a>
-      )}
       {whole(games) && (
         <a href={`${homeOf(iso, all)}/stamp`} className="five-sum">
           See your Expedition stamp
@@ -150,7 +144,20 @@ export const slice = (iso: string, i: number, of: number) => ({ backgroundImage:
 
 /** The Expedition stamp: every game of a country finished at least once. It can be opened again whenever the player likes. */
 function Complete({ iso, country, games, all }: { iso: string; country: string; games: GameState[]; all: Explore }) {
+  const [note, setNote] = useState('');
+  const total = games.reduce((a, g) => a + (g.best ?? 0), 0);
+  const most = count(FULL * games.length);
   const label = (id: string) => GAMES.find((g) => g.id === id)!.name;
+  const text = [`${DEMO ? 'Sample: ' : ''}${BRAND}. ${country} ${flagEmoji(iso)}`, ...games.map((g) => `${label(g.game)}: ${g.best}`), '', `Expedition: ${count(total)} / ${most}`, 'Can you beat my expedition?', `${LINK}${DEMO ? '?demo' : ''}#/c/${iso}`].join('\n');
+  const share = async () => {
+    try {
+      if (navigator.share) return await navigator.share({ text });
+      await navigator.clipboard.writeText(text);
+      setNote('Copied. Paste it to a friend.');
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') setNote('Sharing didn’t work here. Try again in a moment.');
+    }
+  };
   return (
     <Page tab="Home" className="games">
       <section className="reveal">
@@ -164,9 +171,9 @@ function Complete({ iso, country, games, all }: { iso: string; country: string; 
       </section>
       <div className="reveal-side">
         <p className="reveal-score">
-          <strong>{roam(games)}%</strong> Roam Score
+          <strong>{count(total)}</strong> / {most} points
         </p>
-        <p className="text-center text-[17px]">Your best in every game, averaged.</p>
+        <p className="text-center text-[17px]">Your best in every game, added up.</p>
         <ul className="reveal-games" style={{ gridTemplateColumns: `repeat(${games.length}, minmax(0, 1fr))` }}>
           {games.map((g) => (
             <li key={g.game}>
@@ -176,7 +183,10 @@ function Complete({ iso, country, games, all }: { iso: string; country: string; 
             </li>
           ))}
         </ul>
-        <ButtonLink href={`${homeOf(iso, all)}/score`}>Share my score</ButtonLink>
+        <Button onClick={share}>Share expedition</Button>
+        <p role="status" className="text-center text-[16px] font-semibold text-teal empty:hidden">
+          {note}
+        </p>
         <TextLink href={homeOf(iso, all)}>Back to {country}</TextLink>
       </div>
     </Page>

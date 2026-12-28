@@ -31,7 +31,7 @@ export function Ranking({ board, game, at, today, finished }: { board: RankBoard
   const iso = at ?? today;
   const country = countryArt(iso)!.name;
   const name = game === 'all' ? '' : nameOf(game);
-  const about = at ? `${game === 'all' ? 'Roam Score' : `Best ${name.replace('?', '')} score`} in ${country} ${WHEN[board]}, out of 100` : `Every ${game === 'all' ? '' : `${name.replace('?', '')} `}point ${WHEN[board]}`;
+  const about = game === 'all' ? `Every point from all games ${at ? `in ${country} ` : ''}${WHEN[board]}. Rare Finds counts double.` : `Every ${name.replace('?', '')} point ${at ? `in ${country} ` : ''}${WHEN[board]}${game === 'rare' ? ', counted double as in your saved points' : ''}.`;
   const me = data?.me;
   const top = data?.top.slice(0, 10) ?? [];
   const outside = me && !top.some((r) => r.me) ? { ...me, me: true } : null;
@@ -79,7 +79,7 @@ export function Ranking({ board, game, at, today, finished }: { board: RankBoard
             <p className="font-serif text-[clamp(20px,5.7vw,26px)] leading-tight font-bold">
               {me && !alone ? `You’re ${nth(me.rank)} of ${count(data.players)}${at ? ` in ${country}` : ''}` : alone ? 'Only you, so far' : data.players ? `${count(data.players)} ${data.players === 1 ? 'traveller' : 'travellers'} so far` : at ? `Nobody has played in ${country}${board === 'world' ? '' : board === 'today' ? ' today' : ' this week'} yet` : 'Nobody has set off yet'}
             </p>
-            {me && data.players > 1 && <p className="text-[16px] text-navy-soft">{above ? `${count(Math.round((above.points - me.points) * 10) / 10)} behind ${above.name}` : 'You’re leading the way'}</p>}
+            {me && data.players > 1 && <p className="text-[16px] text-navy-soft">{above ? `${count(above.points - me.points + 1)} more points to pass ${above.name}` : 'You’re leading the way'}</p>}
           </div>
           {(top.length > 0 || outside) && (
             <table className="ranks">

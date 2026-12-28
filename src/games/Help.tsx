@@ -22,10 +22,10 @@ const GUIDES: Record<Exclude<GameId, 'rare'>, Guide> = {
         </g>
         <circle cx="150" cy="96" r="5" fill="#126d70" />
         <g fontFamily="var(--font-serif)" fontWeight="700" fontSize="15" fill="#102b40" textAnchor="middle">
-          <text x="150" y="86">20</text>
-          <text x="150" y="65">16</text>
-          <text x="150" y="42">12</text>
-          <text x="150" y="17">8</text>
+          <text x="150" y="86">50</text>
+          <text x="150" y="65">40</text>
+          <text x="150" y="42">30</text>
+          <text x="150" y="17">20</text>
         </g>
         <path d="M184 118c-5-15-19-23-19-38a19 19 0 1 1 38 0c0 15-14 23-19 38z" fill="#cb2919" stroke="#fff" strokeWidth="2.400" />
         <circle cx="184" cy="80" r="7" fill="#fff" />
@@ -33,19 +33,19 @@ const GUIDES: Record<Exclude<GameId, 'rare'>, Guide> = {
     ),
     steps: ['Read the name of a place.', 'Tap the map where you think it is. Drag the pin to move it.', 'Press “Pin it here”. Five places in a game.'],
     points: [
-      ['Right on the spot', '20'],
-      ['A little way off', '16 to 4'],
+      ['Right on the spot', '50'],
+      ['A little way off', '40 to 10'],
       ['Far away', '0'],
     ],
     note: 'There’s no clock. Take your time.',
   },
   where: {
     picture: (
-      <div role="img" aria-label="The same painting three times: in thick mist for 20 points, clearer for 12, clear for 4." className="guide-mist">
+      <div role="img" aria-label="The same painting three times: in thick mist for 50 points, clearer for 30, clear for 10." className="guide-mist">
         {[
-          ['20', 7],
-          ['12', 3],
-          ['4', 0],
+          ['50', 7],
+          ['30', 3],
+          ['10', 0],
         ].map(([points, blur]) => (
           <span key={points}>
             <i style={{ backgroundImage: `url(${wide('IN')})`, filter: `blur(${blur}px) saturate(${blur ? 0.7 : 1})` }} />
@@ -56,8 +56,8 @@ const GUIDES: Record<Exclude<GameId, 'rare'>, Guide> = {
     ),
     steps: ['A painting hides in the mist, and the mist slowly clears.', 'Choose the right name from four.', 'The sooner you answer, the more it’s worth.'],
     points: [
-      ['In the first six seconds', '20'],
-      ['Every four seconds after that', '4 less'],
+      ['In the first six seconds', '50'],
+      ['Every four seconds after that', '10 less'],
       ['On your second try', 'half'],
     ],
     note: 'The clock starts with each painting.',
@@ -79,8 +79,8 @@ const GUIDES: Record<Exclude<GameId, 'rare'>, Guide> = {
     ),
     steps: ['You get the name of a local dish.', 'Pick the two things that go into it.', 'Press “Serve it”. Five dishes in a game.'],
     points: [
-      ['Both right', '20'],
-      ['One right', '4'],
+      ['Both right', '50'],
+      ['One right', '10'],
       ['Neither', '0'],
     ],
     note: 'There’s no clock. Taste it in your mind first.',
@@ -102,8 +102,8 @@ const GUIDES: Record<Exclude<GameId, 'rare'>, Guide> = {
     ),
     steps: ['Five moments from a country’s past, all mixed up.', 'Tap them in order, the earliest first. Tap again to take one back.', 'Press “Set the clock”. If some are wrong, you can try once more.'],
     points: [
-      ['Each one in its place', '20'],
-      ['Put right on your second try', '10'],
+      ['Each one in its place', '50'],
+      ['Put right on your second try', '25'],
     ],
     note: 'There’s no clock, whatever the button says.',
   },

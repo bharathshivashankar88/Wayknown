@@ -64,30 +64,6 @@
 .panorama > span[data-on='true'] {
   filter: none;
 }
-/* The player's own score here, and the way to send it */
-.five-mine {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 54px;
-  padding: 6px 10px 6px 16px;
-  border: 1.5px solid var(--color-gold, #b5842a);
-  border-radius: 14px;
-  background: #fbf1dc;
-  font: 600 clamp(17px, 4.7vw, 20px) / 1.2 var(--font-serif);
-}
-.five-mine b {
-  color: var(--color-red);
-  font-size: 1.35em;
-}
-.five-mine i {
-  padding: 8px 16px;
-  border-radius: 999px;
-  background: var(--color-red);
-  color: var(--color-page);
-  font: 700 16px/1.2 var(--font-sans);
-}
 .five-sum {
   display: flex;
   align-items: center;

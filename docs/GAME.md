@@ -8,15 +8,15 @@ Every answer has a share: how many of all right answers it is.
 
 | Share | Stamp | Points |
 |---|---|---|
-| 10% or more | Common | 4 |
-| 4 to 10% | Uncommon | 8 |
-| 1.5 to 4% | Rare | 12 |
-| 0.5 to 1.5% | Epic | 16 |
-| under 0.5% | Legendary | 20 |
+| 10% or more | Common | 10 |
+| 4 to 10% | Uncommon | 20 |
+| 1.5 to 4% | Rare | 30 |
+| 0.5 to 1.5% | Epic | 40 |
+| under 0.5% | Legendary | 50 |
 
 - **Clock:** 20 seconds per question (22 on the server, for slow connections). After that a right answer earns a Common stamp. This makes searching the web pointless without punishing slow players.
 - **Second try:** the stamp stays, the points halve.
-- Every game is out of 100: 20 a question. The headline score stays "4 of 5".
+- A perfect day is 250. The headline score stays "4 of 5".
 
 **Where shares come from** (`private.price_prompt`): `(100 x editor's share + real answers) / (100 + all real answers)`. The estimate counts as 100 players and fades as people play. Shares are set once a day per question, from earlier days only, so everyone playing the same day gets the same points. Practice games never count.
 
@@ -24,7 +24,7 @@ Matching ignores accents, case and punctuation, accepts aliases, and forgives sm
 
 ## Rankings
 
-Rankings count saved points (`private.points_book`, one line for every finished game), for all five games together or one: `today`, `week` (since Monday, also for friends) and `world` (all time). In one country a ranking is out of 100: the best go at a game, or the Roam Score for all of them. Ties share a rank. Visited countries earn no points, because nobody can check them.
+Rankings count saved points (`private.points_book`, so Rare Finds counts double), for all five games together or one: `today`, `week` (since Monday, also for friends) and `world` (all time). Ties share a rank. Visited countries earn no points, because nobody can check them.
 
 **The stamps** are built by `python3 art/build_stamps.py jp` from the paintings in `art/jp/`: every level has its own ink, pattern, printed value and name plate (Legendary is black and gold), plus `stamp-0` for a day without one. The finish screen and the shared picture put the stamp on the country's flag (`flag.svg` under `cloth.webp`); the share page is wrapped in the ink and pattern of the level.
 
@@ -75,24 +75,20 @@ Tested on the real database, 24 Dec 2026, then rolled back: all five levels, clo
 
 ## Five games in every country (28 December 2026)
 
-Every country page (`#/c/IN`, or `#/today` for today's) opens the same five games, 100 points each. Code: `src/games/`; server: migration `country_games`.
+Every country page (`#/c/IN`, or `#/today` for today's) opens the same five games, 250 points each. Code: `src/games/`; server: migration `country_games`.
 
 | Game | How | Points |
 |---|---|---|
 | Rare Finds | the five questions above | as above |
-| Pinpoint | drop a pin, five places | 20 within 40 km, then 16, 12, 8, 4, 0 by 90, 160, 260, 450 km (times a measure per country, the third value of the answer, so all six are about equally hard) |
-| Where in the World? | name a painting under mist, two tries | 20 for the first 6 seconds, then 4 less every 4 seconds; half for a second try |
-| Local Table | pick the two things in a dish, five dishes | 20 for both, 4 for one |
-| Time Traveller | put five moments in order, two tries | 20 each at the first try, 10 at the second |
+| Pinpoint | drop a pin, five places | 50 within 40 km, then 40, 30, 20, 10, 0 by 90, 160, 260, 450 km (times a measure per country, the third value of the answer, so all six are about equally hard) |
+| Where in the World? | name a painting under mist, two tries | 50 for the first 6 seconds, then 10 less every 4 seconds; half for a second try |
+| Local Table | pick the two things in a dish, five dishes | 50 for both, 10 for one |
+| Time Traveller | put five moments in order, two tries | 50 each at the first try, 25 at the second |
 
 - **One new set of each game a day**, in every country, until the player has had them all. A set started is resumed, and its points never change.
 - **The postcard** gains a part for each game played once. When every open game has been played, it is whole and the wide Expedition stamp is earned (`#/c/IN/stamp`). A game without questions yet says "Opening soon" and does not count.
 - **Japan's Rare Finds** uses the daily sets, so each opens on Japan's page once its day has passed. With none left it says "Opens when Japan is today's country".
-- **Points saved** (`private.points_book`): one line for every game that counted (each worth the points it was played for), never changed afterwards, earlier games included. The total is shown on Home, the country pages and the profile. A line with a negative number and the reason `used` is how points will be spent one day; nothing can be bought with them yet, so the app doesn't promise anything. They do not count for any ranking: those stay Rare Finds only.
+- **Points saved** (`private.points_book`): one line for every game that counted (Rare Finds counts double here, and only here: scores, dares and rankings show the plain points), never changed afterwards, earlier games included. The total is shown on Home, the country pages and the profile. A line with a negative number and the reason `used` is how points will be spent one day; nothing can be bought with them yet, so the app doesn't promise anything. They do not count for any ranking: those stay Rare Finds only.
 - **Calls:** `explore()` (points and every country's games), `open_game(p_iso, p_game)` (starts, resumes, or shows the finished one), `answer_game(p_play, p_part, p_answer)`. Answers, clock and points stay on the server. The reply never says what was missed: Pinpoint gives the distance and a ring, the others only what the player got right.
-- **Balance** (audit of 28 December 2026): pure luck scores about 34 of 100 in Where in the World?, 22 in Local Table, 30 in Time Traveller and 8 to 24 in Pinpoint. Check this again whenever a rule changes. Every set must have an order of its own: the answers may never stand in the same places from country to country.
+- **Balance** (audit of 28 December 2026): pure luck scores about 85 of 250 in Where in the World?, 55 in Local Table, 75 in Time Traveller and 20 to 60 in Pinpoint. Check this again whenever a rule changes. Every set must have an order of its own: the answers may never stand in the same places from country to country.
 - **The sample version** has its own small Japan set in `lib/demo-games.ts`, never used in the real game.
-
-## The Roam Score
-
-A country's Roam Score is the player's best go at each of its open games, averaged, out of 100 with at most one decimal; a game not played yet counts as nothing, so every game can only lift it. It stands on the country page with a Share button (`#/c/IN/score`), which draws the picture for WhatsApp and Instagram (`src/lib/scorecard.ts`, 1080 by 1350): the painting as a big stamp, the score over the country's outline, and one small stamp for each game. `FOCUS` there says where each painting is cut. The server's own sum is in `ranking_in` (migration `out_of_100`), which also turned every earlier point into two fifths of itself; nothing was rounded.

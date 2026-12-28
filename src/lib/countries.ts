@@ -1,6 +1,6 @@
 import { ATLAS, PLACES } from './atlas';
 
-/** The five stamp levels; `ink` is what the passport's entry stamps are pressed in. The rarer the answer, the rarer the stamp: 4 points per level. */
+/** The five stamp levels; `ink` is what the passport's entry stamps are pressed in. The rarer the answer, the rarer the stamp: 10 points per level. */
 export const LEVELS = [
   { name: 'Common', ink: '#3d434a', colour: 'var(--color-common)', verdict: 'A popular pick. Rarer earns more.' },
   { name: 'Uncommon', ink: '#0c6a5c', colour: 'var(--color-uncommon)', verdict: 'A little off the beaten path.' },
