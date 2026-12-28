@@ -91,11 +91,11 @@ export function Page({ tab, children, right, className = '' }: { tab?: Tab; chil
       <header className="flex h-[clamp(52px,8dvh,72px)] shrink-0 items-center justify-between">
         <Logo />
         {DEMO && (
-          <a href={LINK} title="Open the real game" className={`sample ${right ? 'max-[560px]:hidden' : ''} rounded-full bg-amber px-3 py-1 text-[13px] font-bold text-navy`}>
-            {tab ? 'Sample data' : 'Sample'}
+          <a href={LINK} title="Open the real game" className={`sample ${right && !tab ? 'max-[560px]:hidden' : ''} rounded-full bg-amber px-3 py-1 text-[13px] font-bold text-navy`}>
+            {tab && !right ? 'Sample data' : 'Sample'}
           </a>
         )}
-        <div className="flex items-center gap-3.5">
+        <div className="flex items-center gap-2">
           {right}
           {tab && (
             <a href="#/profile" aria-label="Your profile" aria-current={tab === 'Profile' ? 'page' : undefined} className={`grid size-12 place-items-center rounded-full ${crest ? '' : 'border-2 border-navy'} hover:bg-navy/5 aria-[current]:ring-2 aria-[current]:ring-red`}>

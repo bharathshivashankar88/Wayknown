@@ -77,12 +77,12 @@ function spread(points: number, games: number) {
 
 /** How the made-up points are spread over the games */
 const PART: Record<string, number> = { all: 4.6, rare: 2, pinpoint: 0.8, where: 0.7, table: 0.6, time: 0.5 };
-function board(which: RankBoard, game = 'rare'): Rankings {
-  const by = (which === 'world' && game === 'all' ? 2 : 1) * PART[game];
-  const share = (n: string, p: number) => Math.round((p * by * (0.8 + ((n.length * 7 + game.length * 5) % 9) / 20)) / 10) * 10;
+function board(which: RankBoard, game = 'rare', iso = ''): Rankings {
+  const by = (iso && which !== 'today' ? 0.4 : 1) * (which === 'world' && game === 'all' ? 2 : 1) * PART[game];
+  const share = (n: string, p: number) => Math.round((p * by * (0.8 + ((n.length * 7 + game.length * 5 + (iso ? iso.charCodeAt(0) * n.charCodeAt(0) : 0)) % 9) / 20)) / 10) * 10;
   const base = which === 'friends' ? 310 + (mine()?.points ?? 0) : which === 'week' ? 340 + (mine()?.points ?? 0) / 10 : which === 'world' ? 210 + Object.values(trips).reduce((a, r) => a + (r.finished ? r.points : 0), 0) : mine()?.points;
   const all = sampleWorld(PACKS, trips, mine() ?? (run?.practice ? null : run)).points;
-  const points = game === 'all' ? (which === 'world' ? all : base === undefined ? undefined : base * 3) : base === undefined ? undefined : Math.round((base * by) / 10) * 10;
+  const points = game === 'all' ? (which === 'world' ? Math.round((all * (iso ? 0.3 : 1)) / 10) * 10 : base === undefined ? undefined : base * 3) : base === undefined ? undefined : Math.round((base * by) / 10) * 10;
   const plays = (p: number) => Math.max(1, Math.round(p / (game === 'rare' ? 330 : 165)));
   const rows: RankRow[] = BOARDS[which].map(([n, p, c, v]) => ({ ...person(n, 3 + (p % 41), v), rank: 0, points: share(n, p), games: p ? plays(share(n, p)) : 0, countries: c, stamps: spread(p, c) }));
   let me: RankRow | null = null;
@@ -167,8 +167,8 @@ export function answer(fn: string, args: Record<string, unknown> = {}): unknown 
       return { ...person('Quiet Heron 57', 12, 18), code: 'sample', instagram: null, country_iso: 'JP', country: 'Japan', pack: false, points: 200, score: 5, mine: false, open: true, stamps: [3, 4, 5, 3, 5] } satisfies Dare;
     case 'accept_dare':
       return true;
-    case 'standings':
-      return board(args.p_board as RankBoard, String(args.p_game));
+    case 'ranking_in':
+      return board(args.p_board as RankBoard, String(args.p_game), args.p_iso ? String(args.p_iso) : '');
     case 'day_result':
       return result(!!args.p_today);
     case 'new_name':

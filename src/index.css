@@ -228,19 +228,20 @@
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto 1fr auto auto;
+  grid-template-rows: auto 1fr auto;
   justify-items: center;
   align-items: center;
   margin: calc(-1 * var(--bar)) calc(50% - 50vw) 0;
-  padding: var(--bar) 18px 0;
+  padding: var(--bar) 14px 12px;
   height: calc(100dvh - 66px);
-  min-height: 480px;
+  min-height: 440px;
   overflow: hidden;
   color: var(--color-navy);
   background: var(--color-page);
 }
 .hero > * {
   position: relative;
+  grid-column: 1;
 }
 /* the lines of an old sea chart */
 .hero > .chart {
@@ -263,15 +264,15 @@
   text-align: center;
   text-wrap: nowrap;
 }
-.hero-all {
-  display: inline-flex;
-  align-items: center;
-  min-height: 48px;
-  padding: 0 14px;
-  font-size: 17px;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+.find {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+}
+.find svg {
+  width: 27px;
 }
 /* one line of news under the question */
 .news {
@@ -298,46 +299,49 @@
   color: var(--color-navy);
 }
 .next-stop {
+  z-index: 2;
+  grid-row: 3;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 8px 16px;
+  gap: 12px;
   width: 100%;
-  max-width: 440px;
-  border-width: 14px 18px;
-  filter: drop-shadow(0 6px 14px rgb(16 43 64 / 0.18));
+  max-width: 470px;
+  border-width: 11px 14px;
+  filter: drop-shadow(0 8px 18px rgb(16 43 64 / 0.35));
 }
 .next-stop img {
-  width: 92px;
+  width: 58px;
   rotate: -3deg;
-  filter: drop-shadow(0 4px 5px rgb(70 45 10 / 0.4));
+  filter: drop-shadow(0 3px 4px rgb(70 45 10 / 0.4));
   animation: pop 0.45s var(--ease-soft);
 }
 .next-stop p {
   color: var(--color-red);
-  font: italic 600 17px/1.2 var(--font-serif);
+  font: italic 600 15px/1.2 var(--font-serif);
 }
 .next-stop h2 {
-  font: 700 clamp(25px, 7.4vw, 34px) / 1.05 var(--font-serif);
-}
-.next-stop small {
-  display: block;
-  min-height: 1.5em;
-  font-size: 16px;
+  font: 700 clamp(20px, 6vw, 28px) / 1.05 var(--font-serif);
 }
 .next-stop > a {
-  grid-column: 1 / -1;
-  min-height: 50px;
+  width: auto;
+  min-height: 48px;
+  padding-inline: 18px;
+  font-size: 19px;
 }
 .has-news {
-  --rest: 326px;
+  --rest: 92px;
 }
 /* The Earth in the middle, painted by the graphics chip, with a stamp floating over every open country */
 .world {
-  --s: min(100vw - 6px, (100dvh - 66px - var(--bar) - var(--rest, 282px)) * 1.13, 560px);
+  /* the globe is the page: a little wider than a phone, its foot behind the ticket */
+  --d: min(100dvh - 66px - var(--bar) - var(--rest, 50px), 138vw);
+  --s: calc(var(--d) / 0.8);
+  grid-row: 2 / 4;
+  grid-column: 1;
   position: relative;
   width: var(--s);
-  height: calc(var(--s) * 0.88);
+  height: var(--d);
   margin-inline: calc((100% - var(--s)) / 2);
 }
 .earth {
@@ -434,14 +438,14 @@ canvas.earth-words {
   animation: drift 16s ease-in-out infinite alternate;
 }
 .cloud.left {
-  bottom: 21%;
-  left: -1%;
-  width: 27%;
+  bottom: 26%;
+  left: max(-1%, calc((var(--s) - 100vw) / 2 - 12px));
+  width: 23%;
 }
 .cloud.right {
-  right: -1%;
-  bottom: 13%;
-  width: 34%;
+  right: max(-1%, calc((var(--s) - 100vw) / 2 - 12px));
+  bottom: 19%;
+  width: 28%;
   animation-duration: 21s;
   animation-direction: alternate-reverse;
 }
@@ -516,7 +520,7 @@ canvas.earth-words {
 }
 .earth-ask {
   position: absolute;
-  bottom: 4px;
+  bottom: 96px;
   z-index: 310;
   text-align: center;
   white-space: nowrap;
@@ -696,23 +700,6 @@ canvas.earth-words {
   fill: none;
   stroke-width: 5;
 }
-@media (max-width: 859px) {
-  .front > header {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-  }
-  .front > header > :first-child {
-    grid-area: 1 / 2;
-  }
-  .front > header > .sample {
-    grid-area: 1 / 1;
-    justify-self: start;
-  }
-  .front > header > :last-child {
-    grid-area: 1 / 3;
-    justify-self: end;
-  }
-}
 @media (min-width: 860px) {
   .hero {
     padding-inline: 40px;
@@ -725,20 +712,11 @@ canvas.earth-words {
     font-size: clamp(38px, 6.4dvh, 60px);
     line-height: 1.1;
   }
-  .world {
-    --s: min((100dvh - 66px - var(--bar) - var(--rest, 246px)) * 1.13, 90vw);
+  .hero:not(.has-news) {
+    --rest: 78px;
   }
   .has-news {
-    --rest: 290px;
-  }
-  .next-stop {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    max-width: 620px;
-    border-width: 12px 20px;
-  }
-  .next-stop > a {
-    grid-column: auto;
-    min-width: 170px;
+    --rest: 122px;
   }
   .how {
     padding-top: 60px;
@@ -1009,13 +987,18 @@ canvas.earth-words {
   margin: 14px auto 0;
 }
 .rank-pick {
-  align-self: center;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
   margin-top: 12px;
 }
 .rank-pick select {
   appearance: none;
+  flex: 0 1 200px;
+  min-width: 0;
+  text-overflow: ellipsis;
   min-height: 44px;
-  padding: 0 40px 0 18px;
+  padding: 0 34px 0 16px;
   border: 1.5px solid var(--color-line);
   border-radius: 99px;
   color: var(--color-red);
@@ -2365,6 +2348,8 @@ canvas.earth-words {
   font: 700 20px/1 var(--font-serif);
 }
 .hero-words {
+  z-index: 2;
+  grid-row: 1;
   text-align: center;
 }
 

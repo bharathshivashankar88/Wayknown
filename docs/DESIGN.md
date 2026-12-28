@@ -67,8 +67,8 @@ Until a country is painted, its stamp, cover and passport page show its own engr
 
 ## One thing on each screen (the owner's wish, 28 December 2026)
 
-- **Home** fits one screen without scrolling: the question, the globe in the middle, the next country, a link to all countries, and at most one line of news. Tapping a country on the globe puts it on the ticket.
+- **Home** fits one screen without scrolling: the globe is the page, wider than a phone, with the question above it and a slim ticket for the next country over its foot; all countries are behind the search icon; at most one line of news. Tapping a country on the globe puts it on the ticket.
 - **A country** holds its games. Each has Play and its own How to play. Nothing about games on Home.
 - The trail, challenges and friends live on the profile; titles are folded away there.
-- **Ranking** is the player's place and ten names with points. The period is a switch, the game a menu. Stamps are seen on a traveller's own page.
+- **Ranking** is the player's place and ten names with points. The period is a switch; the country and the game are menus (`ranking_in`). Every country page links to its own ranking. Stamps are seen on a traveller's own page.
 - **Passport** is the book, two arrows, Contents and Share. Real travels open from the first line of Contents.

@@ -85,6 +85,7 @@ export function Country({ iso, all, view }: { iso: string; all: Explore; view?: 
           {onward ? <ButtonLink href={homeOf(onward.country_iso, all)}>Next stop: {onward.country}</ButtonLink> : <ButtonLink href="#/passport">See your passport</ButtonLink>}
         </div>
       )}
+      <TextLink href={`#/ranking/world/all/${iso}`}>Ranking in {country}</TextLink>
       {today && games[0].state === 'done' && <TextLink href="#/play/again">Play Rare Finds again for fun</TextLink>}
     </Page>
   );

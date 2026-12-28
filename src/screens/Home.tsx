@@ -24,7 +24,7 @@ export function Home({ daily, all, dare }: { daily: Daily; all: Explore | null; 
   const news = newsOf(dare && dare.open && !(dare.pack ? dare.played : daily.run?.finished) ? dare : null, circle, last);
 
   return (
-    <Page tab="Home" className="front">
+    <Page tab="Home" className="front" right={<Find />}>
       <section className={`hero ${news ? 'has-news' : ''}`}>
         <img src={`${home}/chart-left.webp`} alt="" className="chart west" />
         <img src={`${home}/chart-right.webp`} alt="" className="chart east" />
@@ -38,13 +38,20 @@ export function Home({ daily, all, dare }: { daily: Daily; all: Explore | null; 
         </div>
         <Globe today={daily.country_iso} done={done} onPick={setPick} />
         <Ticket daily={daily} all={all} pick={pick} />
-        <a href="#/countries" className="hero-all">
-          All countries
-        </a>
       </section>
     </Page>
   );
 }
+
+/** The way to every country by name, for those the globe is too small to show */
+const Find = () => (
+  <a href="#/countries" aria-label="Find a country" className="find">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.200" strokeLinecap="round" aria-hidden="true">
+      <circle cx="10.500" cy="10.500" r="6.500" />
+      <path d="M15.500 15.500 21 21" />
+    </svg>
+  </a>
+);
 
 /** The one thing worth knowing on arrival: a dare first, then friends, then yesterday's result. */
 function newsOf(dare: Dare | null, circle: Circle | null, last: DayResult | null) {
@@ -71,9 +78,8 @@ function Ticket({ daily, all, pick }: { daily: Daily; all: Explore | null; pick:
     <section aria-label="Next country" aria-live="polite" className="ticket next-stop">
       <img key={iso} src={art.cover} alt="" />
       <div className="min-w-0">
-        <p>{iso === daily.country_iso ? 'Today’s country' : pick ? 'Your pick' : 'Next stop'}</p>
+        <p>{n === 0 ? 'All played today' : iso === daily.country_iso ? 'Today’s country' : pick ? 'Your pick' : 'Next stop'}</p>
         <h2>{art.name}</h2>
-        <small>{n === null ? '' : n ? `${n} ${n === 1 ? 'game' : 'games'} to play` : 'All played for today'}</small>
       </div>
       <ButtonLink href={all ? homeOf(iso, all) : '#/today'}>{n === 0 ? 'Open' : begun ? 'Carry on' : 'Explore'}</ButtonLink>
     </section>

@@ -533,6 +533,9 @@
   .five-game b {
     font-size: 18.5px;
   }
+  .five-game small {
+    font-size: 14px;
+  }
   .five-game .play {
     padding: 8px 15px;
   }

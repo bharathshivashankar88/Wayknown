@@ -139,8 +139,8 @@ export const at = (d: Daily, page: 'intro' | 'play' | 'share') => (d.pack ? `#/c
 export const openQuestion = (run: number) => rpc<Run>('open_question', { p_run: run });
 export const answerDaily = (run: number, guess: string) => rpc<Reply>('answer_daily', { p_run: run, p_guess: guess });
 export const getPassport = () => rpc<PassportCountry[]>('passport');
-/** One game, or all five together. Points here are the saved ones, so the five add up to the overall ranking. */
-export const getRankings = (board: RankBoard, game: GameId | 'all' = 'all') => rpc<Rankings>('standings', { p_board: board, p_game: game });
+/** One game, or all five together; one country, or everywhere. Points here are the saved ones, so the five add up to the overall ranking. */
+export const getRankings = (board: RankBoard, game: GameId | 'all' = 'all', iso: string | null = null) => rpc<Rankings>('ranking_in', { p_board: board, p_game: game, p_iso: iso });
 /** Today so far, or the last day finished before today. */
 export const getDayResult = (today: boolean) => rpc<DayResult | null>('day_result', { p_today: today });
 export const getTrail = () => rpc<Trail>('trail');

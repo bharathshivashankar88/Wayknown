@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExtern
 
 import { Button, ButtonLink, Page } from './components/ui';
 import { getAccount, getDaily, getExplore, getPack, getPassport, type Daily, type Explore, type GameId, type PassportCountry, type Run } from './lib/api';
-import { countryArt } from './lib/countries';
+import { countryArt, playable } from './lib/countries';
 import { useDare } from './lib/dare';
 import { PERKS } from './lib/perks';
 import { Country } from './games/Country';
@@ -23,7 +23,7 @@ const Game = lazy(() => import('./games/Play'));
 const Countries = lazy(() => import('./screens/Countries').then((m) => ({ default: m.Countries })));
 const Share = lazy(() => import('./screens/Share').then((m) => ({ default: m.Share })));
 
-/** Hash routes keep every screen working on static hosting: #/, #/today, #/play, #/play/again, #/ranking, #/ranking/week, #/ranking/world, #/ranking/friends (and one game: #/ranking/week/pinpoint), #/d/code (a friend's dare), #/passport, #/passport/been, #/passport/perks and #/perks/id (sample version only), #/profile(/edit, /settings), #/t/code (another traveller), #/share, #/share/stamp, #/share/last; #/countries for all of them; #/c/IN for a country and its games (#/today for today's): /play and /share(/stamp) are Rare Finds there, /pinpoint, /where, /table and /time the others, /stamp its Expedition stamp */
+/** Hash routes keep every screen working on static hosting: #/, #/today, #/play, #/play/again, #/ranking, #/ranking/week, #/ranking/world, #/ranking/friends (and one game: #/ranking/week/pinpoint, or one country: #/ranking/world/all/JP), #/d/code (a friend's dare), #/passport, #/passport/been, #/passport/perks and #/perks/id (sample version only), #/profile(/edit, /settings), #/t/code (another traveller), #/share, #/share/stamp, #/share/last; #/countries for all of them; #/c/IN for a country and its games (#/today for today's): /play and /share(/stamp) are Rare Finds there, /pinpoint, /where, /table and /time the others, /stamp its Expedition stamp */
 const subscribe = (cb: () => void) => {
   window.addEventListener('hashchange', cb);
   return () => window.removeEventListener('hashchange', cb);
@@ -148,7 +148,8 @@ function Screens() {
   if (route.startsWith('/ranking')) {
     const board = (['friends', 'world', 'week'] as const).find((b) => b === route.split('/')[2]) ?? 'today';
     const game = GAMES.find((g) => g.id === route.split('/')[3])?.id ?? 'all';
-    return <Ranking key={`${board}/${game}`} board={board} game={game} country={daily.country} iso={daily.country_iso} finished={!!daily.run?.finished} />;
+    const at = playable.find((c) => c.iso === route.split('/')[4]?.toUpperCase())?.iso ?? null;
+    return <Ranking key={`${board}/${game}/${at}`} board={board} game={game} at={at} today={daily.country_iso} finished={!!daily.run?.finished} />;
   }
   if (route.startsWith('/share/last') || (route.startsWith('/share') && daily.run?.finished)) {
     const view = route.endsWith('/last') ? 'last' : route.endsWith('/stamp') ? 'stamp' : 'postcard';
