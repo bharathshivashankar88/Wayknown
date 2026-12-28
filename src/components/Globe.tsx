@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { countryArt, flagOf } from '../lib/countries';
 import type { Earth } from '../lib/earth';
+import type { Names } from '../lib/names';
 import { calm } from '../lib/seen';
 
 /** The countries that can be played, and where their landmark stands. */
@@ -20,6 +21,7 @@ const ease = (dt: number, speed: number) => 1 - Math.exp(-dt * speed);
 export function Globe({ today, done }: { today: string; done: Set<string> }) {
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const words = useRef<HTMLCanvasElement>(null);
   const label = useRef<HTMLSpanElement>(null);
   const [pick, setPick] = useState<string | null>(null);
   const [flat, setFlat] = useState(false);
@@ -36,6 +38,8 @@ export function Globe({ today, done }: { today: string; done: Set<string> }) {
     const pins = OPEN.map((iso) => ({ iso, el: box.querySelector<HTMLElement>(`[data-pin="${iso}"]`)!, lon: PINS[iso][0] * rad, lat: PINS[iso][1] * rad }));
     const still = calm();
     let earth: Earth | null = null;
+    let names: Names | null = null;
+    const spots = pins.map((p) => ({ iso: p.iso, x: 0, y: 0, z: 0 }));
     let gone = false;
     let [lon, lat] = [((PINS[first.current] ?? [62])[0] - 14) * rad, TILT]; // today's country starts in front
     let [spin, nod] = [still ? 0 : -TURN, 0]; // radians a second
@@ -89,7 +93,7 @@ export function Globe({ today, done }: { today: string; done: Set<string> }) {
       if (earth) earth.draw([Math.cos(lon), -Math.sin(lon) * sl, Math.sin(lon) * cl, 0, cl, sl, -Math.sin(lon), -Math.cos(lon) * sl, Math.cos(lon) * cl], lit);
       else node.style.backgroundPositionX = `${-R - (lon / (2 * Math.PI)) * 4 * R}px`;
 
-      for (const p of pins) {
+      for (const [i, p] of pins.entries()) {
         let x = Math.cos(p.lat) * Math.sin(p.lon - lon);
         const [y1, z1] = [Math.sin(p.lat), Math.cos(p.lat) * Math.cos(p.lon - lon)];
         let [y, z] = [y1 * cl - z1 * sl, y1 * sl + z1 * cl];
@@ -99,6 +103,7 @@ export function Globe({ today, done }: { today: string; done: Set<string> }) {
           y = p.lat / (Math.PI / 2);
           z = Math.min(1, (1 - Math.hypot(x, y)) * 2);
         }
+        Object.assign(spots[i], { x, y, z });
         const show = Math.max(0, Math.min(1, (z - 0.02) / 0.2));
         const s = p.el.style;
         s.transform = `translate3d(${x * R}px, ${-y * R}px, 0) scale(${0.7 + 0.3 * Math.max(0, z)})`;
@@ -107,6 +112,7 @@ export function Globe({ today, done }: { today: string; done: Set<string> }) {
         s.pointerEvents = show < 0.6 ? 'none' : '';
         p.el.classList.toggle('near', p.iso === hover);
       }
+      if (earth) names?.draw(lon, lat, R, spots, dt);
     };
 
     /** The country under a point of the screen. */
@@ -196,6 +202,7 @@ export function Globe({ today, done }: { today: string; done: Set<string> }) {
       R = (w / 2) * (box.classList.contains('flat') ? 1 : RADIUS);
       box.style.setProperty('--r', `${R}px`);
       earth?.resize(w);
+      names?.resize(w);
     };
     const size = new ResizeObserver(fit);
     size.observe(node);
@@ -223,6 +230,14 @@ export function Globe({ today, done }: { today: string; done: Set<string> }) {
         box.dataset.ready = '';
       })
       .catch(() => !gone && setFlat(true));
+    import('../lib/names')
+      .then(({ createNames }) => createNames(words.current!, OPEN))
+      .then((made) => {
+        if (gone) return;
+        names = made;
+        fit();
+      })
+      .catch(() => {}); // a globe without names still turns
     return () => {
       gone = true;
       cancelAnimationFrame(frame);
@@ -238,6 +253,7 @@ export function Globe({ today, done }: { today: string; done: Set<string> }) {
     <div className="world">
       <div ref={stage} className={`earth ${flat ? 'flat' : ''}`}>
         <canvas ref={canvas} aria-hidden="true" />
+        <canvas ref={words} aria-hidden="true" className="earth-words" />
         <ul aria-label="Countries to explore">
           {OPEN.map((iso) => (
             <li key={iso} data-pin={iso} className={pick === iso ? 'chosen' : ''}>

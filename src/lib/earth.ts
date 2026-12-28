@@ -58,12 +58,12 @@ void main() {
   float day = smoothstep(-0.25, 0.85, dot(N, L));
   // the shade of the ball itself is engraved as well: lines grow heavier towards its dark side
   float night = 1.0 - day;
-  float dark = clamp((0.93 - lum) * 1.25 + night * 0.4, 0.0, 1.0);
+  float dark = clamp((0.78 - lum) * 1.25 + night * 0.4, 0.0, 1.0);
   float row = vUv.y * uLines + dark * 1.1; // lines rise over the mountains
-  float ink = ruled(row, smoothstep(0.08, 1.0, dark) * 0.68);
+  float ink = ruled(row, smoothstep(0.2, 1.05, dark) * 0.5);
   ink = max(ink, ruled(vUv.x * uLines * 1.4 + vUv.y * uLines * 0.7, smoothstep(0.66, 1.0, dark) * 0.5) * smoothstep(0.66, 0.85, dark));
-  vec3 paper = mix(col, col / max(lum, 0.2) * max(lum, 0.72), 0.7);
-  vec3 earth = mix(paper, vec3(0.09, 0.2, 0.28), ink * 0.78);
+  vec3 paper = mix(col, col / max(lum, 0.2) * max(lum, 0.6), 0.35);
+  vec3 earth = mix(paper, vec3(0.09, 0.2, 0.28), ink * 0.5);
   float glint = ruled(vUv.y * uLines, 0.1 + 0.26 * smoothstep(0.2, 0.46, lum));
   vec3 water = mix(col, vec3(0.62, 0.82, 0.8), glint * (0.06 + 0.13 * day));
   col = mix(water, earth, smoothstep(0.35, 0.65, m.b));

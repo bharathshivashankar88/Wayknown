@@ -358,8 +358,11 @@ body:has(.wrapping) {
 .earth[data-ready] canvas {
   opacity: 1;
 }
+canvas.earth-words {
+  pointer-events: none;
+}
 /* without a graphics chip: the same painting, sliding by in a circle */
-.earth.flat canvas {
+.earth.flat canvas:not(.earth-words) {
   width: calc(var(--s) * 0.816);
   height: calc(var(--s) * 0.816);
   opacity: 1;
