@@ -25,7 +25,7 @@ Save them as `art/<iso>/1.webp` to `5.webp` (1024 by 1536, no frame or text, Com
 One row in `public.game_sets` is one set of one game for one country: `parts` (what players see) and `answers` (never sent). Load them straight into the database, never through this repository. Players get one set a day, so every new row is another day of play.
 
 - **Pinpoint:** five sights as a wish ("Bow to the deer in Nara"), each with latitude and longitude. Outlines come from `python3 art/build_maps.py` (Natural Earth's India view, so India has its official border).
-- **Where in the World?:** five paintings per set, `public/art/expedition/<iso>-1.webp` to `-5.webp`, cut by `art/build_expedition.py` from `art/<iso>/`. The picture must show no text. Needs five painted places, so Egypt (two missing), Brazil and Mexico wait.
+- **Where in the World?:** five paintings per set, `public/art/expedition/<iso>-1.webp` to `-5.webp`, cut by `art/build_expedition.py` from `art/<iso>/`. The picture must show no text. Needs five painted places: Japan, India, Italy, Brazil, Mexico and Egypt have them.
 - **Local Table:** a dish, one line about it, five things of which exactly two belong. The other three must be wrong in every household's version.
 - **Time Traveller:** five moments well apart in time, with dates nobody disputes.
 
@@ -37,6 +37,6 @@ One row in `public.game_sets` is one set of one game for one country: `parts` (w
 
 ## Countries without a painting
 
-A country can open before it has paintings. Add it to `art/atlas.json` and `art/boxes.json`, then run `art/build_atlas.py <geojson of countries> <geojson of provinces> <relief image> <ISO>` with `PYTHONPATH=art`. It engraves a map for the stamp, cover, passport and row, and Pinpoint uses `src/games/maps/<ISO>.json` from `art/build_maps.py`. Add the row to `src/lib/atlas.ts`. When five paintings arrive, follow "A country with its five paintings" and remove it from the atlas.
+A country can open before it has paintings. Add it to `art/atlas.json` and `art/boxes.json`, then run `art/build_atlas.py <geojson of countries> <geojson of provinces> <relief image> <ISO>` with `PYTHONPATH=art`. It engraves a map for the stamp, cover, passport and row, and Pinpoint uses `src/games/maps/<ISO>.json` from `art/build_maps.py`. Add the row to `src/lib/atlas.ts`. When paintings arrive, save them as `art/<iso>/1.webp` to `5.webp`, name the places in `art/places.json` and `PLACES` in `src/lib/atlas.ts`, run `art/build_painted.py`, trace the first one in `ROUGH` of `art/build_landmarks.py`, run `build_thumbs.py`, and give the landmark a place in `PAINTED` in `Globe.tsx`. One painting is enough to begin. With five, add the country to the list in `build_expedition.py` and load a `where` set.
 
 Switch on questions (`review_status`, `approved`) only after the site that knows the country is live.

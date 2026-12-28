@@ -1,8 +1,8 @@
 """One design for every country's stamps: the cover stamp on Home, and the five level stamps.
 Same paper, same frame, same name banner, same flag plaque; only the painting, colour and names change.
-  python3 art/build_covers.py
+  python3 art/build_covers.py [iso ...]
 """
-import base64, io, math
+import base64, io, math, sys
 import numpy as np
 from PIL import Image, ImageEnhance, ImageFilter
 from playwright.sync_api import sync_playwright
@@ -14,12 +14,12 @@ C = {
     'jp': ('日本', None, 'JAPAN', '#0f5c56', JP),
     'in': ('भारत', 'D', 'INDIA', '#8c2f2a', ['TAJ MAHAL', 'HAWA MAHAL', 'VARANASI', 'HAMPI', 'ROOT BRIDGES']),
     'it': ('ITALIA', 'S', 'ITALY', '#2f5d34', ['COLOSSEUM', 'VENICE', 'MANAROLA', 'ALBEROBELLO', 'CIVITA']),
-    'eg': ('مصر', 'A', 'EGYPT', '#8a5a1c', ['GIZA', 'KARNAK', 'ABU SIMBEL', 'GIZA', 'GIZA']),
-    'br': ('BRASIL', 'S', 'BRAZIL', '#0d6b4d', ['RIO DE JANEIRO'] * 5),
-    'mx': ('MÉXICO', 'S', 'MEXICO', '#1b5c70', ['CHOLULA'] * 5),
+    'eg': ('مصر', 'A', 'EGYPT', '#8a5a1c', ['GIZA', 'KARNAK', 'ABU SIMBEL', 'SIWA', 'WHITE DESERT']),
+    'br': ('BRASIL', 'S', 'BRAZIL', '#0d6b4d', ['SUGARLOAF', 'IGUAÇU', 'OLINDA', 'LENÇÓIS', 'AMAZON']),
+    'mx': ('MÉXICO', 'S', 'MEXICO', '#1b5c70', ['CHICHÉN ITZÁ', 'GUANAJUATO', 'TULUM', 'HIERVE EL AGUA', 'MONARCH FOREST']),
 }
 # where the cover picture starts on the first painting, from the top
-TOP = {'in': 330, 'it': 300, 'eg': 345}
+TOP = {'in': 330, 'it': 300, 'eg': 345, 'br': 229, 'mx': 345}
 CREAM = '#f8ebd0'
 spokes = ''.join(f'<path d="M45 30L{45+8.6*math.cos(k*math.pi/12):.2f} {30+8.6*math.sin(k*math.pi/12):.2f}"/>' for k in range(24))
 FLAG = {  # 90 by 60
@@ -116,7 +116,7 @@ def main():
         def shot(page, svg):
             page.set_content(f'<style>{css}*{{margin:0}}body{{background:transparent}}svg{{display:block}}</style>{svg}'); page.evaluate('document.fonts.ready'); page.wait_for_timeout(200)
             return np.asarray(Image.open(io.BytesIO(page.screenshot(omit_background=True))).convert('RGBA')).astype(float)
-        for iso in C:
+        for iso in sys.argv[1:] or C:
             (ROOT / f'public/art/flags/{iso}.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 60">{FLAG[iso]}</svg>\n')
             if iso == 'jp':
                 pics = [Image.open(ROOT / f'art/jp/original-{k}.webp').convert('RGB').crop((66, 176, 494, 900)) for k in range(1, 6)]

@@ -1,6 +1,6 @@
 type Row = [iso: string, name: string, lon: number, lat: number, wide: number];
 type Name = { row: Row; pic: HTMLCanvasElement; w: number; h: number; /** its place on the sheet of flags */ cell: number; show: number; flag: number };
-type Spot = { iso: string; x: number; y: number; z: number };
+type Spot = { iso: string; x: number; y: number; z: number; /** its landmark, in radii */ wide: number };
 
 const rad = Math.PI / 180;
 const HIGH = 0.11; // how far the flags float above the ground, in radii
@@ -66,8 +66,10 @@ export async function createNames(canvas: HTMLCanvasElement, /** the countries t
       type Box = [number, number, number, number];
       const taken: Box[] = [];
       const free = (b: Box) => !taken.some((t) => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1]);
-      const mark = R * 0.17;
-      for (const p of pins) if (p.z > 0.1) taken.push([p.x * R - mark, -p.y * R - mark * 1.4, p.x * R + mark, -p.y * R + R * 0.03]);
+      for (const p of pins) {
+        const mark = (R * p.wide) / 2;
+        if (p.z > 0.1) taken.push([p.x * R - mark, -p.y * R - mark * 1.5, p.x * R + mark, -p.y * R + R * 0.02]);
+      }
       const fw = Math.max(13, R * 0.075);
       const fh = (fw * 2) / 3;
       for (const n of names) {

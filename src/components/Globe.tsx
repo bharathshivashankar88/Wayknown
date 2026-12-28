@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 
 import { ATLAS } from '../lib/atlas';
 import { countryArt } from '../lib/countries';
@@ -6,10 +6,14 @@ import type { Earth } from '../lib/earth';
 import type { Names } from '../lib/names';
 import { calm } from '../lib/seen';
 
-/** The painted countries, and where their landmark stands. */
-const PAINTED: Record<string, [lon: number, lat: number]> = { JP: [138, 36.5], IN: [79, 22], IT: [12.5, 42.5], EG: [30, 27], BR: [-52, -10], MX: [-102, 23.5] };
+/** Where a country's landmark stands, and how wide it is, in radii. Neighbours in Europe are small and a little apart; Switzerland, Portugal, the Netherlands and Singapore have no room for theirs. */
+const PAINTED: Record<string, [lon: number, lat: number, wide: number]> = {
+  JP: [138, 36.5, 0.26], IN: [79, 22, 0.28], EG: [29, 25.5, 0.2], BR: [-52, -10, 0.32], MX: [-102, 23.5, 0.24], US: [-97, 38, 0.15], AU: [134, -26, 0.34], CN: [103, 34, 0.25], PE: [-74.5, -10, 0.19],
+  GB: [-2, 53, 0.13], FR: [1.5, 46, 0.08], ES: [-4.5, 38.5, 0.12], IT: [13.5, 41.5, 0.13], DE: [11.5, 50.5, 0.12], GR: [22.5, 37.5, 0.12], TR: [35.5, 38.5, 0.16], MA: [-7, 30.5, 0.16], AE: [54.5, 22.5, 0.15], JO: [38, 31.5, 0.075],
+  TH: [101, 14.5, 0.14], VN: [107, 20.5, 0.13], ID: [111, -7.5, 0.17],
+};
 /** Every country that can be played */
-const PINS: Record<string, [lon: number, lat: number]> = { ...PAINTED, ...Object.fromEntries(Object.entries(ATLAS).map(([iso, [, , , , , lon, lat]]) => [iso, [lon, lat]])) };
+const PINS: Record<string, [lon: number, lat: number]> = { ...Object.fromEntries(Object.entries(ATLAS).map(([iso, [, , , , , lon, lat]]) => [iso, [lon, lat]])), ...Object.fromEntries(Object.entries(PAINTED).map(([iso, [lon, lat]]) => [iso, [lon, lat]])) };
 const OPEN = Object.keys(PINS);
 const RADIUS = 0.8; // of half the canvas
 const TILT = 0.3; // seen a little from the north
@@ -43,7 +47,7 @@ export function Globe({ today, done, onPick }: { today: string; done: Set<string
     const still = calm();
     let earth: Earth | null = null;
     let names: Names | null = null;
-    const spots = pins.map((p) => ({ iso: p.iso, x: 0, y: 0, z: 0 }));
+    const spots = pins.map((p) => ({ iso: p.iso, x: 0, y: 0, z: 0, wide: PAINTED[p.iso]?.[2] ?? 0 }));
     const landmarks = spots.filter((p) => p.iso in PAINTED); // only these take room from the names
     let gone = false;
     let [lon, lat] = [((PINS[first.current] ?? [62])[0] - 14) * rad, TILT]; // today's country starts in front
@@ -261,7 +265,7 @@ export function Globe({ today, done, onPick }: { today: string; done: Set<string
         <canvas ref={words} aria-hidden="true" className="earth-words" />
         <ul aria-label="Countries to explore">
           {OPEN.map((iso) => (
-            <li key={iso} data-pin={iso} className={`${pick === iso ? 'chosen' : ''} ${iso in PAINTED ? '' : 'bare'}`}>
+            <li key={iso} data-pin={iso} style={iso in PAINTED ? ({ '--w': PAINTED[iso][2] } as CSSProperties) : undefined} className={`${pick === iso ? 'chosen' : ''} ${iso in PAINTED ? '' : 'bare'}`}>
               <button type="button" aria-pressed={pick === iso} aria-label={`${countryArt(iso)!.name}${iso === today ? ', today’s country' : ''}${done.has(iso) ? ', explored' : ''}`} onClick={() => (pick === iso ? (location.hash = hrefOf(iso)) : choose(iso))}>
                 {iso in PAINTED && <img src={countryArt(iso)!.landmark} alt="" draggable={false} className="landmark" />}
                 {iso === today && <span className="pin-today">Today</span>}
@@ -271,7 +275,7 @@ export function Globe({ today, done, onPick }: { today: string; done: Set<string
                     <path d="M5.800 10.300l3 3 5.400-6.200" />
                   </svg>
                 )}
-                {(iso in PAINTED || pick === iso) && <img src={countryArt(iso)!.cover} alt="" draggable={false} className="pin-stamp" />}
+                {pick === iso && <img src={countryArt(iso)!.cover} alt="" draggable={false} className="pin-stamp" />}
               </button>
             </li>
           ))}

@@ -1,4 +1,4 @@
-import { ATLAS } from './atlas';
+import { ATLAS, PLACES } from './atlas';
 
 /** The five stamp levels; `ink` is what the passport's entry stamps are pressed in. The rarer the answer, the rarer the stamp: 10 points per level. */
 export const LEVELS = [
@@ -45,13 +45,13 @@ export type CountryArt = {
 
 const base = `${import.meta.env.BASE_URL}art`;
 
-/** The open countries. Five places when all are painted (art/build_covers.py), one until then (art/build_country.py). */
+/** The open countries. With all five places painted (art/build_covers.py). */
 const PACKS = [
   { iso: 'IN', name: 'India', places: ['Taj Mahal', 'Hawa Mahal', 'Varanasi', 'Hampi', 'Root Bridges'], height: 1267 },
   { iso: 'IT', name: 'Italy', places: ['Colosseum', 'Venice', 'Manarola', 'Alberobello', 'Civita'], height: 1267 },
-  { iso: 'EG', name: 'Egypt', places: ['Giza', 'Karnak', 'Abu Simbel', 'Giza', 'Giza'], height: 1267 },
-  { iso: 'BR', name: 'Brazil', places: ['Rio de Janeiro'], height: 881 },
-  { iso: 'MX', name: 'Mexico', places: ['Cholula'], height: 876 },
+  { iso: 'EG', name: 'Egypt', places: ['Giza', 'Karnak', 'Abu Simbel', 'Siwa', 'White Desert'], height: 1267 },
+  { iso: 'BR', name: 'Brazil', places: ['Sugarloaf', 'Iguaçu', 'Olinda', 'Lençóis', 'Amazon'], height: 1267 },
+  { iso: 'MX', name: 'Mexico', places: ['Chichén Itzá', 'Guanajuato', 'Tulum', 'Hierve el Agua', 'Monarch forest'], height: 1267 },
 ];
 
 const fromPainting = ({ iso, name, places, height }: (typeof PACKS)[number]): [string, CountryArt] => {
@@ -76,15 +76,16 @@ const fromPainting = ({ iso, name, places, height }: (typeof PACKS)[number]): [s
         name: places[n - 1] ?? places[0],
         src: `${at}/stamp-${n}.webp`,
         small: `${at}/stamp-${n}-small.webp`,
-        scene: `${at}/scene-${n}.webp`,
+        scene: `${at}/scene-${places[n - 1] ? n : 1}.webp`,
         paper: `${base}/jp/pattern-${n}.svg`,
       })),
     },
   ];
 };
 
-/** One engraved map, in every part. */
+/** One engraved map, in every part, until the country has paintings. */
 const fromMap = (iso: string, name: string): [string, CountryArt] => {
+  if (PLACES[iso]) return fromPainting({ iso, name, places: PLACES[iso], height: 1267 });
   const [, art] = fromPainting({ iso, name, places: [name], height: 720 });
   return [iso, { ...art, width: 720, map: true, stamps: art.stamps.map((s) => ({ ...s, scene: art.stamps[0].scene })) }];
 };

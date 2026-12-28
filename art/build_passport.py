@@ -36,8 +36,6 @@ def save(path, ink, alpha, q=82):
 for iso, ink in THEME.items():
     for n in (5,):  # only the gold seal carries a picture; the other stamps are plain ink
         src = cv2.imread(f'public/art/{iso}/scene-{n}.webp')
-        if iso in ('br', 'mx') and n > 3:  # the bottom of these still shows the edge of the painting's flag
-            src = src[: int(src.shape[0] * 0.72), int(src.shape[1] * 0.14) : int(src.shape[1] * 0.86)]
         g = cv2.cvtColor(cv2.resize(src, (360, 360), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY)
         g = cv2.createCLAHE(2.0, (4, 4)).apply(g)
         g = cv2.bilateralFilter(g, 9, 40, 9)

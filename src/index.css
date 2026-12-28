@@ -390,7 +390,8 @@ canvas.earth-words {
   position: absolute;
   bottom: calc(var(--r) * -0.045);
   left: 0;
-  width: max(46px, calc(var(--r) * 0.36));
+  width: calc(var(--r) * var(--w, 0.3));
+  min-width: 24px;
   translate: -50% 0;
   touch-action: pan-y;
   cursor: pointer;
@@ -413,11 +414,6 @@ canvas.earth-words {
   transition:
     opacity 0.2s,
     scale 0.35s var(--ease-soft);
-}
-[data-pin='JP'] .landmark,
-[data-pin='MX'] .landmark {
-  width: 80%;
-  margin-inline: auto;
 }
 .pin-done {
   position: absolute;
@@ -489,6 +485,7 @@ canvas.earth-words {
 .chosen .pin-stamp {
   scale: 1;
   rotate: -2deg;
+  animation: pop 0.45s var(--ease-soft);
   pointer-events: auto;
 }
 .near .landmark {

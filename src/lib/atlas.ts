@@ -1,3 +1,27 @@
+/** Those of them that have paintings, and the places on their stamps, Common to Legendary (the same list as art/places.json). A level without one yet borrows the first. */
+export const PLACES: Record<string, string[]> = {
+  FR: ['Eiffel Tower'],
+  ES: ['Sagrada Família'],
+  TH: ['Wat Arun'],
+  AU: ['Sydney Harbour Bridge'],
+  GB: ['Big Ben'],
+  TR: ['Cappadocia'],
+  GR: ['Santorini'],
+  AE: ['Dubai Creek'],
+  US: ['Statue of Liberty'],
+  CN: ['Great Wall'],
+  VN: ['Hạ Long Bay'],
+  CH: ['Matterhorn'],
+  PT: ['Lisbon'],
+  SG: ['Chinatown'],
+  ID: ['Borobudur'],
+  MA: ['Aït Benhaddou'],
+  DE: ['Neuschwanstein'],
+  PE: ['Machu Picchu'],
+  NL: ['Kinderdijk'],
+  JO: ['Petra'],
+};
+
 /** The countries drawn as engraved maps (art/build_atlas.py) until they have paintings of their own.
  * Name, its own name for itself, the word a traveller sees on arriving, its three letters, the ink of its passport page, and where it lies. */
 export const ATLAS: Record<string, [name: string, native: string, arrived: string, code: string, tint: string, lon: number, lat: number]> = {
