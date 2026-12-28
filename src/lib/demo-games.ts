@@ -91,6 +91,6 @@ export function sampleWorld(names: Record<string, string>, trips: Record<string,
       games: [rare(trips[iso]), ...IDS.map((id, i): GameState => ({ game: id, state: id === 'where' && 'EGBRMX'.includes(iso) ? 'soon' : 'done', ever: DONE[iso][i] !== null, best: DONE[iso][i], points: DONE[iso][i] ?? 0, left: 2 }))],
     })),
   ];
-  const earned = [today, ...Object.values(trips)].reduce((a, r) => a + (r?.finished ? r.points : 0), 0) + IDS.reduce((a, id) => a + (plays[id]?.points ?? 0), 0);
+  const earned = [today, ...Object.values(trips)].reduce((a, r) => a + (r?.finished ? 2 * r.points : 0), 0) + IDS.reduce((a, id) => a + (plays[id]?.points ?? 0), 0);
   return { points: 6840 + earned, today: 'JP', saved: true, countries };
 }

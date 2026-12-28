@@ -1,7 +1,7 @@
 {
  "name": "roamly",
  "short_name": "roamly",
- "description": "One country a day, five questions.",
+ "description": "A new country every day, and five games in every country.",
  "id": "./",
  "start_url": "./",
  "scope": "./",

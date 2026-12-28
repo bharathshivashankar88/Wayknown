@@ -97,7 +97,7 @@ export function HowToPlay({ art }: { art: CountryArt }) {
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-center font-serif text-[18px] italic">Rarer answers earn more points.</p>
+        <p className="mt-3 text-center font-serif text-[18px] italic">Rarer answers earn more points, and Rare Finds counts double in your saved points.</p>
         <p className="text-center">
           <a href="#/today" className="poster-link">
             Try today’s country

@@ -6,7 +6,7 @@ import { leather, LOOKS } from '../lib/looks';
 import { INK, WorldStamp, type Country, type World } from './Been';
 import type { Moment } from './Book';
 import { EmptyStamp, EntryStamp, SANS, SERIF, stampDate, T, VisitStamp, Worn } from './Ink';
-import { emblemOf } from './ui';
+import { emblemOf, Wordmark } from './ui';
 
 /** The pages of the passport, 360 by 500 units each, drawn only with attributes so that any page can be saved as a picture. */
 const paper = `${import.meta.env.BASE_URL}art/passport`;
@@ -355,9 +355,7 @@ export function CoverPage({ home }: { home?: Country }) {
       <T x={180} y={98} s={28} fill="#ecca78" font={SERIF} gap={2}>
         Passport
       </T>
-      <T x={180} y={400} s={44} fill="#ecca78" font={SERIF}>
-        roamly.
-      </T>
+      <Wordmark x="110" y="364" width="140" height="42" color="#ecca78" dot="#ecca78" />
       <T x={180} y={428} s={14} w={500} fill="#ecca78" font={SERIF} italic max={290}>
         {home ? `Travelling from ${home.name}` : 'For travellers of the whole world'}
       </T>

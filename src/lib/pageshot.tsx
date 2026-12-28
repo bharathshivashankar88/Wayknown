@@ -5,7 +5,8 @@ import type { ReactElement } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 
-import { BRAND, LINK_TEXT } from './brand';
+import { LINK_TEXT } from './brand';
+import { LOGO } from './logo';
 
 const data = async (url: string) => {
   const r = await fetch(url);
@@ -114,12 +115,15 @@ export async function shoot(page: ReactElement, [light, dark]: string[], cover: 
   x.restore();
 
   x.fillStyle = cover ? '#102b40' : '#faf3e5';
-  x.textAlign = 'left';
-  x.font = "700 62px 'Source Serif 4 Variable', Georgia, serif";
-  x.fillText(BRAND, 122, 1296);
-  const past = 122 + x.measureText(BRAND).width;
+  x.save();
+  x.translate(118, 1239);
+  x.scale(0.235, 0.235);
+  x.fill(new Path2D(LOGO.word));
   x.fillStyle = cover ? '#cb2919' : '#ff8a78';
-  x.fillText('.', past, 1296);
+  x.beginPath();
+  x.arc(...LOGO.dot, 0, 2 * Math.PI);
+  x.fill();
+  x.restore();
   x.fillStyle = cover ? '#102b40' : '#faf3e5';
   x.textAlign = 'right';
   x.font = "italic 600 34px 'Source Serif 4 Variable', Georgia, serif";

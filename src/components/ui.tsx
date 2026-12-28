@@ -1,7 +1,8 @@
-import type { AnchorHTMLAttributes, ComponentProps, ReactNode } from 'react';
+import type { AnchorHTMLAttributes, ComponentProps, ReactNode, SVGProps } from 'react';
 
 import { BRAND, DEMO, LINK } from '../lib/brand';
 import { ANIMALS, useCrest } from '../lib/identity';
+import { LOGO } from '../lib/logo';
 
 const SHAPE = 'flex min-h-14 w-full items-center justify-center rounded-[18px] px-6 text-[22px] font-bold transition-[transform,background-color] duration-150 active:scale-[0.98]';
 const MAIN = `${SHAPE} bg-red font-serif text-page hover:bg-red-deep disabled:opacity-60`;
@@ -18,13 +19,18 @@ export const TextLink = ({ className = '', ...p }: AnchorHTMLAttributes<HTMLAnch
   <a {...p} className={`inline-flex min-h-11 items-center justify-center text-[16px] font-semibold text-teal underline-offset-4 hover:underline ${className}`} />
 );
 
+/** The logo itself, in the colour of the text around it, with its red dot */
+export const Wordmark = ({ dot = 'var(--color-red)', ...p }: SVGProps<SVGSVGElement> & { dot?: string }) => (
+  <svg viewBox={LOGO.box} aria-hidden="true" {...p}>
+    <path d={LOGO.word} fill="currentColor" />
+    <circle cx={LOGO.dot[0]} cy={LOGO.dot[1]} r={LOGO.dot[2]} fill={dot} />
+  </svg>
+);
 export const Logo = () => (
-  <a href="#/" aria-label={`${BRAND}, home`} className="font-serif text-[34px] leading-none font-bold tracking-[-0.02em] text-navy">
-    {BRAND}
-    <span className="text-red">.</span>
+  <a href="#/" aria-label={`${BRAND}, home`} className="flex min-h-11 items-center text-navy">
+    <Wordmark className="w-[124px]" />
   </a>
 );
-
 
 /** A title between two short lines, as on an old postcard */
 export const Rule = ({ children, as: Tag = 'p', className = '' }: { children: ReactNode; as?: 'p' | 'h1'; className?: string }) => (

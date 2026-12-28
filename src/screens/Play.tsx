@@ -391,6 +391,7 @@ function Finished({ daily, run, dare, onMet }: { daily: Daily; run: Run; dare?: 
             <p className="min-h-6 text-[16px] leading-snug text-navy-soft" aria-live="polite">
               {run.practice ? 'This one doesn’t count towards your passport.' : place}
             </p>
+            {!run.practice && run.points > 0 && <p className="text-[16px] leading-snug font-semibold text-teal">+{2 * run.points} saved. Rare Finds counts double.</p>}
           </div>
           <ol className="score-stamps">
             {run.questions.map((q, i) => (
