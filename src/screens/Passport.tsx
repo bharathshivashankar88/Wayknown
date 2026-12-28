@@ -68,7 +68,7 @@ export function Passport({ passport, been: startAtBeen, perks }: { passport: Pas
       'My roamly passport.',
       () => <CoverPage home={home} />,
       me && !me.home && (
-        <Hot at={[62, 316, 236, 0.1]} href="#/profile/edit" className="min-h-12 rounded-full bg-red text-[max(16px,4.600cqw)] font-bold text-page">
+        <Hot at={[62, 192, 236, 0.1]} href="#/profile/edit" className="min-h-12 rounded-full bg-red text-[max(16px,4.600cqw)] font-bold text-page">
           Choose your country
         </Hot>
       ),

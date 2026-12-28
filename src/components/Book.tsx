@@ -111,7 +111,7 @@ export function Book({ sheets, open, onOpen, leather, children }: { sheets: Shee
       </div>
       <nav aria-label="Pages" className="turners">
         <Turner to={want > 0 ? nameOf(want - 1) : ''} say="Previous page" onClick={() => move(-1)} />
-        <div className="flex flex-wrap items-center justify-center gap-3">{children}</div>
+        <div className="flex items-center justify-center gap-1 min-[390px]:gap-3">{children}</div>
         <Turner next to={want < last ? nameOf(want + 1) : ''} say="Next page" onClick={() => move(1)} />
       </nav>
       <p role="status" className="sr-only">
