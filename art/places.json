@@ -2,5 +2,11 @@
 "FR": ["Eiffel Tower"], "ES": ["Sagrada Família"], "TH": ["Wat Arun"], "AU": ["Sydney Harbour Bridge"], "GB": ["Big Ben"],
 "TR": ["Cappadocia"], "GR": ["Santorini"], "AE": ["Dubai Creek"], "US": ["Statue of Liberty"], "CN": ["Great Wall"],
 "VN": ["Hạ Long Bay"], "CH": ["Matterhorn"], "PT": ["Lisbon"], "SG": ["Chinatown"], "ID": ["Borobudur"],
-"MA": ["Aït Benhaddou"], "DE": ["Neuschwanstein"], "PE": ["Machu Picchu"], "NL": ["Kinderdijk"], "JO": ["Petra"]
+"MA": ["Aït Benhaddou"], "DE": ["Neuschwanstein"], "PE": ["Machu Picchu"], "NL": ["Kinderdijk"], "JO": ["Petra"],
+"KR": ["Gyeongbokgung"], "NP": ["Mount Everest"], "LK": ["Sigiriya"], "NZ": ["Milford Sound"], "ZA": ["Table Mountain"],
+"KE": ["Maasai Mara"], "TZ": ["Kilimanjaro"], "IS": ["Seljalandsfoss"], "NO": ["Geirangerfjord"], "CA": ["Moraine Lake"],
+"AT": ["Hallstatt"], "IE": ["Cliffs of Moher"], "CZ": ["Charles Bridge"], "HR": ["Dubrovnik"], "HU": ["Budapest"],
+"PL": ["Kraków"], "SE": ["Gamla Stan"], "FI": ["Lapland"], "MY": ["George Town"], "PH": ["El Nido"],
+"KH": ["Angkor Wat"], "AR": ["Perito Moreno"], "CL": ["Torres del Paine"], "CO": ["Cartagena"], "CU": ["Havana"],
+"CR": ["Arenal"]
 }

@@ -47,24 +47,24 @@ export function answerSample(play: number, answer: number | number[]): GameReply
     const rad = Math.PI / 180;
     const x = Math.sin(((a - given[0]) * rad) / 2) ** 2 + Math.cos(a * rad) * Math.cos(given[0] * rad) * Math.sin(((b - given[1]) * rad) / 2) ** 2;
     const km = 12742 * Math.asin(Math.sqrt(x));
-    points = km <= 40 ? 50 : km <= 90 ? 40 : km <= 160 ? 30 : km <= 260 ? 20 : km <= 450 ? 10 : 0;
-    Object.assign(say, { km: Math.round(km), spot: points === 50 });
+    points = km <= 40 ? 20 : km <= 90 ? 16 : km <= 160 ? 12 : km <= 260 ? 8 : km <= 450 ? 4 : 0;
+    Object.assign(say, { km: Math.round(km), spot: points === 20 });
   } else if (v.game === 'where') {
-    if (answer === right) points = (50 - 10 * Math.min(4, Math.floor(Math.max(0, (Date.now() - v.opened) / 1000 - 2) / 4))) / (v.tries + 1);
+    if (answer === right) points = (20 - 4 * Math.min(4, Math.floor(Math.max(0, (Date.now() - v.opened) / 1000 - 2) / 4))) / (v.tries + 1);
     else if (!v.tries) {
       Object.assign(v, { tries: 1, held: [answer] });
       return { again: true, game: out(v) };
     }
   } else if (v.game === 'table') {
     say.right = given.filter((i) => (right as number[]).includes(i));
-    points = [0, 10, 50][say.right.length];
+    points = [0, 4, 20][say.right.length];
   } else {
     const held = given.flatMap((p, i) => (p === (right as number[])[i] ? [i] : []));
     if (!v.tries && held.length < 5) {
       Object.assign(v, { tries: 1, held });
       return { again: true, game: out(v) };
     }
-    v.marks = given.map((_, i) => (!v.tries ? 50 : v.held.includes(i) ? 50 : held.includes(i) ? 25 : 0));
+    v.marks = given.map((_, i) => (!v.tries ? 20 : v.held.includes(i) ? 20 : held.includes(i) ? 10 : 0));
     points = v.marks.reduce((a, b) => a + b);
     say.right = v.marks.flatMap((m, i) => (m ? [i] : []));
   }
@@ -76,7 +76,7 @@ export function answerSample(play: number, answer: number | number[]): GameReply
 
 const IDS: Id[] = ['pinpoint', 'where', 'table', 'time'];
 /** The other countries carry sample results */
-const DONE: Record<string, (number | null)[]> = { IN: [230, 210, 200, 175], IT: [190, 160, 225, 150], EG: [170, null, 225, 125], BR: [120, null, 150, 100], MX: [140, null, 175, 200] };
+const DONE: Record<string, (number | null)[]> = { IN: [92, 84, 80, 70], IT: [76, 64, 90, 60], EG: [68, 52, 90, 50], BR: [48, null, 60, 40], MX: [56, 72, 70, 80] };
 export function sampleWorld(names: Record<string, string>, trips: Record<string, Run>, today: Run | null): Explore {
   const rare = (r: Run | null | undefined): GameState => ({ game: 'rare', state: r?.finished ? 'done' : r ? 'going' : 'new', ever: !!r?.finished, best: r?.finished ? r.points : null, points: r?.finished ? r.points : null, left: 3 });
   const japan = IDS.map((id): GameState => {
@@ -88,9 +88,9 @@ export function sampleWorld(names: Record<string, string>, trips: Record<string,
     ...Object.entries(names).map(([iso, country]) => ({
       country_iso: iso,
       country,
-      games: [rare(trips[iso]), ...IDS.map((id, i): GameState => ({ game: id, state: id === 'where' && 'EGBRMX'.includes(iso) ? 'soon' : 'done', ever: DONE[iso][i] !== null, best: DONE[iso][i], points: DONE[iso][i] ?? 0, left: 2 }))],
+      games: [rare(trips[iso]), ...IDS.map((id, i): GameState => ({ game: id, state: DONE[iso][i] === null ? 'new' : 'done', ever: DONE[iso][i] !== null, best: DONE[iso][i], points: DONE[iso][i], left: 2 }))],
     })),
   ];
-  const earned = [today, ...Object.values(trips)].reduce((a, r) => a + (r?.finished ? 2 * r.points : 0), 0) + IDS.reduce((a, id) => a + (plays[id]?.points ?? 0), 0);
-  return { points: 6840 + earned, today: 'JP', saved: true, countries };
+  const earned = [today, ...Object.values(trips)].reduce((a, r) => a + (r?.finished ? r.points : 0), 0) + IDS.reduce((a, id) => a + (plays[id]?.points ?? 0), 0);
+  return { points: 2736 + earned, today: 'JP', saved: true, countries };
 }

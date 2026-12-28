@@ -110,7 +110,7 @@ function Played({ iso, id, all, onDone }: Props) {
 function said(id: Id, r: GameReply | null, view: GameView) {
   if (!r) return null;
   if (id === 'pinpoint') return r.spot ? 'Right on the spot.' : `${count(r.km ?? 0)} km away, somewhere on that ring.`;
-  if (id === 'where') return r.points ? (r.points === 50 ? 'Through all that mist!' : 'Well spotted.') : 'This place keeps its secret.';
+  if (id === 'where') return r.points ? (r.points === 20 ? 'Through all that mist!' : 'Well spotted.') : 'This place keeps its secret.';
   if (id === 'table') return ['Send it back to the kitchen.', 'One of the two. The other one got away.', 'You could run this kitchen.'][r.right?.length ?? 0];
   const held = r.right?.length ?? 0;
   return held === view.parts ? 'All five in their place.' : `${held} of 5 in their place.`;
@@ -120,7 +120,7 @@ function said(id: Id, r: GameReply | null, view: GameView) {
 const Marks = ({ marks, total }: { marks: number[]; total: number }) => (
   <span role="img" aria-label={`${marks.length} of ${total} played, ${marks.reduce((a, b) => a + b, 0)} points`} className="parts-done">
     {Array.from({ length: total }, (_, i) => (
-      <i key={i} data-got={marks[i] === undefined ? undefined : marks[i] >= 40 ? 'most' : marks[i] ? 'some' : 'none'} data-now={i === marks.length} />
+      <i key={i} data-got={marks[i] === undefined ? undefined : marks[i] >= 16 ? 'most' : marks[i] ? 'some' : 'none'} data-now={i === marks.length} />
     ))}
   </span>
 );
@@ -159,7 +159,7 @@ function Finished({ view, all }: { view: GameView; all: Explore }) {
         <p className="reveal-score">
           <strong>{got}</strong> / {FULL} points
         </p>
-        <p className="font-serif text-[clamp(22px,6vw,30px)] leading-tight font-bold">{got >= 200 ? 'You’ve been here before, haven’t you?' : got >= 100 ? 'A good day’s travelling.' : 'Every traveller gets lost sometimes.'}</p>
+        <p className="font-serif text-[clamp(22px,6vw,30px)] leading-tight font-bold">{got >= 80 ? 'You’ve been here before, haven’t you?' : got >= 40 ? 'A good day’s travelling.' : 'Every traveller gets lost sometimes.'}</p>
         <div className="part-back" style={slice(iso, part, there.length)} role="img" aria-label="This part of the postcard is in colour" />
         <p className="text-[17px]">
           <b>{count(all.points)} points</b> saved so far
@@ -269,7 +269,7 @@ function Where({ view, reply, busy, say, children }: Part) {
       <p className="ask">Which place in {view.country} is this?</p>
       <div className="misted">
         <img src={art(src!)} alt={won ? options![picked!] : `A painted place in ${view.country}, still partly in the mist`} data-step={won ? 5 : step} />
-        {!reply && <span className="worth">{(50 - step * 10) / (view.tries + 1)} points</span>}
+        {!reply && <span className="worth">{(20 - step * 4) / (view.tries + 1)} points</span>}
       </div>
       {reply ? (
         <>

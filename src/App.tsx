@@ -21,9 +21,10 @@ const Settings = lazy(() => import('./screens/Settings').then((m) => ({ default:
 const TravellerPage = lazy(() => import('./screens/TravellerPage').then((m) => ({ default: m.TravellerPage })));
 const Game = lazy(() => import('./games/Play'));
 const Countries = lazy(() => import('./screens/Countries').then((m) => ({ default: m.Countries })));
+const Score = lazy(() => import('./screens/Score').then((m) => ({ default: m.Score })));
 const Share = lazy(() => import('./screens/Share').then((m) => ({ default: m.Share })));
 
-/** Hash routes keep every screen working on static hosting: #/, #/today, #/play, #/play/again, #/ranking, #/ranking/week, #/ranking/world, #/ranking/friends (and one game: #/ranking/week/pinpoint, or one country: #/ranking/world/all/JP), #/d/code (a friend's dare), #/passport, #/passport/been, #/passport/perks and #/perks/id (sample version only), #/profile(/edit, /settings), #/t/code (another traveller), #/share, #/share/stamp, #/share/last; #/countries for all of them; #/c/IN for a country and its games (#/today for today's): /play and /share(/stamp) are Rare Finds there, /pinpoint, /where, /table and /time the others, /stamp its Expedition stamp */
+/** Hash routes keep every screen working on static hosting: #/, #/today, #/play, #/play/again, #/ranking, #/ranking/week, #/ranking/world, #/ranking/friends (and one game: #/ranking/week/pinpoint, or one country: #/ranking/world/all/JP), #/d/code (a friend's dare), #/passport, #/passport/been, #/passport/perks and #/perks/id (sample version only), #/profile(/edit, /settings), #/t/code (another traveller), #/share, #/share/stamp, #/share/last; #/countries for all of them; #/c/IN for a country and its games (#/today for today's): /play and /share(/stamp) are Rare Finds there, /pinpoint, /where, /table and /time the others, /stamp its Expedition stamp, /score the picture of its Roam Score */
 const subscribe = (cb: () => void) => {
   window.addEventListener('hashchange', cb);
   return () => window.removeEventListener('hashchange', cb);
@@ -52,7 +53,7 @@ function Screens() {
       .catch(() => setUnmapped(true));
   }, []);
   // Home and the country pages always show where the player stands now
-  const place = /^\/(countries|today(\/stamp)?|c\/\w\w(\/stamp)?)?$/.test(route);
+  const place = /^\/(countries|today(\/(stamp|score))?|c\/\w\w(\/(stamp|score))?)?$/.test(route);
   useEffect(() => {
     if (place || !asked.current) refresh();
     asked.current = true;
@@ -164,6 +165,7 @@ function Screens() {
     const game = GAMES.find((g) => g.id !== 'rare' && g.id === route.split('/')[3])?.id as Exclude<GameId, 'rare'> | undefined;
     if (all && land(all, where) && countryArt(where)) {
       if (game && open(land(all, where)!.games).some((g) => g.game === game)) return <Game key={route} iso={where} id={game} all={all} onDone={refresh} />;
+      if (route.endsWith('/score') && land(all, where)!.games.some((g) => g.ever)) return <Score iso={where} all={all} />;
       return <Country iso={where} all={all} view={route.endsWith('/stamp') ? 'stamp' : undefined} />;
     }
     return (

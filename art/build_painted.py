@@ -12,7 +12,8 @@ ATLAS = json.load(open(ROOT / 'art/atlas.json')); PLACES = json.load(open(ROOT /
 INKS = ['#0f5c56', '#8c2f2a', '#2f5d34', '#8a5a1c', '#1b5c70', '#5a3a6b', '#24457c', '#7a3d55']
 # where the landscape cover picture (864 tall) and the wide postcard (361 tall) begin on the first painting
 TOP = {'FR': (383, 640), 'ES': (291, 480), 'TH': (289, 520), 'AU': (349, 600), 'GB': (351, 600), 'TR': (498, 580), 'GR': (431, 560), 'AE': (335, 560), 'US': (349, 425), 'CN': (470, 620), 'VN': (307, 520),
-       'CH': (250, 420), 'PT': (508, 640), 'SG': (393, 420), 'ID': (345, 520), 'MA': (326, 560), 'DE': (297, 500), 'PE': (307, 520), 'NL': (211, 420), 'JO': (374, 390)}
+       'CH': (250, 420), 'PT': (508, 640), 'SG': (393, 420), 'ID': (345, 520), 'MA': (326, 560), 'DE': (297, 500), 'PE': (307, 520), 'NL': (211, 420), 'JO': (374, 390),
+       'KR': (460, 620), 'NP': (360, 500), 'LK': (340, 500), 'NZ': (380, 500), 'ZA': (380, 520), 'KE': (420, 680), 'TZ': (400, 580), 'IS': (380, 560), 'NO': (380, 480), 'CA': (330, 440), 'AT': (420, 700), 'IE': (420, 520), 'CZ': (420, 740), 'HR': (400, 620), 'HU': (330, 590), 'PL': (430, 620), 'SE': (370, 690), 'FI': (420, 680), 'MY': (420, 640), 'PH': (380, 700), 'KH': (370, 640), 'AR': (360, 640), 'CL': (340, 470), 'CO': (400, 560), 'CU': (330, 560), 'CR': (360, 500)}
 f = lambda p: base64.b64encode((ROOT / p).read_bytes()).decode()
 serif = lambda x: f'node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-{x}-wght-normal.woff2'
 css = ''.join(f"@font-face{{font-family:{n};font-weight:200 900;src:url(data:font/woff2;base64,{f(p)})}}" for n, p in (('S', serif('latin')), ('SX', serif('latin-ext')), ('SG', serif('greek')), ('SV', serif('vietnamese')), ('A', 'art/fonts/arabic.woff2'), ('TH', 'art/fonts/thai.woff2'))) + 'text{font-family:S,SX,SG,SV,A,TH,"Noto Serif CJK SC","Noto Serif CJK KR",serif !important}'

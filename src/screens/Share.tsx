@@ -3,11 +3,12 @@ import { useEffect, useState } from 'react';
 import { Squares } from '../components/Squares';
 import { Page } from '../components/ui';
 import { at, exploredBy, getDayResult, getPackResult, makeDare, stampsInOrder, stampsOf, type Daily, type DayResult } from '../lib/api';
-import { BRAND, DEMO, LINK } from '../lib/brand';
+import { DEMO, LINK } from '../lib/brand';
 import { countryArt, LEVELS } from '../lib/countries';
 import { dareLink, dareText } from '../lib/dare';
 import { drawPostcard, drawStamp } from '../lib/postcard';
 import { describe, markSeen } from '../lib/result';
+import { sendPicture } from '../lib/send';
 
 export type ShareView = 'postcard' | 'stamp' | 'last';
 
@@ -65,20 +66,7 @@ export function Share({ daily, view }: { daily: Daily; view: ShareView }) {
 
   async function share() {
     if (!card) return;
-    const file = new File([card.blob], `${BRAND}-${art.name.toLowerCase()}-${view === 'postcard' ? 'postcard' : 'stamp'}.png`, { type: 'image/png' });
-    if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file], text });
-        return;
-      } catch (e) {
-        if ((e as Error).name === 'AbortError') return; // they closed the share menu
-      }
-    }
-    const a = document.createElement('a');
-    a.href = card.url;
-    a.download = file.name;
-    a.click();
-    setNote('Picture saved. Post it anywhere.');
+    setNote(await sendPicture(card, `${art.name} ${view === 'postcard' ? 'postcard' : 'stamp'}`, text));
   }
 
   async function copy() {

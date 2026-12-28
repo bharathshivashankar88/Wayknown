@@ -346,6 +346,7 @@
 }
 .earth {
   position: relative;
+  isolation: isolate; /* a landmark low on the globe stays under the ticket */
   display: grid;
   place-items: center;
   height: 100%;
@@ -2421,11 +2422,6 @@ canvas.earth-words {
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
-}
-.ask-mark {
-  position: absolute;
-  top: -5px;
-  right: -5px;
 }
 /* How each game works */
 .ask-mark {
