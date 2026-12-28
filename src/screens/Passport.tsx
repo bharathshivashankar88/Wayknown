@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode
 import { Picker, useBeen } from '../components/Been';
 import { Book, type Moment, type Sheet } from '../components/Book';
 import { EntryStamp, SIZE, SIZES, stampDate } from '../components/Ink';
-import { ContentsPage, CoverPage, EndPage, IdentityPage, MapPage, PER_PAGE, ROW, StampsPage, VisaPage, VisitsPage } from '../components/PassportPages';
+import { ContentsPage, CoverPage, EndPage, IdentityPage, MapPage, PER_PAGE, ROW, ROWS, StampsPage, VisaPage, VisitsPage } from '../components/PassportPages';
 import { Perks } from '../components/Perks';
 import { Stars } from '../components/Stars';
 import { Button, Heading, Page, Switch } from '../components/ui';
@@ -45,10 +45,11 @@ export function Passport({ passport, been: startAtBeen, perks }: { passport: Pas
       .catch(() => {});
   }, []);
 
-  // the country explored last comes first, then the ones still to explore
+  // the country explored last comes first, then a few still to explore: a book of all of them would never end
   const countries = useMemo(() => {
     const last = (iso: string) => passport.find((p) => p.country_iso === iso)?.date ?? '';
-    return [...playable].sort((a, b) => last(b.iso).localeCompare(last(a.iso)));
+    const all = [...playable].sort((a, b) => last(b.iso).localeCompare(last(a.iso)));
+    return all.slice(0, Math.max(6, all.filter((c) => last(c.iso)).length + 1));
   }, [passport]);
   const home = world?.countries.find((c) => c.iso === me?.home);
 
@@ -82,18 +83,21 @@ export function Passport({ passport, been: startAtBeen, perks }: { passport: Pas
         Edit
       </Hot>,
     );
-    put(
-      'contents',
-      'Contents',
-      'Contents',
-      'My roamly passport.',
-      (_, n) => <ContentsPage n={n} rows={countries.map(({ iso, art }) => ({ iso, name: art.name, stamps: passport.find((p) => p.country_iso === iso)?.stamps ?? [0, 0, 0, 0, 0] }))} />,
-      countries.map(({ iso, art }, i) => (
-        <Hot key={iso} at={[20, 64 + i * ROW, 320, ROW - 2]} onClick={() => setOpen(iso)} aria-label={`Open ${art.name}`}>
-          {null}
-        </Hot>
-      )),
-    );
+    for (let k = 0; k < countries.length; k += ROWS) {
+      const some = countries.slice(k, k + ROWS);
+      put(
+        k ? `contents-${k}` : 'contents',
+        'Contents',
+        k ? 'More' : 'Contents',
+        'My roamly passport.',
+        (_, n) => <ContentsPage n={n} rows={some.map(({ iso, art }) => ({ iso, name: art.name, stamps: passport.find((p) => p.country_iso === iso)?.stamps ?? [0, 0, 0, 0, 0] }))} />,
+        some.map(({ iso, art }, i) => (
+          <Hot key={iso} at={[20, 64 + i * ROW, 320, ROW - 2]} onClick={() => setOpen(iso)} aria-label={`Open ${art.name}`}>
+            {null}
+          </Hot>
+        )),
+      );
+    }
     for (const { iso, art } of countries) {
       const held = passport.find((p) => p.country_iso === iso);
       const have = held?.stamps.filter(Boolean).length ?? 0;

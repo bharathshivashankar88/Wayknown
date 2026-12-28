@@ -33,4 +33,10 @@ One row in `public.game_sets` is one set of one game for one country: `parts` (w
 
 - **28 December 2026:** all 186 questions and 39 game sets read through. 2,960 missing but valid answers added; nine ingredients that some kitchens do use swapped out; seven questions that gave away an answer reworded; the first trial's two sets retired; no day in the schedule repeated until 18 January 2027.
 - Before a set goes live, check: is any wrong option right in somebody's kitchen, does the question say its own answer, is one thing listed twice under two names, and would a local's first ten answers all be accepted?
+- **28 December 2026, 46 more countries:** 230 Rare Finds questions and 213 game sets loaded privately, with places checked against map data (each pin inside its country), dish names and lines checked for giving themselves away, and every set played through by a script. Written with AI and not yet read by local experts. The owner's Month 1 pack was used for ideas, examples and pins; its picture questions, outline puzzles, language questions and stories wait until there are paintings or a game for them.
 
+## Countries without a painting
+
+A country can open before it has paintings. Add it to `art/atlas.json` and `art/boxes.json`, then run `art/build_atlas.py <geojson of countries> <geojson of provinces> <relief image> <ISO>` with `PYTHONPATH=art`. It engraves a map for the stamp, cover, passport and row, and Pinpoint uses `src/games/maps/<ISO>.json` from `art/build_maps.py`. Add the row to `src/lib/atlas.ts`. When five paintings arrive, follow "A country with its five paintings" and remove it from the atlas.
+
+Switch on questions (`review_status`, `approved`) only after the site that knows the country is live.

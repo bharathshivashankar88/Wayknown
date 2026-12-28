@@ -1,3 +1,5 @@
+import { ATLAS } from './atlas';
+
 /** The five stamp levels; `ink` is what the passport's entry stamps are pressed in. The rarer the answer, the rarer the stamp: 10 points per level. */
 export const LEVELS = [
   { name: 'Common', ink: '#3d434a', colour: 'var(--color-common)', verdict: 'A popular pick. Rarer earns more.' },
@@ -20,10 +22,13 @@ export type CountryArt = {
   /** The full picture, and the same picture faded for squares still closed. */
   colour: string;
   faded: string;
-  /** The country's stamp on Home, in the same design for all. */
+  /** The country's stamp on Home, in the same design for all; `thumb` is the small copy for lists. */
   cover: string;
+  thumb: string;
   /** Its best known sight, cut out of the painting, for the globe. */
   landmark: string;
+  /** Drawn as a map, not painted yet: no landmark. */
+  map?: boolean;
   /** The flag, on a square with its emblem in the middle third. */
   flag: string;
   /** How tall the flag is drawn, in stamp heights. */
@@ -60,6 +65,7 @@ const fromPainting = ({ iso, name, places, height }: (typeof PACKS)[number]): [s
       colour: `${at}/colour.webp`,
       faded: `${at}/faded.webp`,
       cover: `${base}/cover/${iso.toLowerCase()}.webp`,
+      thumb: `${base}/cover/${iso.toLowerCase()}-small.webp`,
       landmark: `${at}/landmark.webp`,
       flag: `${at}/flag.svg`,
       flagSize: 5.6,
@@ -77,6 +83,12 @@ const fromPainting = ({ iso, name, places, height }: (typeof PACKS)[number]): [s
   ];
 };
 
+/** One engraved map, in every part. */
+const fromMap = (iso: string, name: string): [string, CountryArt] => {
+  const [, art] = fromPainting({ iso, name, places: [name], height: 720 });
+  return [iso, { ...art, width: 720, map: true, stamps: art.stamps.map((s) => ({ ...s, scene: art.stamps[0].scene })) }];
+};
+
 const COUNTRIES: Record<string, CountryArt> = {
   JP: {
     name: 'Japan',
@@ -85,6 +97,7 @@ const COUNTRIES: Record<string, CountryArt> = {
     colour: `${base}/jp/colour.webp`,
     faded: `${base}/jp/faded.webp`,
     cover: `${base}/cover/jp.webp`,
+    thumb: `${base}/cover/jp-small.webp`,
     landmark: `${base}/jp/landmark.webp`,
     flag: `${base}/jp/flag.svg`,
     flagSize: 2.8,
@@ -99,6 +112,7 @@ const COUNTRIES: Record<string, CountryArt> = {
     })),
   },
   ...Object.fromEntries(PACKS.map(fromPainting)),
+  ...Object.fromEntries(Object.entries(ATLAS).map(([iso, [name]]) => fromMap(iso, name))),
 };
 
 export const countryArt = (iso: string): CountryArt | null => COUNTRIES[iso.toUpperCase()] ?? null;

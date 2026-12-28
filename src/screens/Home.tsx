@@ -6,10 +6,10 @@ import { Title } from '../components/HowToPlay';
 import { Tomorrow, Trail } from '../components/Trail';
 import { Face } from '../components/Traveller';
 import { ButtonLink, Page } from '../components/ui';
-import { getCircle, getDayResult, getTrail, type Circle, type Daily, type Dare, type DayResult, type Explore, type PassportCountry, type Trail as Walk } from '../lib/api';
+import { getCircle, getDayResult, getTrail, type Circle, type Daily, type Dare, type DayResult, type Explore, type GameState, type PassportCountry, type Trail as Walk } from '../lib/api';
 import { Ask, Guides } from '../games/Help';
 import { art, count, GAMES, homeOf, hrefOf, land, open, ready, whole } from '../games/games';
-import { countryArt, playable } from '../lib/countries';
+import { countryArt, playable, type CountryArt } from '../lib/countries';
 import { describe, isNew } from '../lib/result';
 import { calm } from '../lib/seen';
 
@@ -120,6 +120,7 @@ export function Home({ daily, all, passport, dare }: { daily: Daily; all: Explor
         <div className="pick">
           <Countries all={all} />
           <Games all={all} />
+          <Everywhere all={all} />
         </div>
       )}
       {!returning && (
@@ -178,42 +179,88 @@ const Waves = () => (
   </svg>
 );
 
-/** Every open country, today's first. The little squares are its games, in colour once played. */
-function Countries({ all }: { all: Explore }) {
+type Land = { iso: string; art: CountryArt; games: GameState[] };
+/** Every open country, today's first, then those begun, then the painted ones, then the rest by name. */
+const landsOf = (all: Explore): Land[] => {
   const lands = playable.flatMap(({ iso, art }) => {
     const l = land(all, iso);
     return l ? [{ iso, art, games: l.games }] : [];
   });
-  const rank = (l: (typeof lands)[number]) => (l.iso === all.today ? 0 : l.games.some(ready) ? 1 : 2);
-  lands.sort((a, b) => rank(a) - rank(b));
+  const begun = (l: Land) => l.games.some((g) => g.ever || g.state === 'going');
+  const rank = (l: Land) => (l.iso === all.today ? 0 : !l.games.some(ready) ? 4 : begun(l) ? 1 : l.art.map ? 3 : 2);
+  return lands.sort((a, b) => rank(a) - rank(b) || (rank(a) > 2 ? a.art.name.localeCompare(b.art.name) : 0));
+};
+
+/** One country in a list. The little squares are its games, in colour once played. */
+function LandLink({ iso, art, games, all }: Land & { all: Explore }) {
+  const there = open(games);
+  const n = there.filter(ready).length;
+  return (
+    <a href={homeOf(iso, all)}>
+      <span className="pick-stamp">
+        <img src={art.thumb} alt="" loading="lazy" width="160" height="143" />
+        {whole(games) && <Postmark />}
+      </span>
+      <span className="min-w-0">
+        <b>{art.name}</b>
+        <span role="img" aria-label={`${there.filter((g) => g.ever).length} of ${there.length} games finished`} className="pips">
+          {there.map((g) => (
+            <i key={g.game} data-on={g.ever} />
+          ))}
+        </span>
+        <em className={n ? 'go' : ''}>{n ? `${n} to play` : there.some((g) => g.left) ? 'More tomorrow' : 'All played'}</em>
+      </span>
+    </a>
+  );
+}
+
+function Countries({ all }: { all: Explore }) {
   return (
     <section aria-labelledby="countries" className="pick-lands">
       <h2 id="countries">Choose a country</h2>
       <ul>
-        {lands.map(({ iso, art, games }) => {
-          const there = open(games);
-          const n = there.filter(ready).length;
-          return (
-            <li key={iso}>
-              <a href={homeOf(iso, all)}>
-                <span className="pick-stamp">
-                  <img src={art.cover} alt="" />
-                  {whole(games) && <Postmark />}
-                </span>
-                <span className="min-w-0">
-                  <b>{art.name}</b>
-                  <span role="img" aria-label={`${there.filter((g) => g.ever).length} of ${there.length} games finished`} className="pips">
-                    {there.map((g) => (
-                      <i key={g.game} data-on={g.ever} />
-                    ))}
-                  </span>
-                  <em className={n ? 'go' : ''}>{n ? `${n} to play` : there.some((g) => g.left) ? 'More tomorrow' : 'All played'}</em>
-                </span>
-              </a>
+        {landsOf(all)
+          .slice(0, GAMES.length)
+          .map((l) => (
+            <li key={l.iso}>
+              <LandLink {...l} all={all} />
             </li>
-          );
-        })}
+          ))}
       </ul>
+    </section>
+  );
+}
+
+/** Every country there is, one tap away, and quick to find by name. */
+function Everywhere({ all }: { all: Explore }) {
+  const [shown, setShown] = useState(false);
+  const [find, setFind] = useState('');
+  const lands = useMemo(() => landsOf(all).sort((a, b) => a.art.name.localeCompare(b.art.name)), [all]);
+  const plain = (t: string) => t.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+  const some = lands.filter((l) => plain(l.art.name).includes(plain(find.trim())));
+  if (lands.length <= GAMES.length) return null;
+  return (
+    <section aria-label="All countries" className="everywhere">
+      {!shown ? (
+        <button type="button" onClick={() => setShown(true)} className="all-lands">
+          See all {lands.length} countries
+        </button>
+      ) : (
+        <>
+          <label>
+            <span>Find a country</span>
+            <input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder="Type a name" autoComplete="off" />
+          </label>
+          <ul>
+            {some.map((l) => (
+              <li key={l.iso}>
+                <LandLink {...l} all={all} />
+              </li>
+            ))}
+          </ul>
+          {!some.length && <p role="status">No country by that name is open yet.</p>}
+        </>
+      )}
     </section>
   );
 }

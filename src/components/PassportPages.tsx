@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import type { Account, PassportCountry } from '../lib/api';
+import { ATLAS } from '../lib/atlas';
 import { LEVELS, type CountryArt } from '../lib/countries';
 import { leather, LOOKS } from '../lib/looks';
 import { INK, WorldStamp, type Country, type World } from './Been';
@@ -19,7 +20,7 @@ const Sheet = ({ of, tint = '#3d5a73', n, title, head, mark = true, children }: 
   <svg viewBox="0 0 360 500" role="img" aria-label={title} preserveAspectRatio="xMidYMid slice" className="page-art">
     <g data-back>
       <rect width="360" height="500" fill="#fefdfa" />
-      <image href={`${paper}/${of}-page.svg`} width="360" height="500" opacity="0.300" />
+      <image href={`${paper}/${of.toUpperCase() in ATLAS ? 'own' : of}-page.svg`} width="360" height="500" opacity="0.300" />
       {of !== 'own' && mark && <image href={`${paper}/${of}-mark.webp`} x="60" y="292" width="240" height="160" opacity="0.140" />}
     </g>
     <T x={180} y={32} s={13} w={600} fill={tint} font={SERIF} gap={1}>
@@ -161,6 +162,8 @@ export const ContentsPage = ({ rows, n }: { rows: { iso: string; name: string; s
   </Sheet>
 );
 export const ROW = 54;
+/** Lines on one contents page */
+export const ROWS = 7;
 
 /** The page with the photo. `photo` is left out of anything shared. */
 export function IdentityPage({ me, home, n, photo }: { me: Account | null; home?: Country; n: number; photo?: string | null }) {
@@ -295,7 +298,7 @@ export function CoverPage({ home }: { home?: Country }) {
           {native}
         </T>
       )}
-      {look ? (
+      {look && !(home.iso in ATLAS) ? (
         <image href={`${paper}/${home.iso.toLowerCase()}-gold.webp`} x="62" y="128" width="236" height="184" preserveAspectRatio="xMidYMid meet" />
       ) : home ? (
         <svg x="82" y="122" width="196" height="196" viewBox="-3 -3 106 106">

@@ -2923,3 +2923,65 @@ canvas.earth-words {
     padding-inline: 9px;
   }
 }
+
+/* every country, under the short list */
+.everywhere {
+  grid-column: 1 / -1;
+  padding-top: 18px;
+}
+.all-lands {
+  justify-self: center;
+  width: min(100%, 360px);
+  min-height: 52px;
+  padding: 0 20px;
+  border: 2px solid var(--color-red);
+  border-radius: 99px;
+  background: #ffffff;
+  color: var(--color-red);
+  font: 700 18px/1.1 var(--font-sans);
+}
+.everywhere label {
+  display: grid;
+  gap: 5px;
+  width: min(100%, 420px);
+  margin: 0 auto 14px;
+  font-weight: 600;
+}
+.everywhere input {
+  width: 100%;
+  min-height: 50px;
+  padding: 0 16px;
+  border: 1.5px solid var(--color-navy);
+  border-radius: 13px;
+  background: #ffffff;
+  font-size: 17px;
+}
+.everywhere ul {
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
+}
+.pick .everywhere b {
+  font-size: clamp(14px, 3.9vw, 17px);
+}
+.pick .everywhere .pips {
+  justify-content: flex-start;
+}
+@media (max-width: 480px) {
+  .pick .everywhere li > :is(a, div) {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 7px;
+    padding: 6px;
+  }
+}
+/* a country without a landmark shows nothing on the globe until it is chosen */
+.earth li.bare button::before {
+  display: none;
+}
+.earth li.bare:not(.chosen) button {
+  height: 1px;
+  pointer-events: none;
+}
+@media (min-width: 860px) {
+  .everywhere ul {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  }
+}

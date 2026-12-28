@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { ATLAS } from '../lib/atlas';
 import { countryArt, flagOf } from '../lib/countries';
 import type { Earth } from '../lib/earth';
 import type { Names } from '../lib/names';
 import { calm } from '../lib/seen';
 
-/** The countries that can be played, and where their landmark stands. */
-const PINS: Record<string, [lon: number, lat: number]> = { JP: [138, 36.5], IN: [79, 22], IT: [12.5, 42.5], EG: [30, 27], BR: [-52, -10], MX: [-102, 23.5] };
+/** The painted countries, and where their landmark stands. */
+const PAINTED: Record<string, [lon: number, lat: number]> = { JP: [138, 36.5], IN: [79, 22], IT: [12.5, 42.5], EG: [30, 27], BR: [-52, -10], MX: [-102, 23.5] };
+/** Every country that can be played */
+const PINS: Record<string, [lon: number, lat: number]> = { ...PAINTED, ...Object.fromEntries(Object.entries(ATLAS).map(([iso, [, , , , , lon, lat]]) => [iso, [lon, lat]])) };
 const OPEN = Object.keys(PINS);
 const RADIUS = 0.8; // of half the canvas
 const TILT = 0.3; // seen a little from the north
@@ -40,6 +43,7 @@ export function Globe({ today, done }: { today: string; done: Set<string> }) {
     let earth: Earth | null = null;
     let names: Names | null = null;
     const spots = pins.map((p) => ({ iso: p.iso, x: 0, y: 0, z: 0 }));
+    const landmarks = spots.filter((p) => p.iso in PAINTED); // only these take room from the names
     let gone = false;
     let [lon, lat] = [((PINS[first.current] ?? [62])[0] - 14) * rad, TILT]; // today's country starts in front
     let [spin, nod] = [still ? 0 : -TURN, 0]; // radians a second
@@ -112,7 +116,7 @@ export function Globe({ today, done }: { today: string; done: Set<string> }) {
         s.pointerEvents = show < 0.6 ? 'none' : '';
         p.el.classList.toggle('near', p.iso === hover);
       }
-      if (earth) names?.draw(lon, lat, R, spots, dt);
+      if (earth) names?.draw(lon, lat, R, landmarks, dt);
     };
 
     /** The country under a point of the screen. */
@@ -231,7 +235,7 @@ export function Globe({ today, done }: { today: string; done: Set<string> }) {
       })
       .catch(() => !gone && setFlat(true));
     import('../lib/names')
-      .then(({ createNames }) => createNames(words.current!, OPEN))
+      .then(({ createNames }) => createNames(words.current!, Object.keys(PAINTED)))
       .then((made) => {
         if (gone) return;
         names = made;
@@ -256,9 +260,9 @@ export function Globe({ today, done }: { today: string; done: Set<string> }) {
         <canvas ref={words} aria-hidden="true" className="earth-words" />
         <ul aria-label="Countries to explore">
           {OPEN.map((iso) => (
-            <li key={iso} data-pin={iso} className={pick === iso ? 'chosen' : ''}>
+            <li key={iso} data-pin={iso} className={`${pick === iso ? 'chosen' : ''} ${iso in PAINTED ? '' : 'bare'}`}>
               <button type="button" aria-pressed={pick === iso} aria-label={`${countryArt(iso)!.name}${iso === today ? ', today’s country' : ''}${done.has(iso) ? ', explored' : ''}`} onClick={() => (pick === iso ? (location.hash = hrefOf(iso)) : choose(iso))}>
-                <img src={countryArt(iso)!.landmark} alt="" draggable={false} className="landmark" />
+                {iso in PAINTED && <img src={countryArt(iso)!.landmark} alt="" draggable={false} className="landmark" />}
                 {iso === today && <span className="pin-today">Today</span>}
                 {done.has(iso) && iso !== today && (
                   <svg viewBox="0 0 20 20" aria-hidden="true" className="pin-done">
@@ -266,7 +270,7 @@ export function Globe({ today, done }: { today: string; done: Set<string> }) {
                     <path d="M5.800 10.300l3 3 5.400-6.200" />
                   </svg>
                 )}
-                <img src={countryArt(iso)!.cover} alt="" draggable={false} className="pin-stamp" />
+                {(iso in PAINTED || pick === iso) && <img src={countryArt(iso)!.cover} alt="" draggable={false} className="pin-stamp" />}
               </button>
             </li>
           ))}
@@ -279,7 +283,7 @@ export function Globe({ today, done }: { today: string; done: Set<string> }) {
               Explore {countryArt(pick)!.name}
             </a>
           ) : (
-            <p key={pick ?? ''} className={pick ? 'told' : ''}>{pick ? `${nameOf(pick)} isn’t open yet. Try a gold one.` : 'Spin to explore'}</p>
+            <p key={pick ?? ''} className={pick ? 'told' : ''}>{pick ? `${nameOf(pick)} isn’t open yet. Try another one.` : 'Spin to explore'}</p>
           )}
         </div>
       </div>

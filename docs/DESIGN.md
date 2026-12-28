@@ -60,3 +60,7 @@ Kept as empty as a real one (owner's decision, 28 December 2026): paper nearly w
 ## Colours
 
 White pages and dark blue text (28 December 2026, instead of ivory). Actions are red and white: red buttons, white buttons with a red edge, red links. Ivory stays on things made of paper: tickets, stamps, engravings. An icon shakes when it is pressed or chosen, and Android phones buzz with it; neither happens with reduced motion.
+
+## Countries drawn as maps
+
+Until a country is painted, its stamp, cover and passport page show its own engraved relief map in the same frame and level colours. On the globe only painted countries carry a landmark; the rest can still be tapped. Home shows five countries and a button to the full list, which has a search box. Names never break in the middle of a word.

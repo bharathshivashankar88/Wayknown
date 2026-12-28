@@ -36,7 +36,7 @@ PRESS = '<filter id="press" x="-10%" y="-10%" width="120%" height="130%"><feDrop
 
 def banner(cx, y, w, h, name, ink, size):
     """The country's name on a paper scroll, the same on every stamp."""
-    x = cx - w / 2
+    x = cx - w / 2; size = min(size, (w - 44) / (len(name) * .83))  # long names get smaller letters
     return f'''<g filter="url(#press)"><path d="{notch(x, y, w, h, h * .26)}" fill="{CREAM}"/></g><path d="{notch(x + 6, y + 6, w - 12, h - 12, h * .22)}" fill="none" stroke="{ink}" stroke-width="2.200"/>
 <text x="{cx}" y="{y + h / 2 + size * .335}" text-anchor="middle" font-family="S" font-size="{size}" font-weight="800" letter-spacing="3" fill="{ink}">{name}</text>'''
 
@@ -70,7 +70,7 @@ def level(iso, i, pic, kanji, empty=False):
     n = 0 if empty else i + 1
     bloom = lambda x, on: f'<g transform="translate({x} 832)" fill="{line if on else "none"}" stroke="{line}" stroke-width="2.400">' + ''.join(f'<ellipse cy="-15" rx="9.500" ry="13" transform="rotate({a})"/>' for a in range(0, 360, 72)) + f'<circle r="5.500" fill="{ink}"/></g>'
     win = 'M60 262C60 205 92 172 150 172H410C468 172 500 205 500 262V752H60Z'
-    word = f'<image href="{kanji[i == 4]}" x="144" y="61" width="176" height="82"/>' if face is None else f'<text x="232" y="{121 if face == "S" else 126}" text-anchor="middle" font-family="{face}" font-size="{54 if face == "S" else 62}" font-weight="700" letter-spacing="{3 if face == "S" else 0}" fill="{dark}">{native}</text>'
+    word = f'<image href="{kanji[i == 4]}" x="144" y="61" width="176" height="82"/>' if face is None else f'<text x="232" y="{121 if face == "S" else 126}" text-anchor="middle" font-family="{face}" font-size="{min(54, 300 / (len(native) * .8)) if face == "S" else 62}" font-weight="700" letter-spacing="{3 if face == "S" else 0}" fill="{dark}">{native}</text>'
     where = name if empty else f'{name}, {places[i]}'
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}"><defs>{GOLD}{PRESS}
 <pattern id="p" width="{pw}" height="{ph}" patternUnits="userSpaceOnUse"><g opacity="{[.3,.34,.36,.4,.62][i]}">{tile}</g></pattern><clipPath id="w"><path d="{win}"/></clipPath></defs>

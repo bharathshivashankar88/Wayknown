@@ -6,6 +6,7 @@ from shapely.geometry import box, shape
 from shapely.ops import unary_union
 
 BOXES = {'JP': (128, 30.1, 146.4, 45.9), 'IN': (67, 6, 98, 37.6), 'IT': (6, 35.4, 19.2, 47.4), 'EG': (24.2, 21.3, 37.4, 32.3), 'BR': (-74.6, -34.5, -33.8, 6), 'MX': (-118.6, 13.9, -86, 33.2)}
+BOXES.update({k: tuple(v) for k, v in json.load(open('art/boxes.json')).items()})  # the countries added in December 2026
 WIDE = 730
 rows = [(f['properties'], shape(f['geometry']).buffer(0)) for f in json.load(open(sys.argv[1]))['features']]
 for iso, (w, s, e, n) in BOXES.items():

@@ -1,3 +1,5 @@
+import { ATLAS } from './atlas';
+
 /** What makes each country's passport page its own. The paper itself is art/passport/<iso>-page.svg (art/build_passport.py). */
 export type Look = {
   /** the country's own name for itself, and the word a traveller sees on arriving */
@@ -22,6 +24,7 @@ export const LOOKS: Record<string, Look> = {
   IT: { native: 'Italia', arrived: 'ARRIVO', code: 'ITA', tint: '#2a5a3e', spots: A },
   BR: { native: 'Brasil', arrived: 'CHEGADA', code: 'BRA', tint: '#175c3f', spots: B },
   MX: { native: 'México', arrived: 'LLEGADA', code: 'MEX', tint: '#8d2451', spots: C },
+  ...Object.fromEntries(Object.entries(ATLAS).map(([iso, [, native, arrived, code, tint]], i) => [iso, { native, arrived, code, tint, spots: [A, B, C][i % 3] }])),
 };
 
 /** The real colour of each country's passport (passportindex.org, December 2026). Every one not named here is blue. */

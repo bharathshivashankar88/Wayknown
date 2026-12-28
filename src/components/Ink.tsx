@@ -1,3 +1,4 @@
+import { ATLAS } from '../lib/atlas';
 import { useId, type ReactNode } from 'react';
 
 import { LEVELS } from '../lib/countries';
@@ -94,7 +95,7 @@ export function EntryStamp({ level, iso, name, place, date }: EntryProps) {
       <clipPath id={`c${id}`}>
         <path d={clip} />
       </clipPath>
-      <image href={`${ink}/${iso.toLowerCase()}-5.webp`} x={x} y={y} width={size} height={size} clipPath={`url(#c${id})`} preserveAspectRatio="xMidYMid slice" />
+      <image href={`${ink}/${iso.toLowerCase()}-${iso in ATLAS ? 'mark' : 5}.webp`} x={x} y={y} width={size} height={size} clipPath={`url(#c${id})`} preserveAspectRatio="xMidYMid slice" />
     </>
   );
   return (
