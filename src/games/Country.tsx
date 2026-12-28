@@ -73,7 +73,7 @@ export function Country({ iso, all, view }: { iso: string; all: Explore; view?: 
                 : !beat
                   ? about
                   : top
-                    ? `Beat ${top.points} today`
+                    ? `${top.points >= FULL ? 'Match' : 'Beat'} ${top.points} today`
                     : 'Be the first today';
           const inside = (
             <>
