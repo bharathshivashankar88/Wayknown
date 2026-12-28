@@ -72,3 +72,5 @@ Until a country is painted, its stamp, cover and passport page show its own engr
 - The trail, challenges and friends live on the profile; titles are folded away there.
 - **Ranking** is the player's place and ten names with points. The period is a switch; the country and the game are menus (`ranking_in`). Every country page links to its own ranking. Stamps are seen on a traveller's own page.
 - **Passport** is the book, two arrows, Contents and Share. Real travels open from the first line of Contents.
+- **Three tabs:** Home, Ranking, Passport. Every country is always open, so there is no Today tab; today's country is only the first suggestion on Home.
+- **Scores to beat** (`to_beat`): under a country's name the day's leader, on each game the best single go today. Tapping the first opens the country's ranking.

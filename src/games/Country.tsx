@@ -1,8 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
-import { Countdown } from '../components/Countdown';
-import { Back, Button, ButtonLink, ClockIcon, Page, TextLink } from '../components/ui';
-import type { Explore, GameState } from '../lib/api';
+import { Back, Button, ButtonLink, Page, TextLink } from '../components/ui';
+import { getToBeat, type Explore, type GameState, type ToBeat } from '../lib/api';
 import { BRAND, DEMO, LINK } from '../lib/brand';
 import { flagEmoji } from '../lib/dare';
 import { Ask } from './Help';
@@ -12,6 +11,16 @@ import './games.css';
 /** A country and its games. Each game, once finished, gives its part of the postcard the colour back for good. */
 export function Country({ iso, all, view }: { iso: string; all: Explore; view?: 'stamp' }) {
   const { country, games } = land(all, iso)!;
+  const [beat, setBeat] = useState<ToBeat | null>(null);
+  useEffect(() => {
+    let gone = false;
+    getToBeat(iso)
+      .then((b) => !gone && setBeat(b))
+      .catch(() => {}); // the games play just as well without it
+    return () => {
+      gone = true;
+    };
+  }, [iso]);
   const today = iso === all.today;
   const there = open(games);
   const next = games.find(ready);
@@ -20,7 +29,7 @@ export function Country({ iso, all, view }: { iso: string; all: Explore; view?: 
   const onward = all.countries.find((c) => c.country_iso !== iso && c.games.some(ready));
 
   return (
-    <Page tab={today ? 'Today' : 'Home'} className="games">
+    <Page tab="Home" className="games">
       <div className="flex items-center justify-between gap-3">
         <Back href="#/">Home</Back>
         <Purse points={all.points} />
@@ -30,15 +39,20 @@ export function Country({ iso, all, view }: { iso: string; all: Explore; view?: 
           <p className="font-serif text-[clamp(18px,5vw,24px)] font-semibold text-red italic">{today ? 'Today’s country' : 'Explore'}</p>
           <h1 className="font-serif text-[clamp(44px,13vw,72px)] leading-[0.98] font-bold">{country}</h1>
         </div>
-        {today && (
-          <p className="five-clock">
-            <ClockIcon />
-            <span>
-              <Countdown short /> left
-            </span>
-          </p>
-        )}
       </div>
+      <a href={`#/ranking/today/all/${iso}`} className="five-beat">
+        <span>
+          {!beat ? (
+            'Today’s ranking'
+          ) : !beat.top ? (
+            'No scores yet today. Set the first one.'
+          ) : (
+            <>
+              <b>{count(beat.top.points)}</b> {beat.top.me ? 'in total. You lead today' : `in total to beat today, by ${beat.top.name}`}
+            </>
+          )}
+        </span>
+      </a>
       <Panorama iso={iso} country={country} lit={there.map((g) => g.ever)} />
       {whole(games) && (
         <a href={`${homeOf(iso, all)}/stamp`} className="five-sum">
@@ -48,18 +62,25 @@ export function Country({ iso, all, view }: { iso: string; all: Explore; view?: 
       <ul className="five-list">
         {GAMES.filter(({ id }) => there.some((g) => g.game === id)).map(({ id, name, about }) => {
           const g = games.find((x) => x.game === id)!;
+          const top = beat?.games[id];
           const say =
             g.state === 'done'
-              ? `${g.points} points. ${g.left ? 'New tomorrow' : 'More on the way'}`
+              ? top?.me && top.points === g.points
+                ? `${g.points} points, today’s best`
+                : `${g.points} points${top ? `. Best today: ${top.points}` : ''}`
               : g.state === 'waits'
                 ? `Opens when ${country} is today’s country`
-                : about;
+                : !beat
+                  ? about
+                  : top
+                    ? `Beat ${top.points} today`
+                    : 'Be the first today';
           const inside = (
             <>
               <img src={art(id)} alt="" />
               <span className="min-w-0">
                 <b>{name}</b>
-                <small>{say}</small>
+                <small className={ready(g) && beat ? 'goal' : ''}>{say}</small>
               </span>
               {ready(g) ? <i className="play">{g.state === 'going' ? 'Carry on' : 'Play'}</i> : g.state === 'done' ? <Tick /> : null}
             </>
@@ -85,7 +106,6 @@ export function Country({ iso, all, view }: { iso: string; all: Explore; view?: 
           {onward ? <ButtonLink href={homeOf(onward.country_iso, all)}>Next stop: {onward.country}</ButtonLink> : <ButtonLink href="#/passport">See your passport</ButtonLink>}
         </div>
       )}
-      <TextLink href={`#/ranking/world/all/${iso}`}>Ranking in {country}</TextLink>
       {today && games[0].state === 'done' && <TextLink href="#/play/again">Play Rare Finds again for fun</TextLink>}
     </Page>
   );

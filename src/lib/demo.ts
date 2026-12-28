@@ -2,7 +2,7 @@
  * The demo, at ?demo: the whole app filled with made-up players, for showing roamly to people.
  * It never talks to the server, nothing here reaches the real ranking, and every page says "Sample data".
  */
-import type { Account, Daily, Dare, Pack, DayResult, Person, PassportCountry, Question, Bond, Circle, RankBoard, RankRow, Rankings, Reply, Run, Stats, Trail, Traveller, GameId } from './api';
+import type { Account, Daily, Dare, Pack, DayResult, Person, PassportCountry, Question, Bond, Circle, RankBoard, RankRow, Rankings, Reply, Run, Stats, Trail, Traveller, GameId, ToBeat } from './api';
 import { answerSample, openSample, sampleWorld } from './demo-games';
 
 /** Made-up people. The others still travel under their animal's name. */
@@ -189,6 +189,12 @@ export function answer(fn: string, args: Record<string, unknown> = {}): unknown 
       const collection = ['JP', 'IN', 'EG', 'IT', 'BR', 'MX'].slice(0, countries).map((iso, i) => ({ country_iso: iso, levels: [1, 2, 3, 4, 5].filter((l) => (l * 3 + i + n.length) % 4 || l === 1) }));
       const stamps = collection.reduce((a, c) => a + c.levels.length, 0);
       return { ...person(n, 3 + (points % 41), v), bond: bonds[code] ?? 'none', stats: { points, explored: countries, stamps, legendary: collection.filter((c) => c.levels.includes(5)).length, sets: 0, collection }, mine: myStats(), my_crest: crest } satisfies Traveller;
+    }
+    case 'to_beat': {
+      const land = sampleWorld(PACKS, trips, mine() ?? (run?.practice ? null : run)).countries.find((c) => c.country_iso === args.p_iso);
+      const best = { rare: 210, pinpoint: 230, where: 190, table: 200, time: 225 };
+      const games = Object.fromEntries((land?.games ?? []).map((g) => [g.game, (g.points ?? 0) >= best[g.game] ? { points: g.points!, me: true } : { points: best[g.game], me: false }]));
+      return { top: { name: 'Mateo', points: 970, me: false }, games } satisfies ToBeat;
     }
     case 'explore':
       return sampleWorld(PACKS, trips, mine() ?? (run?.practice ? null : run));

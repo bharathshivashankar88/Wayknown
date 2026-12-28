@@ -41,13 +41,6 @@ export const Rule = ({ children, as: Tag = 'p', className = '' }: { children: Re
   </div>
 );
 
-export const CalendarIcon = () => (
-  <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-    <rect x="3" y="5" width="18" height="16" rx="3" />
-    <path d="M3 10h18M8 2.8v4M16 2.8v4" />
-    <path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01M16 17.5h.01" strokeWidth="2.2" />
-  </svg>
-);
 export const PassportIcon = () => (
   <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
     <rect x="3.5" y="2.5" width="17" height="19" rx="2.5" />
@@ -75,10 +68,9 @@ export const HomeIcon = () => (
   </svg>
 );
 
-export type Tab = 'Home' | 'Today' | 'Ranking' | 'Passport' | 'Profile';
+export type Tab = 'Home' | 'Ranking' | 'Passport' | 'Profile';
 const TABS: { href: string; name: Tab; icon: ReactNode }[] = [
   { href: '#/', name: 'Home', icon: <HomeIcon /> },
-  { href: '#/today', name: 'Today', icon: <CalendarIcon /> },
   { href: '#/ranking', name: 'Ranking', icon: <RankingIcon /> },
   { href: '#/passport', name: 'Passport', icon: <PassportIcon /> },
 ];
@@ -106,7 +98,7 @@ export function Page({ tab, children, right, className = '' }: { tab?: Tab; chil
       </header>
       <main className="flex flex-1 flex-col pb-4">{children}</main>
       {tab && (
-        <nav aria-label="Main" className="sticky bottom-0 -mx-5 z-10 tabs grid grid-cols-4 border-t border-line bg-page px-5 pb-[env(safe-area-inset-bottom)] min-[860px]:mx-0">
+        <nav aria-label="Main" className="sticky bottom-0 -mx-5 z-10 tabs grid grid-cols-3 border-t border-line bg-page px-5 pb-[env(safe-area-inset-bottom)] min-[860px]:mx-0">
           {TABS.map((t) => (
             <a
               key={t.name}
@@ -162,12 +154,6 @@ export const emblemOf = (crest: string) => {
 };
 export const Emblem = ({ crest, className = '' }: { crest: string; className?: string }) => <img src={emblemOf(crest)} alt="" width="240" height="240" className={`emblem ${className}`} />;
 
-export const ClockIcon = () => (
-  <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="#9a6a14" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-    <circle cx="12" cy="12" r="9.5" />
-    <path d="M12 6.500V12l3.500 2.500" />
-  </svg>
-);
 
 /** The way back to the page above */
 export const Back = ({ href, children }: { href: string; children: string }) => (

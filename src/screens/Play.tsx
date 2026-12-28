@@ -110,7 +110,7 @@ function Played({ daily, practice, onRun, dare, onMet }: Props) {
   const counts = stampsOf(run).map((n, i) => n - (settled && reply?.stamp === i + 1 ? 1 : 0));
   if (finished) {
     return (
-      <Page tab={daily.pack ? 'Passport' : 'Today'}>
+      <Page tab="Home">
         <Finished daily={daily} run={run!} dare={practice ? null : dare} onMet={onMet} />
         {!practice && <After />}
       </Page>

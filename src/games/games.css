@@ -18,13 +18,29 @@
   justify-content: space-between;
   gap: 16px;
 }
-.five-clock {
+.five-beat {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding-bottom: 5px;
-  font-size: clamp(16px, 4.4vw, 20px);
-  white-space: nowrap;
+  gap: 5px;
+  min-height: 44px;
+  margin-block: -4px;
+  color: var(--color-navy);
+  font-size: 16px;
+  line-height: 1.25;
+}
+.five-beat b {
+  color: var(--color-red);
+  font: 700 22px/1 var(--font-serif);
+}
+.five-beat::after {
+  content: '';
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  margin-left: 4px;
+  border: solid;
+  border-width: 2px 2px 0 0;
+  rotate: 45deg;
 }
 
 /* The postcard: grey until its games are played */
@@ -110,6 +126,10 @@
   color: var(--color-navy-soft);
   font-size: 15px;
   line-height: 1.3;
+}
+.five-game small.goal {
+  color: var(--color-teal);
+  font-weight: 700;
 }
 .five-game .play {
   padding: 8px 20px;

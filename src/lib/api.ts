@@ -224,6 +224,9 @@ export type GameView = {
 };
 /** What the server says about an answer. Never what was missed. */
 export type GameReply = { game: GameView; points?: number; again?: boolean; stale?: boolean; km?: number; spot?: boolean; right?: number[] };
+/** Today's leader in a country, and the best single go at each of its games */
+export type ToBeat = { top: { name: string; points: number; me: boolean } | null; games: Partial<Record<GameId, { points: number; me: boolean }>> };
+export const getToBeat = (iso: string) => rpc<ToBeat>('to_beat', { p_iso: iso });
 export const getExplore = () => rpc<Explore>('explore');
 export const openGame = (iso: string, game: GameId) => rpc<GameView>('open_game', { p_iso: iso, p_game: game });
 export const answerGame = (v: GameView, answer: number | number[]) => rpc<GameReply>('answer_game', { p_play: v.play, p_part: v.part, p_answer: answer });
