@@ -34,7 +34,7 @@ def save(path, ink, alpha, q=82):
 
 
 for iso, ink in THEME.items():
-    for n in range(1, 6):
+    for n in (5,):  # only the gold seal carries a picture; the other stamps are plain ink
         src = cv2.imread(f'public/art/{iso}/scene-{n}.webp')
         if iso in ('br', 'mx') and n > 3:  # the bottom of these still shows the edge of the painting's flag
             src = src[: int(src.shape[0] * 0.72), int(src.shape[1] * 0.14) : int(src.shape[1] * 0.86)]

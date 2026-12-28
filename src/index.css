@@ -4,7 +4,7 @@
 @import '@fontsource-variable/source-serif-4/wght-italic.css';
 
 @theme {
-  --color-page: #faf3e5; /* ivory */
+  --color-page: #ffffff;
   --color-stamp: #fae9cb; /* stamp paper */
   --color-navy: #102b40; /* text and outlines */
   --color-navy-soft: #51627a; /* 6:1 on page */
@@ -13,7 +13,7 @@
   --color-teal: #126d70;
   --color-amber: #f59c12; /* where you are now */
   --color-gold: #b98a2e; /* fine rules */
-  --color-line: #dfd2b8;
+  --color-line: #d6dee8;
   /* the five stamp levels */
   --color-common: #5c5a55;
   --color-uncommon: #0c6a5c;
@@ -71,7 +71,7 @@
     outline: 1px solid var(--color-teal);
     outline-offset: -9px;
     border-radius: 6px;
-    background: #fffdf8;
+    background: #ffffff;
     box-shadow: 0 10px 28px rgb(70 45 10 / 0.13);
   }
   .on-card::before {
@@ -182,22 +182,7 @@
   }
 }
 
-body:has(.wrapping) {
-  background: none;
-}
 /* The share page: wrapped in the ink and pattern of the stamp's level */
-.wrapping {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background-color: var(--ink);
-  background-image: radial-gradient(90% 60% at 50% 38%, rgb(255 255 255 / 0.16), #0000 70%), var(--paper);
-  transition: background-color 0.4s;
-}
-.on-ink,
-.on-ink header a:not(.sample) {
-  color: #fffdfa;
-}
 .share {
   display: grid;
   flex: 1;
@@ -235,10 +220,6 @@ body:has(.wrapping) {
   position: relative;
   z-index: 1;
 }
-.front > header a:not(.sample) {
-  color: #fffdfa;
-  border-color: #fffdfa;
-}
 .hero {
   --bar: clamp(52px, 8dvh, 72px);
   position: relative;
@@ -251,8 +232,8 @@ body:has(.wrapping) {
   padding: var(--bar) 18px 4px;
   min-height: calc(100dvh - 66px);
   overflow: hidden;
-  color: var(--color-page);
-  background: radial-gradient(75% 48% at 50% 42%, #17506a, #123a54 58%, var(--color-navy));
+  color: var(--color-navy);
+  background: var(--color-page);
 }
 .hero > * {
   position: relative;
@@ -263,7 +244,8 @@ body:has(.wrapping) {
   top: 0;
   width: 40vw;
   max-width: none;
-  opacity: 0.42;
+  filter: brightness(0);
+  opacity: 0.07;
 }
 .chart.west {
   left: 0;
@@ -300,7 +282,7 @@ body:has(.wrapping) {
   width: 100%;
   max-width: 440px;
   border-width: 16px 18px;
-  filter: drop-shadow(0 10px 18px rgb(2 14 28 / 0.4));
+  filter: drop-shadow(0 6px 14px rgb(16 43 64 / 0.18));
 }
 .today-stamp {
   position: relative;
@@ -493,7 +475,7 @@ canvas.earth-words {
   opacity: 0;
 }
 .earth li button:focus-visible {
-  outline-color: #fffdfa;
+  outline-color: var(--color-teal);
 }
 .earth-name {
   position: absolute;
@@ -523,7 +505,7 @@ canvas.earth-words {
   align-items: center;
   gap: 14px;
   font: italic 500 17px/1.4 var(--font-serif);
-  color: #f3dcae;
+  color: var(--color-navy);
   pointer-events: none;
 }
 .earth-ask p:not(.told)::before,
@@ -602,7 +584,7 @@ canvas.earth-words {
   padding: 4px 10px;
   border: 1.5px solid rgb(16 43 64 / 0.6);
   border-radius: 7px;
-  background: #fffdf8;
+  background: #ffffff;
   font-size: 16px;
 }
 .how .map-grid {
@@ -740,12 +722,10 @@ canvas.earth-words {
     justify-items: start;
     gap: 26px 40px;
     padding-inline: max(40px, calc(50vw - 580px));
-    background: radial-gradient(48% 70% at 72% 54%, #1a5c78, #123a54 64%, var(--color-navy));
   }
   .hero > .chart {
     width: auto;
     height: 100%;
-    opacity: 0.32;
   }
   .hero h1 {
     grid-area: words;
@@ -1062,11 +1042,11 @@ canvas.earth-words {
   text-align: center;
   border: 1.5px solid var(--color-line);
   border-radius: 11px;
-  background: #fffdf8;
+  background: #ffffff;
 }
 .rank-games a[aria-current] {
   border-color: var(--color-red);
-  background: #fbdfd0;
+  background: #fdeae7;
 }
 .rank-games :is(img, svg) {
   width: 40px;
@@ -1091,7 +1071,7 @@ canvas.earth-words {
   overflow: hidden;
   border: 1.5px solid rgb(18 109 112 / 0.4);
   border-radius: 14px;
-  background: #fffdf8;
+  background: #ffffff;
 }
 .ranks thead th {
   padding: 9px 6px 8px;
@@ -1116,10 +1096,10 @@ canvas.earth-words {
   border-bottom: 0;
 }
 .ranks tbody tr:not(.me, .gap):nth-child(even) {
-  background: #fdf7ea;
+  background: #f5f8fb;
 }
 .ranks .me {
-  background: #fbdfd0;
+  background: #fdeae7;
 }
 .ranks .gap td {
   height: 26px;
@@ -1303,7 +1283,7 @@ canvas.earth-words {
   padding: 10px 16px;
   border: 2px solid var(--color-red);
   border-radius: 14px;
-  background: #fbdfd0;
+  background: #fdeae7;
 }
 .versus {
   padding: 14px 12px 16px;
@@ -1340,30 +1320,21 @@ canvas.earth-words {
   position: relative;
   justify-content: flex-start;
 }
-.dared::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background: radial-gradient(80% 55% at 50% 42%, #17506a, #123a54 58%, var(--color-navy));
-}
-.dared header a:not(.sample) {
-  color: var(--color-page);
-}
 .dared-card {
   width: 100%;
   max-width: 440px;
   margin: auto auto 0;
   text-align: center;
-  filter: drop-shadow(0 12px 22px rgb(2 14 28 / 0.45));
+  filter: drop-shadow(0 8px 18px rgb(16 43 64 / 0.2));
 }
-.dared > .dared-what {
+.dared .dared-what {
+  align-self: center;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   margin: 6px auto auto;
   font-weight: 600;
-  color: var(--color-page);
+  color: var(--color-red);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -2464,7 +2435,7 @@ canvas.earth-words {
   align-items: center;
   gap: 6px;
   min-height: 28px;
-  color: #ffdf9c;
+  color: var(--color-navy);
   font: 600 17px/1.2 var(--font-serif);
 }
 .saved b {
@@ -2555,7 +2526,7 @@ canvas.earth-words {
   padding: 7px 7px 7px 8px;
   border: 1px solid var(--color-line);
   border-radius: 13px;
-  background: #fffdf8;
+  background: #ffffff;
 }
 .pick-stamp {
   position: relative;
@@ -2625,7 +2596,7 @@ canvas.earth-words {
   height: 25px;
   border: 1.8px solid var(--color-teal);
   border-radius: 50%;
-  background: #fffdf8;
+  background: #ffffff;
 }
 .guide-box {
   width: min(94vw, 560px);
@@ -2684,7 +2655,7 @@ canvas.earth-words {
   overflow: hidden;
   border: 1.5px solid var(--color-line);
   border-radius: 14px;
-  background: #fffdf8;
+  background: #ffffff;
 }
 .guide-map {
   width: 100%;
@@ -2828,11 +2799,11 @@ canvas.earth-words {
   font: 700 clamp(13px, 3.500vw, 18px) / 1.1 var(--font-serif);
   border: 1.5px solid var(--color-line);
   border-radius: 12px;
-  background: #fffdf8;
+  background: #ffffff;
 }
 .guide-tabs button[aria-pressed='true'] {
   border-color: var(--color-red);
-  background: #fbdfd0;
+  background: #fdeae7;
 }
 .guide-tabs img {
   width: 100%;
@@ -2906,5 +2877,49 @@ canvas.earth-words {
   }
   .guides .guide-pic {
     grid-row: span 2;
+  }
+}
+
+/* An icon shakes when it is pressed or chosen. The phone buzzes with it (src/main.tsx) */
+@keyframes shake {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  15% {
+    rotate: -13deg;
+  }
+  30% {
+    rotate: 11deg;
+  }
+  45% {
+    rotate: -8deg;
+  }
+  60% {
+    rotate: 6deg;
+  }
+  78% {
+    rotate: -3deg;
+  }
+}
+.tabs a[aria-current] svg,
+.tabs a:active svg,
+:is(.guide-tabs button[aria-pressed='true'], .rank-games a[aria-current]) > :is(img, svg),
+:is(.guide-tabs button, .rank-games a):active > :is(img, svg),
+.emblems input:checked + img,
+:is(.pick a, .five-game):active img,
+.ask-mark:active span,
+.earth li button:active .landmark {
+  animation: shake 0.5s ease-in-out;
+}
+@media (hover: hover) {
+  :is(.pick a, .five-game, .tabs a, .rank-games a, .guide-tabs button):hover :is(img, svg) {
+    animation: shake 0.5s ease-in-out;
+  }
+}
+@media (max-width: 389px) {
+  .turner {
+    gap: 5px;
+    padding-inline: 9px;
   }
 }

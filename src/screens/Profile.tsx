@@ -42,7 +42,7 @@ export function Profile({ passport, saved }: { passport: PassportCountry[]; /** 
     <Page tab="Profile">
       <div className="mx-auto w-full max-w-[560px]">
         <div className="flex justify-end">
-          <a href="#/profile/settings" className="inline-flex min-h-11 items-center gap-1.5 text-[16px] font-semibold text-teal underline-offset-4 hover:underline">
+          <a href="#/profile/settings" className="inline-flex min-h-11 items-center gap-1.5 text-[16px] font-semibold text-red underline-offset-4 hover:underline">
             <svg viewBox="0 0 24 24" className="w-5" fill="none" stroke="currentColor" strokeWidth="1.900" strokeLinejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="3.200" />
               <path d="M10.200 2.800h3.600l.5 2.700 1.900 1.100 2.600-.9 1.800 3.100-2.100 1.800v2.800l2.100 1.800-1.800 3.100-2.600-.9-1.900 1.100-.5 2.700h-3.600l-.5-2.700-1.900-1.100-2.600.9-1.800-3.100 2.100-1.800v-2.800L3.400 8.800l1.800-3.100 2.600.9 1.900-1.100z" />
@@ -60,7 +60,7 @@ export function Profile({ passport, saved }: { passport: PassportCountry[]; /** 
           <div className="mt-3 flex justify-center gap-3">
             {!me.shared && (
               <a href="#/profile/edit" className="small-button">
-                Edit name and country
+                Edit profile
               </a>
             )}
             <button type="button" onClick={ask} className="small-button">
@@ -90,7 +90,7 @@ export function Profile({ passport, saved }: { passport: PassportCountry[]; /** 
               <span aria-hidden="true" className="meter">
                 <span style={{ width: `${have * 20}%` }} />
               </span>
-              <span className="mt-1 block text-[16px] font-semibold text-teal underline underline-offset-4">Open passport</span>
+              <span className="mt-1 block text-[16px] font-semibold text-red underline underline-offset-4">Open passport</span>
             </span>
           </a>
         ) : (
@@ -157,7 +157,7 @@ function Friends({ onInvite }: { onInvite: () => void }) {
               <button type="button" disabled={busy} onClick={() => answer(p.code, true)} className="min-h-11 rounded-full bg-red px-4 text-[16px] font-bold text-page disabled:opacity-50">
                 Accept
               </button>
-              <button type="button" disabled={busy} onClick={() => answer(p.code, false)} className="min-h-11 px-1 text-[15px] font-semibold text-teal underline underline-offset-4 disabled:opacity-50">
+              <button type="button" disabled={busy} onClick={() => answer(p.code, false)} className="min-h-11 px-1 text-[15px] font-semibold text-red underline underline-offset-4 disabled:opacity-50">
                 Not now
               </button>
             </li>
@@ -311,7 +311,7 @@ function Editor({ me }: { me: Account }) {
             <p id="own-help" role="status" className={`mt-1.5 min-h-6 text-[16px] ${state === 'wrong' || note ? 'font-semibold text-red-deep' : state === 'saved' ? 'font-semibold text-teal' : 'text-navy-soft'}`}>
               {note || (state === 'saving' ? 'Saving…' : state === 'saved' ? '✓ Saved. Everyone sees you like this now.' : 'Everyone can see it. A nickname is fine.')}
             </p>
-            <button type="button" onClick={shuffle} className="min-h-11 text-[16px] font-semibold text-teal underline underline-offset-4">
+            <button type="button" onClick={shuffle} className="min-h-11 text-[16px] font-semibold text-red underline underline-offset-4">
               Pick a traveller name for me
             </button>
           </div>

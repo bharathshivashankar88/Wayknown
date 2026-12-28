@@ -171,7 +171,7 @@ export function Settings() {
                       type="button"
                       disabled={busy}
                       onClick={() => run(async () => (await auth()).openWithGoogle(), 'Google didn’t open. Try again.')}
-                      className="mt-1 min-h-11 w-full text-[16px] font-semibold text-teal underline-offset-4 hover:underline"
+                      className="mt-1 min-h-11 w-full text-[16px] font-semibold text-red underline-offset-4 hover:underline"
                     >
                       I already have a saved passport
                     </button>
@@ -187,7 +187,7 @@ export function Settings() {
         <Block title="What we keep">
           <p className="text-[16px] leading-snug text-navy-soft">
             Your answers, stamps, home country and the countries you tick. If you save with Google, also your email address and the name and photo Google sends. Other players see your name, animal, home flag, points, stamps and days played, plus a tick if you use Google. How many countries you’ve visited and your photo show only if you switch them on. Your Instagram goes to friends and anyone who opens a dare link of yours.{' '}
-            <a href={`${import.meta.env.BASE_URL}privacy.html`} className="font-semibold text-teal underline underline-offset-4">
+            <a href={`${import.meta.env.BASE_URL}privacy.html`} className="font-semibold text-red underline underline-offset-4">
               Privacy
             </a>
           </p>

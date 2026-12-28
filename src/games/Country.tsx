@@ -45,7 +45,7 @@ export function Country({ iso, all, view }: { iso: string; all: Explore; view?: 
         {whole(games) ? (
           <>
             <span>Postcard complete</span>
-            <a href={`${homeOf(iso, all)}/stamp`} className="text-teal underline underline-offset-4">
+            <a href={`${homeOf(iso, all)}/stamp`} className="text-red underline underline-offset-4">
               See your stamp
             </a>
           </>

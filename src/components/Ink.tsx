@@ -1,7 +1,6 @@
 import { useId, type ReactNode } from 'react';
 
 import { LEVELS } from '../lib/countries';
-import type { Look } from '../lib/looks';
 import type { Country } from './Been';
 
 /**
@@ -10,7 +9,6 @@ import type { Country } from './Been';
  */
 export const SERIF = "'Source Serif 4 Variable', Georgia, serif";
 export const SANS = "'Figtree Variable', system-ui, sans-serif";
-const PAPER = '#fdf6e6';
 const ink = `${import.meta.env.BASE_URL}art/passport`;
 
 export const T = ({ x = 0, y, s, w = 700, fill, font = SANS, anchor = 'middle', gap, max, italic, children }: { x?: number; y: number; s: number; w?: number; fill?: string; font?: string; anchor?: 'start' | 'middle' | 'end'; gap?: number; /** room there is for it */ max?: number; italic?: boolean; children: string }) => {
@@ -49,107 +47,56 @@ export const SIZES = [
   [64, 64],
 ];
 
-const StarRow = ({ n, y, x = 0, size = 8 }: { n: number; y: number; x?: number; size?: number }) => (
-  <g stroke="none">
-    {Array.from({ length: n }, (_, i) => (
-      <path key={i} transform={`translate(${x + (i - (n - 1) / 2) * (size + 1.5) - size / 2} ${y - size / 2}) scale(${size / 24})`} d="M12 1.800l3.100 6.700 7.300.9-5.400 5 1.400 7.200L12 18l-6.400 3.600L7 14.400l-5.400-5 7.300-.9z" />
-    ))}
-  </g>
-);
-
-const Band = ({ y, w, h = 15, colour, children }: { y: number; w: number; h?: number; colour: string; children: string }) => (
-  <>
-    <rect x={-w} y={y} width={w * 2} height={h} fill={colour} stroke="none" />
-    <T y={y + h - 3.7} s={11.5} fill={PAPER} gap={0.7} max={w * 2 - 6}>
-      {children}
-    </T>
-  </>
-);
-
 /** How border posts write a date: 27 DEC 2026 */
 export const stampDate = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).replace('Sept', 'Sep').toUpperCase();
 
-type EntryProps = { level: number; iso: string; look: Look; name: string; place: string; date: string };
+type EntryProps = { level: number; iso: string; name: string; place: string; date: string };
 
-/** The stamp of one level, in one ink, with the place cut into the rubber. Legendary is a seal of gold foil. */
-export function EntryStamp({ level, iso, look, name, place, date }: EntryProps) {
+/** What each shape has room for: where its lines of words stand, and how wide they may be */
+const LINES = [
+  { country: -23, date: 7, place: 24.5, level: 38, wide: 124, rule: 62 },
+  { country: -26, date: 5, place: 22.5, level: 35.5, wide: 104, rule: 66 },
+  { country: -26, date: 6, place: 23.5, level: 38, wide: 112, rule: 62 },
+  { country: -18, date: 14, place: 34, level: 50, wide: 92, rule: 44 },
+];
+const PLANE = 'M20 12.500c0-1-1-1.500-2-1.500h-4.500L9 4H7.200l2 7H5L3.500 9H2l1 3.500L2 16h1.500L5 14h4.200l-2 7H9l4.500-7H18c1 0 2-.5 2-1.500z';
+
+/** The stamp of one level, as a border officer has it: one ink, a frame, the country, the day, the place. Legendary is a seal of gold foil. */
+export function EntryStamp({ level, iso, name, place, date }: EntryProps) {
   const id = useId().replace(/[^a-z0-9]/gi, '');
-  const colour = LEVELS[level - 1].ink;
-  const label = LEVELS[level - 1].name.toUpperCase();
-  const art = `${ink}/${iso.toLowerCase()}-${level}.webp`;
+  const when = stampDate(date);
+  const country = name.toUpperCase();
+  if (level < 5) {
+    const colour = LEVELS[level - 1].ink;
+    const at = LINES[level - 1];
+    return (
+      <g fill={colour} stroke={colour}>
+        <path d={SHAPES[level - 1]} fill="none" strokeWidth="2.400" strokeLinejoin="round" />
+        {level === 4 && <path d={PLANE} transform="translate(-11 -56) scale(0.950)" stroke="none" />}
+        <T y={at.country} s={15} max={at.wide - (level === 2 ? 20 : 0)} gap={1.5}>
+          {country}
+        </T>
+        <path d={`M${-at.rule} ${at.date - 19}H${at.rule}M${-at.rule} ${at.date + 6}H${at.rule}`} strokeWidth="1.100" />
+        <T y={at.date} s={18.5} max={at.wide} gap={0.5}>
+          {when}
+        </T>
+        <T y={at.place} s={11} w={600} max={at.wide}>
+          {place}
+        </T>
+        <T y={at.level} s={9.5} max={at.wide - 30} gap={1}>
+          {LEVELS[level - 1].name.toUpperCase()}
+        </T>
+      </g>
+    );
+  }
   const picture = (x: number, y: number, size: number, clip: string) => (
     <>
       <clipPath id={`c${id}`}>
         <path d={clip} />
       </clipPath>
-      <image href={art} x={x} y={y} width={size} height={size} clipPath={`url(#c${id})`} preserveAspectRatio="xMidYMid slice" />
+      <image href={`${ink}/${iso.toLowerCase()}-5.webp`} x={x} y={y} width={size} height={size} clipPath={`url(#c${id})`} preserveAspectRatio="xMidYMid slice" />
     </>
   );
-  const country = name.toUpperCase();
-  const when = stampDate(date);
-  if (level === 1)
-    return (
-      <g fill={colour} stroke={colour}>
-        <path d={SHAPES[0]} fill="none" strokeWidth="2.600" />
-        <path d={box(69.5, 44.5, 5)} fill="none" strokeWidth="0.900" />
-        {picture(-66, -41, 64, 'M-66 -41h64v64h-64z')}
-        <path d="M2 -40V22" strokeWidth="0.900" />
-        <T x={35} y={-28} s={13} max={60} gap={0.6}>{country}</T>
-        <T x={35} y={-11} s={12.5} max={60}>{look.native}</T>
-        <path d="M6 -4H64" strokeWidth="0.900" />
-        <T x={35} y={10} s={10.5} max={58} gap={0.3}>{look.arrived}</T>
-        <T x={35} y={20.500} s={8.5} w={600} max={60}>{place}</T>
-        <Band y={26} w={66} colour={colour}>{`${when}   ${label}`}</Band>
-      </g>
-    );
-  if (level === 2)
-    return (
-      <g fill={colour} stroke={colour}>
-        <path d={SHAPES[1]} fill="none" strokeWidth="2.600" />
-        <path d={oval(62.5, 39)} fill="none" strokeWidth="1.200" />
-        <path id={`t${id}`} d="M-66 0A66 42.500 0 0 1 66 0" fill="none" stroke="none" />
-        <path id={`b${id}`} d="M-73.500 0A73.500 49.700 0 0 0 73.500 0" fill="none" stroke="none" />
-        {[
-          ['t', `${country}  ${look.arrived}`],
-          ['b', place.toUpperCase()],
-        ].map(([k, words]) => (
-          <text key={k} fontFamily={SANS} fontWeight="700" fontSize="9.800" letterSpacing="1.100" textAnchor="middle" stroke="none">
-            <textPath href={`#${k}${id}`} startOffset="50%">
-              {words}
-            </textPath>
-          </text>
-        ))}
-        {picture(-61, -62, 122, 'M-60 6V-4A60 36.500 0 0 1 60 -4V6Z')}
-        <Band y={5} w={61.5} colour={colour}>{when}</Band>
-        <T y={31} s={10.5} gap={0.5}>{label}</T>
-        <StarRow n={1} x={-69.800} y={0} />
-        <StarRow n={1} x={69.800} y={0} />
-      </g>
-    );
-  if (level === 3)
-    return (
-      <g fill={colour} stroke={colour}>
-        <path d={SHAPES[2]} fill="none" strokeWidth="2.800" strokeLinejoin="round" />
-        <path d={hexagon(72, 48.500)} fill="none" strokeWidth="0.900" />
-        <T y={-34} s={13} max={88} gap={0.8}>{`${country}  ${look.native}`}</T>
-        {picture(-46, -53, 92, 'M-46 -30H46V12H-46Z')}
-        <rect x="-46" y="-30" width="92" height="42" fill="none" strokeWidth="1.200" />
-        <Band y={14} w={58} colour={colour}>{when}</Band>
-        <T y={38} s={10} gap={0.5} max={88}>{`${label}  ${look.arrived}`}</T>
-        <StarRow n={3} y={43.200} size={6.5} />
-      </g>
-    );
-  if (level === 4)
-    return (
-      <g fill={colour} stroke={colour}>
-        <path d={SHAPES[3]} fill="none" strokeWidth="2.800" />
-        <path d={gate(48.5, 59.500)} fill="none" strokeWidth="0.900" />
-        {picture(-48, -61, 96, 'M-46 14V-11A46 46 0 0 1 46 -11V14Z')}
-        <Band y={14} w={47.5} colour={colour}>{when}</Band>
-        <T y={39} s={10} max={90}>{place}</T>
-        <T y={51} s={10.5} gap={1.200} max={60}>{label}</T>
-      </g>
-    );
   return (
     <g>
       <linearGradient id={`g${id}`} x1="0" y1="0" x2="1" y2="1">
@@ -179,19 +126,6 @@ export function EntryStamp({ level, iso, look, name, place, date }: EntryProps) 
     </g>
   );
 }
-
-/** Where a stamp will go: its outline, its level and its stars. */
-export const EmptyStamp = ({ level, colour }: { level: number; colour: string }) => (
-  <g>
-    <path d={SHAPES[level - 1]} fill="#fffdf6" fillOpacity="0.550" stroke={colour} strokeOpacity="0.600" strokeWidth="1.300" strokeDasharray="4 4" />
-    <T y={2} s={14} fill="#3b4a5c" font={SERIF}>
-      {LEVELS[level - 1].name}
-    </T>
-    <g fill="#3b4a5c">
-      <StarRow n={level} y={14} size={9} />
-    </g>
-  </g>
-);
 
 const WAYS = [
   // by air, by sea, by road

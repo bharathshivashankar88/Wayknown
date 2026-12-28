@@ -71,7 +71,7 @@ far = cv2.distanceTransform((land < .5).astype(np.uint8), cv2.DIST_L2, 5)
 _, isle, size, _ = cv2.connectedComponentsWithStats((land >= .5).astype(np.uint8))  # specks get no rings
 ring = cv2.distanceTransform((~((size[isle, 4] > 260) & (isle > 0))).astype(np.uint8), cv2.DIST_L2, 5)
 t = np.clip(step(depth, .09, .62) * .7 + np.exp(-ring / 60) * .45, 0, 1)[..., None]
-sea = hexed('#12485b') + (hexed('#2b8188') - hexed('#12485b')) * t
+sea = hexed('#1f6b7e') + (hexed('#4a9fa3') - hexed('#1f6b7e')) * t
 for d, k in ((9, .5), (18, .32), (28, .18)):
     sea += (np.clip(1.5 - np.abs(ring - d) / 1.2, 0, 1) * k)[..., None] * (hexed('#e8e3cc') - sea)
 sea *= 1 - .3 * blur(cv2.warpAffine(land, np.float32([[1, 0, 4], [0, 1, 5]]), (W, H)), 4)[..., None]

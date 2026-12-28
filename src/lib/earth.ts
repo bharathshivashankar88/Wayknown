@@ -21,10 +21,10 @@ precision highp float;
 in vec2 p; out vec4 c; uniform float uR;
 void main() {
   float d = length(p) / uR - 1.0;
-  float glow = d < 0.0 ? 1.0 : exp(-d * 19.0) * 0.4 + exp(-d * 5.0) * 0.12;
-  float side = 0.62 + 0.38 * dot(normalize(p + 1e-5), normalize(vec2(-0.6, 0.75)));
-  glow *= smoothstep(1.0, 0.9, max(abs(p.x), abs(p.y)));
-  c = vec4(vec3(0.55, 0.86, 0.95) * glow * side, glow * side * 0.35);
+  float e = length(p - vec2(0.015, -0.03)) / uR - 1.0; // a soft shadow on white paper, a little below the ball
+  float dim = d < 0.0 ? 0.0 : exp(-max(e, 0.0) * 16.0) * 0.3 + exp(-max(e, 0.0) * 6.0) * 0.07;
+  dim *= smoothstep(1.0, 0.88, max(abs(p.x), abs(p.y)));
+  c = vec4(vec3(0.06, 0.17, 0.25) * dim, dim);
 }`;
 
 const EARTH = /* glsl */ `#version 300 es
@@ -68,7 +68,7 @@ void main() {
   vec3 water = mix(col, vec3(0.62, 0.82, 0.8), glint * (0.06 + 0.13 * day));
   col = mix(water, earth, smoothstep(0.35, 0.65, m.b));
   col = mix(col, min(col * 1.1 + 0.12, vec3(1.0)), m.g);
-  col *= mix(vec3(0.66, 0.68, 0.72), vec3(1.06, 1.01, 0.95), day);
+  col *= mix(vec3(0.8, 0.83, 0.86), vec3(1.07, 1.04, 1.0), day);
   float air = pow(1.0 - N.z, 3.0);
   col = mix(col, vec3(0.55, 0.82, 0.88) * (0.4 + 0.55 * day), air * 0.3);
   c = vec4(col, 1.0);

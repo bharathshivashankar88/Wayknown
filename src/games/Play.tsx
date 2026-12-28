@@ -118,7 +118,7 @@ function said(id: Id, r: GameReply | null, view: GameView) {
 
 /** Little stamps: how each part of a game went */
 const Marks = ({ marks, total }: { marks: number[]; total: number }) => (
-  <span role="img" aria-label={`${marks.length} of ${total} played, ${marks.reduce((a, b) => a + b, 0)} points`} className="marks">
+  <span role="img" aria-label={`${marks.length} of ${total} played, ${marks.reduce((a, b) => a + b, 0)} points`} className="parts-done">
     {Array.from({ length: total }, (_, i) => (
       <i key={i} data-got={marks[i] === undefined ? undefined : marks[i] >= 40 ? 'most' : marks[i] ? 'some' : 'none'} data-now={i === marks.length} />
     ))}

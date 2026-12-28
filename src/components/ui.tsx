@@ -6,7 +6,7 @@ import { LOGO } from '../lib/logo';
 
 const SHAPE = 'flex min-h-14 w-full items-center justify-center rounded-[18px] px-6 text-[22px] font-bold transition-[transform,background-color] duration-150 active:scale-[0.98]';
 const MAIN = `${SHAPE} bg-red font-serif text-page hover:bg-red-deep disabled:opacity-60`;
-const OUTLINE = `${SHAPE} border-2 border-navy font-serif text-navy hover:bg-navy/5`;
+const OUTLINE = `${SHAPE} border-2 border-red bg-page font-serif text-red hover:bg-red/5`;
 
 type Look = { outline?: boolean };
 export const Button = ({ outline, className = '', ...p }: ComponentProps<'button'> & Look) => (
@@ -16,7 +16,7 @@ export const ButtonLink = ({ outline, className = '', ...p }: AnchorHTMLAttribut
   <a {...p} className={`${outline ? OUTLINE : MAIN} ${className}`} />
 );
 export const TextLink = ({ className = '', ...p }: AnchorHTMLAttributes<HTMLAnchorElement>) => (
-  <a {...p} className={`inline-flex min-h-11 items-center justify-center text-[16px] font-semibold text-teal underline-offset-4 hover:underline ${className}`} />
+  <a {...p} className={`inline-flex min-h-11 items-center justify-center text-[16px] font-semibold text-red underline-offset-4 hover:underline ${className}`} />
 );
 
 /** The logo itself, in the colour of the text around it, with its red dot */
@@ -171,7 +171,7 @@ export const ClockIcon = () => (
 
 /** The way back to the page above */
 export const Back = ({ href, children }: { href: string; children: string }) => (
-  <a href={href} className="inline-flex min-h-11 items-center gap-2 self-start text-[16px] font-semibold text-teal underline-offset-4 hover:underline">
+  <a href={href} className="inline-flex min-h-11 items-center gap-2 self-start text-[16px] font-semibold text-red underline-offset-4 hover:underline">
     <svg viewBox="0 0 24 24" className="w-5" fill="none" stroke="currentColor" strokeWidth="2.200" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M20 12H4.500M11 5l-7 7 7 7" />
     </svg>

@@ -47,7 +47,7 @@ The principle: every screen should make the player feel like a traveller, not so
 
 ## The passport
 
-The cover has the real colour of home's passport (`leather` in `lib/looks.ts`) with a landmark in gold leaf, or the country's shape. An unofficial passport, and it says so on the cover, the photo page and every foot. Never a real country's coat of arms, and never a real passport's layout copied.
+Kept as empty as a real one (owner's decision, 28 December 2026): paper nearly white, a page of contents, then two facing pages a country: the visa alone on the left, entry stamps in one plain ink on the right, only the gold seal with a picture. Missing stamps are one line at the foot, never empty frames. The cover has the real colour of home's passport (`leather` in `lib/looks.ts`) with a landmark in gold leaf, or the country's shape. An unofficial passport, and it says so on the cover, the photo page and every foot. Never a real country's coat of arms, and never a real passport's layout copied.
 
 - **Pages are drawings.** `src/components/PassportPages.tsx` draws each page as one SVG of 360 by 500 units, styled with attributes only, so `src/lib/pageshot.tsx` can turn the very same drawing into the 1080x1350 share picture. Buttons are laid over it.
 - **Paper:** each country has security paper of its own (`art/build_passport.py`): seigaiha waves for Japan, a jaali screen for India, a piazza's oval for Italy, papyrus and lotus for Egypt, the Copacabana pavement for Brazil, papel picado for Mexico. The country's landmark is the watermark, engraved from the owner's painting.
@@ -56,3 +56,7 @@ The cover has the real colour of home's passport (`leather` in `lib/looks.ts`) w
 - **Been there:** the country's outline in the ink of its continent. No date, because the player gave none.
 - **Private** until the player shares a page. The Google photo is never on a shared picture.
 - A new country needs an entry in `src/lib/looks.ts` and a page in `art/build_passport.py`.
+
+## Colours
+
+White pages and dark blue text (28 December 2026, instead of ivory). Actions are red and white: red buttons, white buttons with a red edge, red links. Ivory stays on things made of paper: tickets, stamps, engravings. An icon shakes when it is pressed or chosen, and Android phones buzz with it; neither happens with reduced motion.

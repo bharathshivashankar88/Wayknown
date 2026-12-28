@@ -4,7 +4,7 @@ import { Squares } from '../components/Squares';
 import { Page } from '../components/ui';
 import { at, exploredBy, getDayResult, getPackResult, makeDare, stampsInOrder, stampsOf, type Daily, type DayResult } from '../lib/api';
 import { BRAND, DEMO, LINK } from '../lib/brand';
-import { countryArt, INKS, LEVELS } from '../lib/countries';
+import { countryArt, LEVELS } from '../lib/countries';
 import { dareLink, dareText } from '../lib/dare';
 import { drawPostcard, drawStamp } from '../lib/postcard';
 import { describe, markSeen } from '../lib/result';
@@ -101,8 +101,7 @@ export function Share({ daily, view }: { daily: Daily; view: ShareView }) {
           : 'Your stamp';
 
   return (
-    <Page className="on-ink">
-      <div aria-hidden="true" className="wrapping" style={{ ['--ink' as string]: level ? INKS[level - 1] : '#102b40', ['--paper' as string]: `url(${art.stamps[level ? level - 1 : 1].paper})` }} />
+    <Page>
       <div className="share">
         <div className="share-card">{card && <img key={card.url} src={card.url} alt={`${view === 'postcard' ? 'Postcard' : 'Stamp'}: ${line}`} className="lands size-full" />}</div>
         <div className="flex w-full max-w-[400px] flex-col gap-3 text-center">
@@ -114,20 +113,20 @@ export function Share({ daily, view }: { daily: Daily; view: ShareView }) {
             </p>
           )}
           {view === 'postcard' && result && !result.chosen && (
-            <a href="#/profile/edit" className="-my-1 flex min-h-11 items-center justify-center text-[16px] font-semibold underline underline-offset-4">
+            <a href="#/profile/edit" className="-my-1 flex min-h-11 items-center justify-center text-[16px] font-semibold text-red underline underline-offset-4">
               Friends will see “{result.name}”. Use your own name
             </a>
           )}
           {view === 'stamp' && <p className="-mt-1 text-[15px] min-[860px]:mb-3 min-[860px]:text-[17px]">{pack ? 'Your rank can still move as more people play.' : 'Your rank can still move. The final postmark comes tomorrow.'}</p>}
-          <button type="button" onClick={share} disabled={!card} className="min-h-14 rounded-xl bg-page text-[19px] font-bold text-navy hover:bg-stamp disabled:opacity-60">
+          <button type="button" onClick={share} disabled={!card} className="min-h-14 rounded-xl bg-red text-[19px] font-bold text-page hover:bg-red-deep disabled:opacity-60">
             {view === 'postcard' ? 'Send to a friend' : 'Share my stamp'}
           </button>
           {view !== 'last' && (
-            <a href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer" className="flex min-h-12 items-center justify-center rounded-xl border-2 border-page/70 text-[18px] font-bold">
+            <a href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer" className="flex min-h-12 items-center justify-center rounded-xl border-2 border-red text-[18px] font-bold text-red hover:bg-red/5">
               Dare on WhatsApp
             </a>
           )}
-          <div className="flex flex-wrap justify-center gap-x-7 text-[16px] font-semibold">
+          <div className="flex flex-wrap justify-center gap-x-7 text-[16px] font-semibold text-red">
             <button type="button" onClick={copy} className="min-h-11 underline underline-offset-4">
               Copy
             </button>

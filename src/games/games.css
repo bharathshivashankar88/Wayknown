@@ -35,7 +35,7 @@
   aspect-ratio: 2.7;
   border: 1.5px solid var(--color-gold);
   border-radius: 14px;
-  background: #fffdf8;
+  background: #ffffff;
   transition: gap 0.8s 0.5s var(--ease-soft);
 }
 .panorama.whole {
@@ -80,7 +80,7 @@
   padding-right: 14px;
   border: 1px solid var(--color-line);
   border-radius: 14px;
-  background: rgb(255 253 248 / 0.75);
+  background: #ffffff;
   transition: transform 0.15s;
 }
 .five-game:active {
@@ -150,7 +150,7 @@
   z-index: 5;
   bottom: calc(64px + env(safe-area-inset-bottom));
   padding-block: 8px;
-  background: linear-gradient(#faf3e500, var(--color-page) 30%);
+  background: linear-gradient(#ffffff00, var(--color-page) 30%);
 }
 
 /* The wide stamp */
@@ -265,28 +265,28 @@
 }
 
 /* Inside a game */
-.marks {
+.parts-done {
   display: flex;
   gap: 5px;
 }
-.marks i {
+.parts-done i {
   width: 17px;
   height: 21px;
   border: 2px solid var(--color-line);
   border-radius: 3px;
 }
-.marks i[data-now='true'] {
+.parts-done i[data-now='true'] {
   border-color: var(--color-amber);
 }
-.marks i[data-got='most'] {
+.parts-done i[data-got='most'] {
   border-color: var(--color-teal);
   background: var(--color-teal);
 }
-.marks i[data-got='some'] {
+.parts-done i[data-got='some'] {
   border-color: var(--color-teal);
   background: linear-gradient(to top, var(--color-teal) 50%, #0000 50%);
 }
-.marks i[data-got='none'] {
+.parts-done i[data-got='none'] {
   border-style: dashed;
   border-color: var(--color-navy-soft);
 }
@@ -370,7 +370,7 @@
   width: min(100%, calc((100dvh - 360px) * 0.86));
   min-width: 210px;
   aspect-ratio: 0.86;
-  border: 6px solid #fffdf8;
+  border: 6px solid #ffffff;
   outline: 1.5px solid var(--color-gold);
   border-radius: 10px;
 }
@@ -434,7 +434,7 @@
   padding: 6px 14px;
   border: 2px solid rgb(16 43 64 / 0.4);
   border-radius: 13px;
-  background: #fffdf8;
+  background: #ffffff;
   font-size: 18px;
   font-weight: 600;
   line-height: 1.2;
@@ -460,7 +460,7 @@
 .moments button[data-was='wrong'] {
   border-style: dashed;
   border-color: var(--color-red);
-  background: #fffdf8;
+  background: #ffffff;
 }
 .dish {
   display: grid;
@@ -499,7 +499,7 @@
 }
 .moments button[aria-pressed='true'] b {
   border-style: solid;
-  background: #fffdf8;
+  background: #ffffff;
 }
 .game-end {
   display: grid;
@@ -511,7 +511,7 @@
   justify-self: center;
   width: min(46vw, 24dvh, 210px);
   aspect-ratio: 0.65;
-  border: 7px solid #fffdf8;
+  border: 7px solid #ffffff;
   outline: 1.5px solid var(--color-gold);
   border-radius: 8px;
   animation: recolour 1.6s 0.3s ease both;

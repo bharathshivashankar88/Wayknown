@@ -136,7 +136,7 @@ export function Ranking({ board, game, country, iso, finished }: { board: RankBo
             </p>
           </div>
           {board === 'friends' && data.top.some((r) => r.me && r.instagram === null) && (
-            <a href="#/profile/settings" className="mx-auto inline-flex min-h-11 items-center text-[16px] font-semibold text-teal underline underline-offset-4">
+            <a href="#/profile/settings" className="mx-auto inline-flex min-h-11 items-center text-[16px] font-semibold text-red underline underline-offset-4">
               Add your Instagram, so friends know it’s you
             </a>
           )}
@@ -168,7 +168,7 @@ function Row({ row, most, world, stamped }: { row: RankRow; most: number; world:
               </small>
             )}
             {row.instagram && (
-              <a href={`https://www.instagram.com/${row.instagram}/`} target="_blank" rel="noopener noreferrer" className="relative z-1 block truncate font-sans text-[15px] font-semibold text-teal underline-offset-4 hover:underline">
+              <a href={`https://www.instagram.com/${row.instagram}/`} target="_blank" rel="noopener noreferrer" className="relative z-1 block truncate font-sans text-[15px] font-semibold text-red underline-offset-4 hover:underline">
                 @{row.instagram}
               </a>
             )}

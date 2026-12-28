@@ -82,7 +82,7 @@ export function TravellerPage({ code, daily }: { code: string; daily: Daily | nu
           <p className="font-serif text-[19px] text-teal italic">{titleOf(stats)}</p>
           <p className="text-[16px] text-navy-soft">{record(them)}</p>
           {them.instagram && (
-            <a href={`https://www.instagram.com/${them.instagram}/`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-[16px] font-semibold text-teal underline underline-offset-4">
+            <a href={`https://www.instagram.com/${them.instagram}/`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-[16px] font-semibold text-red underline underline-offset-4">
               @{them.instagram}
             </a>
           )}
@@ -163,7 +163,7 @@ export function TravellerPage({ code, daily }: { code: string; daily: Daily | nu
         {stats.collection.length > 0 && (
           <Section title="Rarest stamps" id="rarest">
             {all ? <Collection stats={stats} /> : <Featured stats={stats} />}
-            <button type="button" onClick={() => setAll(!all)} className="mx-auto mt-2 flex min-h-11 items-center text-[16px] font-semibold text-teal underline underline-offset-4">
+            <button type="button" onClick={() => setAll(!all)} className="mx-auto mt-2 flex min-h-11 items-center text-[16px] font-semibold text-red underline underline-offset-4">
               {all ? 'Only the rarest' : 'See their whole collection'}
             </button>
           </Section>

@@ -10,10 +10,10 @@ export type Look = {
   spots: [number, number, number][];
 };
 
-// two rows and a seal, close together but never over each other's words
-const A: Look['spots'] = [[88, 236, -5], [270, 234, 4], [85, 345, 5], [304, 351, -5], [201, 404, 8]];
-const B: Look['spots'] = [[273, 236, 5], [90, 234, -4], [275, 345, -5], [57, 350, 4], [160, 404, -8]];
-const C: Look['spots'] = [[89, 236, 4], [271, 234, -5], [275, 346, 4], [56, 351, -4], [160, 404, 7]];
+// five stamps with paper around each
+const A: Look['spots'] = [[100, 104, -6], [258, 138, 5], [102, 236, 4], [272, 284, -5], [128, 380, 8]];
+const B: Look['spots'] = [[258, 106, 5], [102, 132, -5], [262, 240, -4], [84, 284, 4], [226, 380, -8]];
+const C: Look['spots'] = [[102, 102, 4], [256, 142, -6], [100, 238, -5], [274, 286, 5], [136, 382, 7]];
 
 export const LOOKS: Record<string, Look> = {
   JP: { native: '日本', arrived: '到着', code: 'JPN', tint: '#a3221c', spots: A },
