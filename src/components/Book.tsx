@@ -121,14 +121,13 @@ export function Book({ sheets, open, onOpen, leather, children }: { sheets: Shee
   );
 }
 
-/** A button named after the page it opens; an empty place at either end of the book. */
+/** An arrow, which says out loud which page it opens; an empty place at either end of the book. */
 const Turner = ({ to, say, next, onClick }: { to: string; say: string; next?: boolean; onClick: () => void }) =>
   to ? (
     <button type="button" className={`turner ${next ? 'next' : ''}`} onClick={onClick} aria-label={`${say}: ${to}`}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M20 12H4.500M11 5l-7 7 7 7" />
       </svg>
-      <span>{to}</span>
     </button>
   ) : (
     <span />

@@ -6,7 +6,7 @@ import { EntryStamp, SIZE, SIZES, stampDate } from '../components/Ink';
 import { ContentsPage, CoverPage, EndPage, IdentityPage, MapPage, PER_PAGE, ROW, ROWS, StampsPage, VisaPage, VisitsPage } from '../components/PassportPages';
 import { Perks } from '../components/Perks';
 import { Stars } from '../components/Stars';
-import { Button, Heading, Page, Switch } from '../components/ui';
+import { Back, Button, Heading, Page, Switch } from '../components/ui';
 import { getAccount, type Account, type PassportCountry } from '../lib/api';
 import { BRAND, DEMO, LINK } from '../lib/brand';
 import { countryArt, LEVELS, playable } from '../lib/countries';
@@ -36,7 +36,7 @@ export function Passport({ passport, been: startAtBeen, perks }: { passport: Pas
   const places = useBeen();
   const picker = useRef<HTMLDialogElement>(null);
   const [loupe, setLoupe] = useState<{ iso: string; level: number } | null>(null);
-  const [sharing, setSharing] = useState<Leaf | null>(null);
+  const [sharing, setSharing] = useState<Leaf[] | null>(null);
   const { world, been, continents, visited, note, toggle } = places;
 
   useEffect(() => {
@@ -83,19 +83,28 @@ export function Passport({ passport, been: startAtBeen, perks }: { passport: Pas
         Edit
       </Hot>,
     );
-    for (let k = 0; k < countries.length; k += ROWS) {
-      const some = countries.slice(k, k + ROWS);
+    // the first line of the first page leads to the player's own travels
+    for (let k = -1; k < countries.length; k += ROWS) {
+      const first = k < 0;
+      const some = countries.slice(Math.max(0, k), k + ROWS);
       put(
-        k ? `contents-${k}` : 'contents',
+        first ? 'contents' : `contents-${k}`,
         'Contents',
-        k ? 'More' : 'Contents',
+        'Contents',
         'My roamly passport.',
-        (_, n) => <ContentsPage n={n} rows={some.map(({ iso, art }) => ({ iso, name: art.name, stamps: passport.find((p) => p.country_iso === iso)?.stamps ?? [0, 0, 0, 0, 0] }))} />,
-        some.map(({ iso, art }, i) => (
-          <Hot key={iso} at={[20, 64 + i * ROW, 320, ROW - 2]} onClick={() => setOpen(iso)} aria-label={`Open ${art.name}`}>
-            {null}
-          </Hot>
-        )),
+        (_, n) => <ContentsPage n={n} been={first ? been.length : undefined} rows={some.map(({ iso, art }) => ({ iso, name: art.name, stamps: passport.find((p) => p.country_iso === iso)?.stamps ?? [0, 0, 0, 0, 0] }))} />,
+        <>
+          {first && (
+            <Hot at={[20, 64, 320, ROW - 2]} onClick={() => setOpen('been')} aria-label="Open places you’ve been">
+              {null}
+            </Hot>
+          )}
+          {some.map(({ iso, art }, i) => (
+            <Hot key={iso} at={[20, 64 + (i + (first ? 1 : 0)) * ROW, 320, ROW - 2]} onClick={() => setOpen(iso)} aria-label={`Open ${art.name}`}>
+              {null}
+            </Hot>
+          ))}
+        </>,
       );
     }
     for (const { iso, art } of countries) {
@@ -166,59 +175,41 @@ export function Passport({ passport, been: startAtBeen, perks }: { passport: Pas
   // phones open on the stamps, where the player's own progress is; wide screens show them beside the identity page
   const beenTo = been.length ? 'been-0' : 'been';
   const now = Math.max(0, index(open ?? (startAtBeen ? beenTo : countries[0].iso)));
-  const inBeen = now >= index('been');
-  const turnTo = (id: string) => {
-    setOpen(id);
-    if (perks) location.hash = '/passport';
-  };
   const right = Math.ceil(now / 2) * 2;
   const facing = [sheets[right - 1], sheets[right]].filter((s) => s && s.id !== 'end');
 
+  // two pages lie open on wide screens: either can be shared
+  const share = () => setSharing(matchMedia('(min-width: 860px)').matches ? facing : [sheets[now]]);
+
+  if (perks)
+    return (
+      <Page tab="Passport">
+        <Back href="#/passport">Your passport</Back>
+        <Perks passport={passport} />
+      </Page>
+    );
   return (
     <Page tab="Passport">
       <Heading>Your passport</Heading>
-      <Switch
-        options={[
-          { name: 'Stamps', on: !perks && !inBeen, go: () => turnTo(countries[0].iso) },
-          { name: 'Been there', on: !perks && inBeen, go: () => turnTo(beenTo) },
-          // only where there are perks to show
-          ...(PERKS.length ? [{ name: 'Perks', on: perks, href: '#/passport/perks' }] : []),
-        ]}
-      />
-      {perks ? (
-        <Perks passport={passport} />
-      ) : (
-        <>
       <Book sheets={sheets} open={now} leather={leather(me?.home)[1]} onOpen={(n) => setOpen(sheets[n].id)}>
-        <button type="button" onClick={() => (inBeen ? picker.current?.showModal() : setOpen('contents'))} className="min-h-11 px-1 text-[16px] whitespace-nowrap font-semibold text-red underline underline-offset-4">
-          {inBeen ? 'Add a country' : 'Contents'}
+        <button type="button" onClick={() => setOpen('contents')} className="page-act">
+          Contents
         </button>
-        {/* two pages lie open on wide screens: each has its own button */}
-        {facing.map((s) => (
-          <button key={s.id} type="button" onClick={() => setSharing(s)} className="min-h-11 rounded-full border-2 border-navy px-4 text-[16px] font-bold whitespace-nowrap max-[859px]:hidden">
-            Share {s.short === 'You' ? 'your page' : s.short}
-          </button>
-        ))}
+        <button type="button" onClick={share} className="page-act">
+          Share
+        </button>
+        {/* only where there are perks to show */}
+        {PERKS.length > 0 && (
+          <a href="#/passport/perks" className="page-act">
+            Perks
+          </a>
+        )}
       </Book>
-      <p className="mt-1 text-center text-[15px] text-navy-soft max-[859px]:hidden">Private, unless you share a page.</p>
-      <div className="mx-auto mt-3 w-full max-w-[420px] text-center min-[860px]:hidden">
-        <Button outline onClick={() => setSharing(sheets[now])}>
-          Share this page
-        </Button>
-        <p className="mt-1.5 text-[15px] text-navy-soft">Private, unless you share a page.</p>
-      </div>
-        </>
-      )}
       {loupe && <Loupe {...loupe} held={passport.find((p) => p.country_iso === loupe.iso)!} onClose={() => setLoupe(null)} />}
-      {sharing && <SharePage key={sharing.id} leaf={sharing} hide={leather(me?.home)} onClose={() => setSharing(null)} />}
+      {sharing && <SharePage leaves={sharing} hide={leather(me?.home)} onClose={() => setSharing(null)} />}
       <p role="status" className="mt-2 text-center text-[16px] font-semibold text-red-deep empty:hidden">
         {note}
       </p>
-      {me && !me.saved && !me.shared && (
-        <a href="#/profile/settings" className="mx-auto mt-3 flex min-h-11 items-center text-[16px] font-semibold text-red underline-offset-4 hover:underline">
-          Only on this device. Save your passport
-        </a>
-      )}
       {world && <Picker ref={picker} world={world} visited={visited} onToggle={toggle} />}
     </Page>
   );
@@ -268,7 +259,21 @@ function Loupe({ iso, level, held, onClose }: { iso: string; level: number; held
 }
 
 /** Makes a picture of one page, and only then offers to send it. */
-function SharePage({ leaf, hide, onClose }: { leaf: Leaf; hide: string[]; onClose: () => void }) {
+function SharePage({ leaves, hide, onClose }: { leaves: Leaf[]; hide: string[]; onClose: () => void }) {
+  const [leaf, setLeaf] = useState(leaves[0]);
+  return (
+    <Pop label="Share this page" onClose={onClose}>
+      {leaves.length > 1 && (
+        <div className="mb-4">
+          <Switch options={leaves.map((l) => ({ name: l.short, on: l === leaf, go: () => setLeaf(l) }))} />
+        </div>
+      )}
+      <Shot key={leaf.id} leaf={leaf} hide={hide} onClose={onClose} />
+    </Pop>
+  );
+}
+
+function Shot({ leaf, hide, onClose }: { leaf: Leaf; hide: string[]; onClose: () => void }) {
   const [card, setCard] = useState<{ blob: Blob; url: string } | null>(null);
   const [note, setNote] = useState('');
   useEffect(() => {
@@ -309,7 +314,7 @@ function SharePage({ leaf, hide, onClose }: { leaf: Leaf; hide: string[]; onClos
   }
 
   return (
-    <Pop label="Share this page" onClose={onClose}>
+    <>
       <div className="mx-auto grid aspect-[4/5] w-[min(100%,46dvh)] place-items-center overflow-hidden rounded-lg bg-stamp">
         {card ? <img src={card.url} alt={`${leaf.label}, as others will see it`} className="size-full" /> : !note && <p role="status" className="text-[16px] text-navy-soft">Making the picture…</p>}
       </div>
@@ -323,6 +328,6 @@ function SharePage({ leaf, hide, onClose }: { leaf: Leaf; hide: string[]; onClos
       <button type="button" onClick={onClose} className="mt-1 min-h-11 w-full text-[16px] font-semibold text-red underline underline-offset-4">
         Keep it private
       </button>
-    </Pop>
+    </>
   );
 }

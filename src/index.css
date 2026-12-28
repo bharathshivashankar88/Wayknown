@@ -1008,43 +1008,21 @@ canvas.earth-words {
   max-width: 720px;
   margin: 14px auto 0;
 }
-.rank-games {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(min-content, 1fr));
-  gap: 5px;
-  width: 100%;
-  max-width: 720px;
-  margin: 10px auto 0;
+.rank-pick {
+  align-self: center;
+  margin-top: 12px;
 }
-.rank-games a {
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: 4px;
-  min-height: 66px;
-  padding: 6px 3px;
-  font: 700 clamp(12.5px, 3.4vw, 16px) / 1.05 var(--font-serif);
-  text-align: center;
+.rank-pick select {
+  appearance: none;
+  min-height: 44px;
+  padding: 0 40px 0 18px;
   border: 1.5px solid var(--color-line);
-  border-radius: 11px;
-  background: #ffffff;
-}
-.rank-games a[aria-current] {
-  border-color: var(--color-red);
-  background: #fdeae7;
-}
-.rank-games :is(img, svg) {
-  width: 40px;
-  height: 28px;
-  object-fit: contain;
-  mix-blend-mode: multiply;
-}
-.rank-games svg {
-  fill: none;
-  stroke: var(--color-navy);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  border-radius: 99px;
+  color: var(--color-red);
+  font-size: 16px;
+  font-weight: 600;
+  background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23cb2919' stroke-width='2'%3E%3Cpath d='M1 1.500l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 17px center / 12px;
+  cursor: pointer;
 }
 .board-top {
   text-align: center;
@@ -1058,17 +1036,6 @@ canvas.earth-words {
   border-radius: 14px;
   background: #ffffff;
 }
-.ranks thead th {
-  padding: 9px 6px 8px;
-  color: var(--color-page);
-  font-size: 15px;
-  font-weight: 700;
-  text-align: right;
-  background: var(--color-navy);
-}
-.ranks thead th:nth-child(2) {
-  text-align: left;
-}
 .ranks tbody tr {
   position: relative;
 }
@@ -1079,9 +1046,6 @@ canvas.earth-words {
 }
 .ranks tbody tr:last-child > * {
   border-bottom: 0;
-}
-.ranks tbody tr:not(.me, .gap):nth-child(even) {
-  background: #f5f8fb;
 }
 .ranks .me {
   background: #fdeae7;
@@ -1113,62 +1077,14 @@ canvas.earth-words {
   flex-shrink: 0;
   width: 40px;
 }
-.who small {
-  display: block;
-  white-space: nowrap;
-  color: var(--color-navy-soft);
-  font: 500 14px/1.25 var(--font-sans);
-}
-.ranks :is(.stamps, .points) {
-  width: 60px;
-  text-align: right;
-}
 .ranks .points {
-  width: 82px;
-  padding-right: 12px;
-}
-.ranks thead th:last-child {
-  padding-right: 12px;
+  width: 92px;
+  padding-right: 14px;
+  text-align: right;
 }
 .ranks td b {
   display: block;
   font: 700 20px/1.1 var(--font-serif);
-}
-.ranks .stamps b {
-  font-size: 17px;
-}
-.levels,
-.bar {
-  display: flex;
-  gap: 1.5px;
-  height: 7px;
-  margin-top: 5px;
-  overflow: hidden;
-  border-radius: 4px;
-}
-.levels i {
-  flex: 1 1 0;
-}
-.bar {
-  background: rgb(16 43 64 / 0.12);
-}
-.bar i {
-  border-radius: 4px;
-  background: var(--color-amber);
-}
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px 14px;
-  font-size: 14px;
-}
-.legend i {
-  display: inline-block;
-  width: 11px;
-  height: 11px;
-  margin-right: 5px;
-  border-radius: 3px;
 }
 .board-go {
   width: 100%;
@@ -1190,9 +1106,6 @@ canvas.earth-words {
 @media (min-width: 860px) {
   .ranks .place {
     width: 70px;
-  }
-  .ranks :is(.stamps, .points) {
-    width: 150px;
   }
 }
 
@@ -2230,8 +2143,9 @@ canvas.earth-words {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
-  gap: 12px;
-  margin-top: 12px;
+  gap: 14px;
+  margin-block: auto;
+  padding-top: 12px;
 }
 .turners {
   display: grid;
@@ -2242,16 +2156,24 @@ canvas.earth-words {
   max-width: 560px;
 }
 .turner {
+  display: grid;
+  place-items: center;
+  justify-self: start;
+  width: 48px;
+  height: 48px;
+  border: 1.5px solid var(--color-navy);
+  border-radius: 50%;
+}
+.page-act {
   display: inline-flex;
   align-items: center;
-  justify-self: start;
-  gap: 8px;
-  max-width: 100%;
-  min-height: 46px;
-  padding: 0 16px 0 12px;
-  font: 700 17px/1.1 var(--font-serif);
-  border: 1.5px solid var(--color-navy);
-  border-radius: 99px;
+  min-height: 44px;
+  padding: 0 8px;
+  color: var(--color-red);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .turner:hover {
   background: rgb(16 43 64 / 0.05);
@@ -2261,9 +2183,7 @@ canvas.earth-words {
   width: 22px;
 }
 .turner.next {
-  flex-direction: row-reverse;
   justify-self: end;
-  padding: 0 12px 0 16px;
 }
 .turner.next svg {
   rotate: 180deg;
@@ -2272,7 +2192,7 @@ canvas.earth-words {
   justify-self: end;
 }
 .book {
-  --page-h: min(calc(100dvh - 318px), calc((100vw - 48px) / 0.72));
+  --page-h: min(calc(100dvh - 268px), calc((100vw - 48px) / 0.72));
   position: relative;
   width: calc(max(var(--page-h), 440px) * 0.72);
   max-width: calc(100% - 8px);
@@ -2391,7 +2311,7 @@ canvas.earth-words {
     max-width: 900px;
   }
   .book {
-    --page-h: min(calc(100dvh - 352px), calc((100vw - 120px) / 1.44), 860px);
+    --page-h: min(calc(100dvh - 290px), calc((100vw - 120px) / 1.44), 860px);
     margin-left: 0;
     width: calc(var(--page-h) * 1.44);
     height: var(--page-h);
@@ -2762,8 +2682,6 @@ canvas.earth-words {
 }
 .tabs a[aria-current] svg,
 .tabs a:active svg,
-.rank-games a[aria-current] > :is(img, svg),
-.rank-games a:active > :is(img, svg),
 .emblems input:checked + img,
 :is(.lands a, .five-game):active img,
 .ask-mark:active span,
@@ -2771,14 +2689,8 @@ canvas.earth-words {
   animation: shake 0.5s ease-in-out;
 }
 @media (hover: hover) {
-  :is(.lands a, .five-game, .tabs a, .rank-games a):hover :is(img, svg) {
+  :is(.lands a, .five-game, .tabs a):hover :is(img, svg) {
     animation: shake 0.5s ease-in-out;
-  }
-}
-@media (max-width: 389px) {
-  .turner {
-    gap: 5px;
-    padding-inline: 9px;
   }
 }
 

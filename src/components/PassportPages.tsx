@@ -145,9 +145,22 @@ export function StampsPage({ iso, art, held, n, moment }: Omit<Held, 'me'>) {
 }
 
 /** What is in the book: one line a country. */
-export const ContentsPage = ({ rows, n }: { rows: { iso: string; name: string; stamps: number[] }[]; n: number }) => (
+export const ContentsPage = ({ rows, n, been }: { rows: { iso: string; name: string; stamps: number[] }[]; n: number; /** first page only: how many countries the player has really visited */ been?: number }) => (
   <Sheet of="own" n={n} head="Contents" title="Contents: the countries in this passport">
-    {rows.map((r, i) => (
+    {been !== undefined && (
+      <g>
+        <path d="M44.500 77c-5.500 0-9 4-9 8.500 0 6 9 14.500 9 14.500s9-8.500 9-14.500c0-4.500-3.500-8.500-9-8.500z" fill="none" stroke={NAVY} strokeWidth="1.800" />
+        <circle cx="44.500" cy="85.500" r="3" fill={NAVY} />
+        <T x={74} y={95} s={18} w={600} fill={NAVY} font={SERIF} anchor="start">
+          Places I’ve been
+        </T>
+        <T x={332} y={95} s={18} w={600} fill={NAVY} font={SERIF} anchor="end">
+          {`${been}`}
+        </T>
+        <path d="M28 116H332" stroke={SOFT} strokeOpacity="0.250" strokeWidth="0.800" />
+      </g>
+    )}
+    {rows.map((r, at) => ({ ...r, i: at + (been === undefined ? 0 : 1) })).map(({ i, ...r }) => (
       <g key={r.iso}>
         <image href={`${import.meta.env.BASE_URL}flags/${r.iso}.svg`} x="28" y={78 + i * ROW} width="33" height="22" />
         <T x={74} y={95 + i * ROW} s={18} w={600} fill={NAVY} font={SERIF} anchor="start">
