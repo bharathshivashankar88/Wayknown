@@ -47,9 +47,6 @@ void main() {
   vec3 N = normalize(n);
   vec3 col = texture(uEarth, vUv).rgb;
   vec3 m = marks(vUv);
-  float lum = dot(col, vec3(0.3, 0.55, 0.15));
-  lum = min(lum, 0.85);
-  col = mix(col, vec3(1.0, 0.74, 0.2) * (0.42 + lum * 0.72), m.r * 0.45);
   col = mix(col, min(col * 1.12 + 0.14, vec3(1.0)), m.g);
   vec3 L = normalize(vec3(-0.48, 0.52, 0.72));
   float day = smoothstep(-0.25, 0.85, dot(N, L));

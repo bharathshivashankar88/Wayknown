@@ -22,7 +22,7 @@ const TravellerPage = lazy(() => import('./screens/TravellerPage').then((m) => (
 const Game = lazy(() => import('./games/Play'));
 const Share = lazy(() => import('./screens/Share').then((m) => ({ default: m.Share })));
 
-/** Hash routes keep every screen working on static hosting: #/, #/today, #/play, #/play/again, #/ranking, #/ranking/week, #/ranking/world, #/ranking/friends, #/d/code (a friend's dare), #/passport, #/passport/been, #/passport/perks and #/perks/id (sample version only), #/profile(/edit, /settings), #/t/code (another traveller), #/share, #/share/stamp, #/share/last; #/c/IN for a country and its games (#/today for today's): /play and /share(/stamp) are Rare Finds there, /pinpoint, /where, /table and /time the others, /stamp its Expedition stamp */
+/** Hash routes keep every screen working on static hosting: #/, #/today, #/play, #/play/again, #/ranking, #/ranking/week, #/ranking/world, #/ranking/friends (and one game: #/ranking/week/pinpoint), #/d/code (a friend's dare), #/passport, #/passport/been, #/passport/perks and #/perks/id (sample version only), #/profile(/edit, /settings), #/t/code (another traveller), #/share, #/share/stamp, #/share/last; #/c/IN for a country and its games (#/today for today's): /play and /share(/stamp) are Rare Finds there, /pinpoint, /where, /table and /time the others, /stamp its Expedition stamp */
 const subscribe = (cb: () => void) => {
   window.addEventListener('hashchange', cb);
   return () => window.removeEventListener('hashchange', cb);
@@ -144,8 +144,9 @@ function Screens() {
   if (perk) return <PerkPage key={perk.id} perk={perk} passport={passport} />;
   if (route.startsWith('/passport')) return <Passport passport={passport} been={route.endsWith('/been')} perks={PERKS.length > 0 && route.endsWith('/perks')} />;
   if (route.startsWith('/ranking')) {
-    const board = route.endsWith('/friends') ? 'friends' : route.endsWith('/world') ? 'world' : route.endsWith('/week') ? 'week' : 'today';
-    return <Ranking key={board} board={board} country={daily.country} finished={!!daily.run?.finished} />;
+    const board = (['friends', 'world', 'week'] as const).find((b) => b === route.split('/')[2]) ?? 'today';
+    const game = GAMES.find((g) => g.id === route.split('/')[3])?.id ?? 'all';
+    return <Ranking key={`${board}/${game}`} board={board} game={game} country={daily.country} iso={daily.country_iso} finished={!!daily.run?.finished} />;
   }
   if (route.startsWith('/share/last') || (route.startsWith('/share') && daily.run?.finished)) {
     const view = route.endsWith('/last') ? 'last' : route.endsWith('/stamp') ? 'stamp' : 'postcard';

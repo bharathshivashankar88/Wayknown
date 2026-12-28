@@ -23,7 +23,7 @@ The owner's mockups and stamp sheet (24 Dec 2026) are the reference. Match them;
 ## Wide screens, ranking and passport
 
 - From 860px up, a faint world map sits behind every page, the map grows to the height of the window, and the question sits on its own postcard with a place for the stamp.
-- **Ranking**: one table for everyone: place, traveller, stamps (a bar in the five level colours), points (a bar against the leader). The player's own row is always on it, in red paper. One sentence above says where they stand.
+- **Ranking**: overall, or one game at a time, for today, the week, all time or friends. One table: place, traveller, stamps (a bar in the five level colours; for the four newer games how many were played), points (a bar against the leader). The player's own row is always on it, in red paper. One sentence above says where they stand.
 - **Passport** (`components/Book.tsx`): a ring-bound album on phones, an open booklet on wide screens. The buttons under it carry the name of the page they open. Never use a country's official emblem on its page: its landmark stands there.
 
 ## The owner's mockups of 26 December 2026
@@ -34,7 +34,7 @@ The principle: every screen should make the player feel like a traveller, not so
 - **Home order:** globe with points saved, today's country, then countries and games side by side, on phones too. "How to play" has all five games; it stands open only until the first game.
 - **How to play** (`games/Help.tsx`): every game has one picture, three steps and its points. A "?" opens it beside each game, and it comes by itself the first time a game is opened on a device, before any clock starts. Examples are never real questions.
 - **Name, country, animal** save by themselves the moment they are chosen (`EditIdentity`), also when the page is left at once.
-- **Globe:** a library atlas, painted by `art/build_atlas.py`: calm map colours, crisp borders, names, open countries in gold. India's border comes from the India-view map file. Nothing is written where a name is disputed.
+- **Globe:** a sculpted relief globe, painted by `art/build_globe.py`: natural land, raised mountains, the sea floor under teal water. No names, borders or gold (owner's decision, 28 December 2026); the landmarks show which countries are open.
 - **Ceremony** (`Ceremony` in `screens/Play.tsx`): the four squares turn over, the stamp rises out of the map, flies into the passport page and is cancelled. Continue works at any moment.
 - **Emblems** (`Emblem` in `components/ui.tsx`): `public/art/emblems/<animal>.webp`, one of the owner's engravings for each of the 24 animals in `private.random_name()`. A compass stands in for any other name. A new animal needs its engraving first.
 - **Postcard** (`drawPostcard`): map, score, rarest stamp, every stamp of the day, and who sent it. It is what players share first; the stamp alone is at `#/share/stamp`.

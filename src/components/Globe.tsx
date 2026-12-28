@@ -45,6 +45,7 @@ export function Globe({ today, done }: { today: string; done: Set<string> }) {
     let over = false;
     let R = 100;
     let [frame, last, seen] = [0, 0, true];
+    let [wide, tick] = [0, 0];
     const lit = new Map<string, number>();
     let drag: { x: number; y: number; t: number; far: boolean } | null = null;
 
@@ -60,6 +61,8 @@ export function Globe({ today, done }: { today: string; done: Set<string> }) {
       frame = requestAnimationFrame(step);
       const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
       last = now;
+      // a page still settling can change the globe's size without telling
+      if (++tick % 20 === 0 && node.clientWidth !== wide) fit();
       if (aim) {
         const way = ((((aim.lon - lon + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI;
         const k = still ? 1 : ease(dt, 3.6);
@@ -189,7 +192,7 @@ export function Globe({ today, done }: { today: string; done: Set<string> }) {
     box.addEventListener('pointerleave', leave);
 
     const fit = () => {
-      const w = node.clientWidth;
+      const w = (wide = node.clientWidth);
       R = (w / 2) * (box.classList.contains('flat') ? 1 : RADIUS);
       box.style.setProperty('--r', `${R}px`);
       earth?.resize(w);
@@ -260,7 +263,7 @@ export function Globe({ today, done }: { today: string; done: Set<string> }) {
               Explore {countryArt(pick)!.name}
             </a>
           ) : (
-            <p key={pick ?? ''} className={pick ? 'told' : ''}>{pick ? `${nameOf(pick)} isn’t open yet. Try a gold one.` : 'Spin to explore'}</p>
+            <p key={pick ?? ''} className={pick ? 'told' : ''}>{pick ? `${nameOf(pick)} isn’t open yet. Try one with a landmark.` : 'Spin to explore'}</p>
           )}
         </div>
       </div>

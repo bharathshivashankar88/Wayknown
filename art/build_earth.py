@@ -1,4 +1,4 @@
-"""The first globe. Only its ids* files are still used; the painting now comes from build_atlas.py, so run that one after this.
+"""The first globe. Only its ids* files are still used; the painting now comes from build_globe.py, so run that one after this.
 Paints the Earth for the globe on Home, in the look of the owner's Japan map stamp: its own sea, waves, boats, whale and
 compass, green and ochre land with raised mountains, and coasts of raised gold.
   python3 art/build_earth.py ne_10m_admin_0_countries_ind.geojson earth-topology.png earth-blue-marble.jpg japan-map-stamp.png

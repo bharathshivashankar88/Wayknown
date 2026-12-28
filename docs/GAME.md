@@ -24,7 +24,7 @@ Matching ignores accents, case and punctuation, accepts aliases, and forgives sm
 
 ## Rankings
 
-`today`: points in today's country. `week`: the best two days since Monday, added up, so someone who only plays at weekends can still win. `world`: best day in each country, added up. Ties share a rank. Names are drawn by the server ("Roaming Otter 62"): players can swap but never type one, so there is nothing to moderate and no personal detail to leak. Visited countries are shown beside a name but earn no points, because nobody can check them.
+Rankings count saved points (`private.points_book`, so Rare Finds counts double), for all five games together or one: `today`, `week` (since Monday, also for friends) and `world` (all time). Ties share a rank. Visited countries earn no points, because nobody can check them.
 
 **The stamps** are built by `python3 art/build_stamps.py jp` from the paintings in `art/jp/`: every level has its own ink, pattern, printed value and name plate (Legendary is black and gold), plus `stamp-0` for a day without one. The finish screen and the shared picture put the stamp on the country's flag (`flag.svg` under `cloth.webp`); the share page is wrapped in the ink and pattern of the level.
 
@@ -47,7 +47,8 @@ Matching ignores accents, case and punctuation, accepts aliases, and forgives sm
 | `open_question(p_run)` | reveals the next question and starts its clock; reopening never restarts it |
 | `answer_daily(p_run, p_guess)` | `correct`, `again`, `missed` or `empty`, with stamp, points and share |
 | `passport()` | per country: best score, best points, stamps held by level and the day each level was first earned |
-| `rankings(p_board)`: today, week, world | top 20, own row, stamps by level, share of players beaten |
+| `standings(p_board, p_game)`: today, week, world, friends; all, rare, pinpoint, where, table, time | top 20, own row, games, stamps by level, share of players beaten. Counts saved points, so the five games add up to `all` |
+| `rankings(p_board)` | the old Rare Finds ranking, only for pages opened before 28 December 2026 |
 | `day_result(p_today)` | today's rank so far, or the final one of the last day finished |
 | `account()`, `set_home(p_iso)`, `delete_account()` | the player's own profile |
 | `new_name()` | draws another traveller name |

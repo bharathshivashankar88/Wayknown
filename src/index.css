@@ -1040,6 +1040,44 @@ body:has(.wrapping) {
   max-width: 720px;
   margin: 14px auto 0;
 }
+.rank-games {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(min-content, 1fr));
+  gap: 5px;
+  width: 100%;
+  max-width: 720px;
+  margin: 10px auto 0;
+}
+.rank-games a {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 4px;
+  min-height: 66px;
+  padding: 6px 3px;
+  font: 700 clamp(12.5px, 3.4vw, 16px) / 1.05 var(--font-serif);
+  text-align: center;
+  border: 1.5px solid var(--color-line);
+  border-radius: 11px;
+  background: #fffdf8;
+}
+.rank-games a[aria-current] {
+  border-color: var(--color-red);
+  background: #fbdfd0;
+}
+.rank-games :is(img, svg) {
+  width: 40px;
+  height: 28px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+.rank-games svg {
+  fill: none;
+  stroke: var(--color-navy);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .board-top {
   text-align: center;
 }
@@ -1085,7 +1123,8 @@ body:has(.wrapping) {
   text-align: center;
 }
 .ranks .place {
-  width: 44px;
+  width: 42px;
+  padding-inline: 3px;
   font: 700 20px/1 var(--font-serif);
   text-align: center;
 }
@@ -1100,19 +1139,20 @@ body:has(.wrapping) {
 .who {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 7px;
 }
 .who > :first-child {
   flex-shrink: 0;
-  width: 42px;
+  width: 40px;
 }
 .who small {
   display: block;
+  white-space: nowrap;
   color: var(--color-navy-soft);
   font: 500 14px/1.25 var(--font-sans);
 }
 .ranks :is(.stamps, .points) {
-  width: 74px;
+  width: 60px;
   text-align: right;
 }
 .ranks .points {

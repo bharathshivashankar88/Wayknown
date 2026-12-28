@@ -367,7 +367,7 @@ function Finished({ daily, run, dare, onMet }: { daily: Daily; run: Run; dare?: 
           setCrest(r.crest);
           return r.beat_pct === null ? 'You’re the first to finish it.' : r.rank === 1 ? `Best score in ${daily.country} so far!` : `You beat ${r.beat_pct}% of travellers here.`;
         })
-      : getRankings('today').then((r) => {
+      : getRankings('today', 'rare').then((r) => {
           setCrest(r.crest);
           return !r.me ? '' : r.beat_pct === null ? 'You’re the first to finish today.' : r.me.rank === 1 ? 'Top of today’s ranking!' : `You beat ${r.beat_pct}% of today’s travellers.`;
         });
