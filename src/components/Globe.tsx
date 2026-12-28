@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { ATLAS } from '../lib/atlas';
-import { countryArt, flagOf } from '../lib/countries';
+import { countryArt } from '../lib/countries';
 import type { Earth } from '../lib/earth';
 import type { Names } from '../lib/names';
 import { calm } from '../lib/seen';
@@ -21,7 +21,7 @@ const nameOf = (iso: string) => (iso.length === 2 ? names.of(iso) : undefined);
 const ease = (dt: number, speed: number) => 1 - Math.exp(-dt * speed);
 
 /** The Earth. It turns by itself, follows a finger, and every country on it can be tapped. */
-export function Globe({ today, done }: { today: string; done: Set<string> }) {
+export function Globe({ today, done, onPick }: { today: string; done: Set<string>; /** a country that can be played, or none */ onPick: (iso: string | null) => void }) {
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const words = useRef<HTMLCanvasElement>(null);
@@ -32,6 +32,7 @@ export function Globe({ today, done }: { today: string; done: Set<string> }) {
   const steer = useRef<(iso: string | null) => void>(() => {});
   const choose = (iso: string | null) => {
     setPick(iso);
+    onPick(iso && OPEN.includes(iso) ? iso : null);
     steer.current(iso);
   };
 
@@ -277,14 +278,7 @@ export function Globe({ today, done }: { today: string; done: Set<string> }) {
         </ul>
         <span ref={label} aria-hidden="true" className="earth-name" />
         <div aria-live="polite" className="earth-ask">
-          {pick && OPEN.includes(pick) ? (
-            <a key={pick} href={hrefOf(pick)} className="earth-go">
-              <img src={flagOf(pick)} alt="" />
-              Explore {countryArt(pick)!.name}
-            </a>
-          ) : (
-            <p key={pick ?? ''} className={pick ? 'told' : ''}>{pick ? `${nameOf(pick)} isn’t open yet. Try another one.` : 'Spin to explore'}</p>
-          )}
+          {pick && !OPEN.includes(pick) && <p key={pick}>{nameOf(pick)} isn’t open yet. Try another one.</p>}
         </div>
       </div>
       <img src={`${import.meta.env.BASE_URL}art/home/cloud-left.webp`} alt="" className="cloud left" />

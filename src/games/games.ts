@@ -2,11 +2,11 @@ import type { Explore, GameId, GameState } from '../lib/api';
 
 /** The five games that open in every country. Rare Finds has a page of its own; the other four are in Play.tsx. */
 export const GAMES: { id: GameId; name: string; about: string }[] = [
-  { id: 'rare', name: 'Rare Finds', about: 'Say what few others would' },
+  { id: 'rare', name: 'Rare Finds', about: 'Find a rare answer' },
   { id: 'pinpoint', name: 'Pinpoint', about: 'Drop a pin on the map' },
-  { id: 'where', name: 'Where in the World?', about: 'Name it before the mist clears' },
-  { id: 'table', name: 'Local Table', about: 'Pick what goes in the dish' },
-  { id: 'time', name: 'Time Traveller', about: 'Put five moments in order' },
+  { id: 'where', name: 'Where in the World?', about: 'Name the misty place' },
+  { id: 'table', name: 'Local Table', about: 'Pick what goes in it' },
+  { id: 'time', name: 'Time Traveller', about: 'Put moments in order' },
 ];
 export const FULL = 250;
 export const art = (name: string) => `${import.meta.env.BASE_URL}art/expedition/${name}.webp`;

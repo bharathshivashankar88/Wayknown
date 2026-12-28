@@ -20,9 +20,10 @@ const EditIdentity = lazy(() => import('./screens/Profile').then((m) => ({ defau
 const Settings = lazy(() => import('./screens/Settings').then((m) => ({ default: m.Settings })));
 const TravellerPage = lazy(() => import('./screens/TravellerPage').then((m) => ({ default: m.TravellerPage })));
 const Game = lazy(() => import('./games/Play'));
+const Countries = lazy(() => import('./screens/Countries').then((m) => ({ default: m.Countries })));
 const Share = lazy(() => import('./screens/Share').then((m) => ({ default: m.Share })));
 
-/** Hash routes keep every screen working on static hosting: #/, #/today, #/play, #/play/again, #/ranking, #/ranking/week, #/ranking/world, #/ranking/friends (and one game: #/ranking/week/pinpoint), #/d/code (a friend's dare), #/passport, #/passport/been, #/passport/perks and #/perks/id (sample version only), #/profile(/edit, /settings), #/t/code (another traveller), #/share, #/share/stamp, #/share/last; #/c/IN for a country and its games (#/today for today's): /play and /share(/stamp) are Rare Finds there, /pinpoint, /where, /table and /time the others, /stamp its Expedition stamp */
+/** Hash routes keep every screen working on static hosting: #/, #/today, #/play, #/play/again, #/ranking, #/ranking/week, #/ranking/world, #/ranking/friends (and one game: #/ranking/week/pinpoint), #/d/code (a friend's dare), #/passport, #/passport/been, #/passport/perks and #/perks/id (sample version only), #/profile(/edit, /settings), #/t/code (another traveller), #/share, #/share/stamp, #/share/last; #/countries for all of them; #/c/IN for a country and its games (#/today for today's): /play and /share(/stamp) are Rare Finds there, /pinpoint, /where, /table and /time the others, /stamp its Expedition stamp */
 const subscribe = (cb: () => void) => {
   window.addEventListener('hashchange', cb);
   return () => window.removeEventListener('hashchange', cb);
@@ -51,7 +52,7 @@ function Screens() {
       .catch(() => setUnmapped(true));
   }, []);
   // Home and the country pages always show where the player stands now
-  const place = /^\/(today(\/stamp)?|c\/\w\w(\/stamp)?)?$/.test(route);
+  const place = /^\/(countries|today(\/stamp)?|c\/\w\w(\/stamp)?)?$/.test(route);
   useEffect(() => {
     if (place || !asked.current) refresh();
     asked.current = true;
@@ -102,6 +103,7 @@ function Screens() {
   if (route.startsWith('/profile/edit')) return <EditIdentity />;
   if (route.startsWith('/profile')) return <Profile passport={passport} saved={all?.points ?? null} />;
   if (route.startsWith('/t/')) return <TravellerPage key={route} code={route.slice(3)} daily={daily} />;
+  if (route.startsWith('/countries')) return <Countries all={all} />;
   if (failed || (daily && !countryArt(daily.country_iso))) {
     return (
       <Page>
@@ -114,7 +116,7 @@ function Screens() {
   }
   if (dared && daily && dare !== undefined && (!iso || ready || lost === iso)) {
     if (dare && countryArt(dare.country_iso)) return <Dared dare={dare} daily={daily} pack={iso ? pack : null} onMet={forget} />;
-    return <Home daily={daily} all={all} passport={passport} dare={null} />; // their own link, or one that no longer exists
+    return <Home daily={daily} all={all} dare={null} />; // their own link, or one that no longer exists
   }
   if (iso && (lost === iso || !countryArt(iso))) {
     return (
@@ -178,5 +180,5 @@ function Screens() {
       </Page>
     );
   }
-  return <Home daily={daily} all={all} passport={passport} dare={dare} />;
+  return <Home daily={daily} all={all} dare={dare} />;
 }

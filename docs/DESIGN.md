@@ -63,4 +63,10 @@ White pages and dark blue text (28 December 2026, instead of ivory). Actions are
 
 ## Countries drawn as maps
 
-Until a country is painted, its stamp, cover and passport page show its own engraved relief map in the same frame and level colours. On the globe only painted countries carry a landmark; the rest can still be tapped. Home shows five countries and a button to the full list, which has a search box. Names never break in the middle of a word.
+Until a country is painted, its stamp, cover and passport page show its own engraved relief map in the same frame and level colours. On the globe only painted countries carry a landmark; the rest can still be tapped. The full list has its own page, `#/countries`, with a search box. Names never break in the middle of a word.
+
+## One thing on each screen (the owner's wish, 28 December 2026)
+
+- **Home** fits one screen without scrolling: the question, the globe in the middle, the next country, a link to all countries, and at most one line of news. Tapping a country on the globe puts it on the ticket.
+- **A country** holds its games. Each has Play and its own How to play. Nothing about games on Home.
+- The trail, challenges and friends live on the profile; titles are folded away there.

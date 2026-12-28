@@ -14,7 +14,6 @@ export function Country({ iso, all, view }: { iso: string; all: Explore; view?: 
   const { country, games } = land(all, iso)!;
   const today = iso === all.today;
   const there = open(games);
-  const done = there.filter((g) => g.ever).length;
   const next = games.find(ready);
   if (view === 'stamp' && whole(games)) return <Complete iso={iso} country={country} games={there} all={all} />;
   // the next country with something to play, for when this one is finished for the day
@@ -41,33 +40,20 @@ export function Country({ iso, all, view }: { iso: string; all: Explore; view?: 
         )}
       </div>
       <Panorama iso={iso} country={country} lit={there.map((g) => g.ever)} />
-      <p className="five-sum">
-        {whole(games) ? (
-          <>
-            <span>Postcard complete</span>
-            <a href={`${homeOf(iso, all)}/stamp`} className="text-red underline underline-offset-4">
-              See your stamp
-            </a>
-          </>
-        ) : (
-          <>
-            <span>
-              {done} of {there.length} parts in colour
-            </span>
-          </>
-        )}
-      </p>
+      {whole(games) && (
+        <a href={`${homeOf(iso, all)}/stamp`} className="five-sum">
+          See your Expedition stamp
+        </a>
+      )}
       <ul className="five-list">
-        {GAMES.map(({ id, name, about }) => {
+        {GAMES.filter(({ id }) => there.some((g) => g.game === id)).map(({ id, name, about }) => {
           const g = games.find((x) => x.game === id)!;
           const say =
             g.state === 'done'
-              ? `${g.points} points. ${g.left ? 'A new one tomorrow.' : 'More on the way.'}`
+              ? `${g.points} points. ${g.left ? 'New tomorrow' : 'More on the way'}`
               : g.state === 'waits'
                 ? `Opens when ${country} is today’s country`
-                : g.state === 'soon'
-                  ? 'Opening soon'
-                  : about;
+                : about;
           const inside = (
             <>
               <img src={art(id)} alt="" />
@@ -89,33 +75,16 @@ export function Country({ iso, all, view }: { iso: string; all: Explore; view?: 
               ) : (
                 <div className={`five-game ${g.state === 'done' ? '' : 'shut'}`}>{inside}</div>
               )}
-              {g.state !== 'soon' && <Ask id={id} iso={iso} />}
+              <Ask id={id} iso={iso} words />
             </li>
           );
         })}
       </ul>
-      {!whole(games) && (
-        <div className="five-prize">
-          <div className="wide-stamp small locked">
-            <img src={wide(iso)} alt="" />
-          </div>
-          <p>
-            <b>Expedition stamp</b>
-            <span>Finish every game once to reveal it.</span>
-          </p>
+      {!next && (
+        <div className="five-go">
+          {onward ? <ButtonLink href={homeOf(onward.country_iso, all)}>Next stop: {onward.country}</ButtonLink> : <ButtonLink href="#/passport">See your passport</ButtonLink>}
         </div>
       )}
-      <div className="five-go">
-        {next ? (
-          <ButtonLink href={hrefOf(iso, next.game, all)}>
-            {next.state === 'going' ? 'Carry on with' : 'Play'} {GAMES.find((g) => g.id === next.game)!.name}
-          </ButtonLink>
-        ) : onward ? (
-          <ButtonLink href={homeOf(onward.country_iso, all)}>Next stop: {onward.country}</ButtonLink>
-        ) : (
-          <ButtonLink href="#/passport">See your passport</ButtonLink>
-        )}
-      </div>
       {today && games[0].state === 'done' && <TextLink href="#/play/again">Play Rare Finds again for fun</TextLink>}
     </Page>
   );

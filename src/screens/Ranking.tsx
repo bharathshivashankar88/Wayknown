@@ -116,7 +116,6 @@ export function Ranking({ board, game, country, iso, finished }: { board: RankBo
               ))}
             </ul>
           )}
-          {(above || (me && data.players > 1)) && <p className="text-center text-[15px] text-navy-soft">{about}</p>}
           <div className="board-go">
             {finished && (stamped || alone) ? (
               <ButtonLink href="#/share">Dare a friend</ButtonLink>

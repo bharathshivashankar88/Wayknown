@@ -4,7 +4,7 @@ import { HowToPlay } from '../components/HowToPlay';
 import { Button, Page } from '../components/ui';
 import type { GameId } from '../lib/api';
 import { countryArt } from '../lib/countries';
-import { art, GAMES, nameOf, wide } from './games';
+import { art, nameOf, wide } from './games';
 
 type Guide = { picture: ReactNode; steps: string[]; points: [what: string, points: string][]; note: string };
 
@@ -135,24 +135,6 @@ export function Guide({ id, iso }: { id: GameId; iso: string }) {
         </table>
         <p className="mt-2 text-[16px] text-navy-soft">{g.note}</p>
       </div>
-    </div>
-  );
-}
-
-/** All five, one at a time */
-export function Guides({ iso }: { iso: string }) {
-  const [id, setId] = useState<GameId>('rare');
-  return (
-    <div className="guides">
-      <div role="group" aria-label="Which game?" className="guide-tabs">
-        {GAMES.map((g) => (
-          <button key={g.id} type="button" aria-pressed={id === g.id} onClick={() => setId(g.id)}>
-            <img src={art(g.id)} alt="" />
-            {g.name}
-          </button>
-        ))}
-      </div>
-      <Guide key={id} id={id} iso={iso} />
     </div>
   );
 }

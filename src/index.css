@@ -216,6 +216,9 @@
   box-shadow: 0 0 0 100vmax var(--color-page);
   clip-path: inset(0 -100vmax);
 }
+.front > main {
+  padding-bottom: 0;
+}
 .front > header {
   position: relative;
   z-index: 1;
@@ -225,12 +228,13 @@
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  align-content: space-between;
+  grid-template-rows: auto 1fr auto auto;
   justify-items: center;
-  gap: 4px;
+  align-items: center;
   margin: calc(-1 * var(--bar)) calc(50% - 50vw) 0;
-  padding: var(--bar) 18px 4px;
-  min-height: calc(100dvh - 66px);
+  padding: var(--bar) 18px 0;
+  height: calc(100dvh - 66px);
+  min-height: 480px;
   overflow: hidden;
   color: var(--color-navy);
   background: var(--color-page);
@@ -259,14 +263,33 @@
   text-align: center;
   text-wrap: nowrap;
 }
-.cover-help {
-  min-height: 44px;
+.hero-all {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
   padding: 0 14px;
   font-size: 17px;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 4px;
-  cursor: pointer;
+}
+/* one line of news under the question */
+.news {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: calc(100vw - 36px);
+  min-height: 44px;
+  color: var(--color-red);
+  font-size: 16px;
+  font-weight: 600;
+}
+.news span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 /* Ivory card stock with notched corners and a red double rule */
 .ticket {
@@ -274,49 +297,47 @@
   border-image: url(/art/home/ticket.svg) 30 fill / 28px stretch;
   color: var(--color-navy);
 }
-.today {
+.next-stop {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 10px 8px;
+  gap: 8px 16px;
   width: 100%;
   max-width: 440px;
-  border-width: 16px 18px;
+  border-width: 14px 18px;
   filter: drop-shadow(0 6px 14px rgb(16 43 64 / 0.18));
 }
-.today-stamp {
-  position: relative;
-  width: clamp(112px, 33vw, 150px);
-  margin: -4px -4px -4px 0;
-}
-.today-stamp img {
-  rotate: 3deg;
+.next-stop img {
+  width: 92px;
+  rotate: -3deg;
   filter: drop-shadow(0 4px 5px rgb(70 45 10 / 0.4));
+  animation: pop 0.45s var(--ease-soft);
 }
-.waves {
-  position: absolute;
-  top: 2%;
-  right: 88%;
-  width: 52px;
-  fill: none;
-  stroke: var(--color-red);
-  stroke-width: 1.6;
-  opacity: 0.55;
+.next-stop p {
+  color: var(--color-red);
+  font: italic 600 17px/1.2 var(--font-serif);
 }
-.today-go {
+.next-stop h2 {
+  font: 700 clamp(25px, 7.4vw, 34px) / 1.05 var(--font-serif);
+}
+.next-stop small {
+  display: block;
+  min-height: 1.5em;
+  font-size: 16px;
+}
+.next-stop > a {
   grid-column: 1 / -1;
+  min-height: 50px;
 }
-.today-go > :first-child {
-  min-height: 52px;
-  font-family: var(--font-serif);
+.has-news {
+  --rest: 326px;
 }
 /* The Earth in the middle, painted by the graphics chip, with a stamp floating over every open country */
 .world {
-  --s: min(100vw - 6px, (100dvh - 66px - var(--bar) - var(--rest-of-cover, 366px)) * 1.17, 520px);
+  --s: min(100vw - 6px, (100dvh - 66px - var(--bar) - var(--rest, 282px)) * 1.13, 560px);
   position: relative;
   width: var(--s);
-  height: calc(var(--s) * 0.85 + 26px);
-  padding-bottom: 26px;
+  height: calc(var(--s) * 0.88);
   margin-inline: calc((100% - var(--s)) / 2);
 }
 .earth {
@@ -495,43 +516,19 @@ canvas.earth-words {
 }
 .earth-ask {
   position: absolute;
-  bottom: -26px;
+  bottom: 4px;
   z-index: 310;
   text-align: center;
   white-space: nowrap;
 }
 .earth-ask p {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  font: italic 500 17px/1.4 var(--font-serif);
-  color: var(--color-navy);
-  pointer-events: none;
-}
-.earth-ask p:not(.told)::before,
-.earth-ask p:not(.told)::after {
-  content: '';
-  width: 30px;
-  border-top: 1px solid;
-}
-.earth-go {
-  display: inline-flex;
-  align-items: center;
-  gap: 11px;
-  min-height: 50px;
-  padding: 0 24px 0 15px;
+  padding: 5px 16px 6px;
   border-radius: 99px;
   background: #fffdfa;
   color: var(--color-navy);
-  font-size: 19px;
-  font-weight: 700;
-  box-shadow: 0 8px 22px rgb(2 14 28 / 0.5);
-  animation: pop 0.45s var(--ease-soft);
-}
-.earth-go img {
-  width: 33px;
-  border-radius: 3px;
-  box-shadow: 0 0 0 1px rgb(16 43 64 / 0.2);
+  font: 600 16px/1.4 var(--font-sans);
+  box-shadow: 0 4px 14px rgb(2 14 28 / 0.35);
+  pointer-events: none;
 }
 /* How to play: three pictures and one example */
 .how {
@@ -718,39 +715,30 @@ canvas.earth-words {
 }
 @media (min-width: 860px) {
   .hero {
-    grid-template: 'words world' 1fr 'ticket world' auto 'help world' 1fr / minmax(0, 1fr) minmax(0, 1.08fr);
-    justify-items: start;
-    gap: 26px 40px;
-    padding-inline: max(40px, calc(50vw - 580px));
+    padding-inline: 40px;
   }
   .hero > .chart {
     width: auto;
     height: 100%;
   }
   .hero h1 {
-    grid-area: words;
-    align-self: end;
-    font-size: clamp(46px, 5.4vw, 72px);
-    line-height: 1.02;
-    text-align: left;
-    text-wrap: balance;
-  }
-  .today {
-    grid-area: ticket;
-    max-width: 480px;
-  }
-  .cover-help {
-    grid-area: help;
-    align-self: start;
-    margin-top: -12px;
-    margin-left: -14px;
+    font-size: clamp(38px, 6.4dvh, 60px);
+    line-height: 1.1;
   }
   .world {
-    --s: min(100dvh - 160px, 50vw, 860px);
-    grid-area: world;
-    align-self: center;
-    height: calc(var(--s) * 0.92);
-    margin: 0 -28px 0 auto;
+    --s: min((100dvh - 66px - var(--bar) - var(--rest, 246px)) * 1.13, 90vw);
+  }
+  .has-news {
+    --rest: 290px;
+  }
+  .next-stop {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    max-width: 620px;
+    border-width: 12px 20px;
+  }
+  .next-stop > a {
+    grid-column: auto;
+    min-width: 170px;
   }
   .how {
     padding-top: 60px;
@@ -774,9 +762,6 @@ canvas.earth-words {
     left: calc(50% - 118px);
     bottom: 40px;
     width: 104px;
-  }
-  .guides .how {
-    padding-top: 24px;
   }
 }
 
@@ -1271,7 +1256,7 @@ canvas.earth-words {
   gap: 22px;
   width: 100%;
   max-width: 560px;
-  margin: 30px auto 0;
+  margin: 26px auto 0;
 }
 .waiting {
   display: flex;
@@ -2426,21 +2411,7 @@ canvas.earth-words {
   }
 }
 
-/* Home: points, countries and games */
-.hero-words {
-  text-align: center;
-}
-.saved {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 28px;
-  color: var(--color-navy);
-  font: 600 17px/1.2 var(--font-serif);
-}
-.saved b {
-  font-size: 20px;
-}
+/* Games of a country, as little squares */
 .pips {
   display: flex;
   justify-content: center;
@@ -2473,108 +2444,83 @@ canvas.earth-words {
 .purse b {
   font: 700 20px/1 var(--font-serif);
 }
-@media (min-width: 860px) {
-  .hero-words {
-    grid-area: words;
-    align-self: end;
-    text-align: left;
-  }
-  .saved {
-    margin-top: 12px;
-    font-size: 21px;
-  }
-  .saved b {
-    font-size: 26px;
-  }
+.hero-words {
+  text-align: center;
 }
 
-/* Home: a country, or a game */
-.pick {
+/* Every country by name */
+.lands {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 12px;
+  gap: 14px;
   width: 100%;
   max-width: 1100px;
   margin-inline: auto;
-  padding: 34px 0 26px;
 }
-.pick section {
-  display: grid;
-  grid-template-rows: auto 1fr;
+.lands h1 {
+  font: 700 clamp(32px, 9vw, 52px) / 1.05 var(--font-serif);
 }
-.pick h2 {
-  margin-bottom: 10px;
-  padding-bottom: 7px;
-  font: italic 700 clamp(18px, 5vw, 34px) / 1.12 var(--font-serif);
-  border-bottom: 3px solid var(--color-red);
-}
-.pick ul {
-  display: grid;
-  grid-auto-rows: 1fr;
-  gap: 9px;
-}
-.pick li {
-  position: relative;
-  display: grid;
-}
-.pick li > :is(a, div) {
-  display: grid;
-  grid-template-columns: 58px minmax(0, 1fr);
-  align-items: center;
-  gap: 9px;
-  min-height: 78px;
-  padding: 7px 7px 7px 8px;
-  border: 1px solid var(--color-line);
+.lands input {
+  width: min(100%, 460px);
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1.5px solid var(--color-navy);
   border-radius: 13px;
   background: #ffffff;
+  font-size: 17px;
 }
-.pick-stamp {
+.lands ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
+  gap: 0 18px;
+}
+.lands li > a {
+  display: grid;
+  grid-template-columns: 50px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-height: 72px;
+  height: 100%;
+  border-bottom: 1px solid var(--color-line);
+}
+.lands-stamp {
   position: relative;
 }
-.pick-stamp > img {
+.lands-stamp > img {
   width: 100%;
   filter: drop-shadow(0 2px 3px rgb(70 45 10 / 0.3));
 }
-.pick-stamp .postmark {
+.lands-stamp .postmark {
   width: 46%;
 }
-.pick b {
+.lands b {
   display: block;
-  font: 700 clamp(17px, 4.5vw, 23px) / 1.1 var(--font-serif);
+  font: 700 clamp(14px, 4vw, 18px) / 1.15 var(--font-serif);
 }
-.pick .pips {
+.lands .pips {
   justify-content: flex-start;
   gap: 3px;
-  margin: 4px 0 2px;
+  margin: 5px 0 0;
 }
-.pick .pips i {
-  width: 11px;
-  height: 14px;
+.lands .pips i {
+  width: 10px;
+  height: 12px;
 }
-.pick em {
-  display: block;
-  color: var(--color-teal);
-  font: italic 600 15px/1.2 var(--font-serif);
+@media (min-width: 860px) {
+  .lands ul {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 0 28px;
+  }
 }
-.pick em.go {
+.ask-words {
+  min-height: 36px;
   color: var(--color-red);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
-.pick small {
-  display: none;
-}
-.pick-games li > :is(a, div) {
-  grid-template-columns: 50px minmax(0, 1fr);
-}
-.pick-games li > * > img {
-  width: 50px;
-  height: 46px;
-  object-fit: contain;
-  mix-blend-mode: multiply;
-}
-.pick-games b {
-  padding-right: 22px;
-}
-.pick-games .ask-mark {
+.ask-mark {
   position: absolute;
   top: -5px;
   right: -5px;
@@ -2774,43 +2720,6 @@ canvas.earth-words {
   font: 700 19px/1.2 var(--font-serif);
   text-align: right;
 }
-.guides {
-  padding-bottom: 24px;
-}
-.help-open {
-  width: 100%;
-  max-width: 1100px;
-  margin-inline: auto;
-  padding-top: 20px;
-}
-.guide-tabs {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 6px;
-  margin-top: 12px;
-}
-.guide-tabs button {
-  display: grid;
-  align-content: start;
-  justify-items: center;
-  gap: 5px;
-  min-height: 92px;
-  padding: 7px 3px;
-  font: 700 clamp(13px, 3.500vw, 18px) / 1.1 var(--font-serif);
-  border: 1.5px solid var(--color-line);
-  border-radius: 12px;
-  background: #ffffff;
-}
-.guide-tabs button[aria-pressed='true'] {
-  border-color: var(--color-red);
-  background: #fdeae7;
-}
-.guide-tabs img {
-  width: 100%;
-  height: 38px;
-  object-fit: contain;
-  mix-blend-mode: multiply;
-}
 .first {
   display: grid;
   gap: 4px;
@@ -2829,57 +2738,6 @@ canvas.earth-words {
 .first .how {
   padding-top: 10px;
 }
-@media (min-width: 860px) {
-  .pick {
-    gap: 0 48px;
-    padding-top: 60px;
-  }
-  .pick ul {
-    gap: 13px;
-    margin-top: 10px;
-  }
-  .pick-lands ul {
-    grid-template-columns: 1fr 1fr;
-  }
-  .pick-lands li > a {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    align-content: center;
-    padding: 14px;
-    text-align: center;
-  }
-  .pick-lands .pick-stamp {
-    width: 120px;
-  }
-  .pick .pips {
-    justify-content: center;
-  }
-  .pick-games li > :is(a, div) {
-    grid-template-columns: 104px minmax(0, 1fr);
-    gap: 18px;
-    padding: 10px 14px;
-  }
-  .pick-games li > * > img {
-    width: 104px;
-    height: 78px;
-  }
-  .pick small {
-    display: block;
-    font-size: 16px;
-  }
-  .guides .guide {
-    grid-template-columns: 1fr 1fr;
-    gap: 24px 48px;
-    align-items: start;
-    max-width: 960px;
-    margin-inline: auto;
-    padding-top: 24px;
-  }
-  .guides .guide-pic {
-    grid-row: span 2;
-  }
-}
-
 /* An icon shakes when it is pressed or chosen. The phone buzzes with it (src/main.tsx) */
 @keyframes shake {
   0%,
@@ -2904,16 +2762,16 @@ canvas.earth-words {
 }
 .tabs a[aria-current] svg,
 .tabs a:active svg,
-:is(.guide-tabs button[aria-pressed='true'], .rank-games a[aria-current]) > :is(img, svg),
-:is(.guide-tabs button, .rank-games a):active > :is(img, svg),
+.rank-games a[aria-current] > :is(img, svg),
+.rank-games a:active > :is(img, svg),
 .emblems input:checked + img,
-:is(.pick a, .five-game):active img,
+:is(.lands a, .five-game):active img,
 .ask-mark:active span,
 .earth li button:active .landmark {
   animation: shake 0.5s ease-in-out;
 }
 @media (hover: hover) {
-  :is(.pick a, .five-game, .tabs a, .rank-games a, .guide-tabs button):hover :is(img, svg) {
+  :is(.lands a, .five-game, .tabs a, .rank-games a):hover :is(img, svg) {
     animation: shake 0.5s ease-in-out;
   }
 }
@@ -2924,54 +2782,6 @@ canvas.earth-words {
   }
 }
 
-/* every country, under the short list */
-.everywhere {
-  grid-column: 1 / -1;
-  padding-top: 18px;
-}
-.all-lands {
-  justify-self: center;
-  width: min(100%, 360px);
-  min-height: 52px;
-  padding: 0 20px;
-  border: 2px solid var(--color-red);
-  border-radius: 99px;
-  background: #ffffff;
-  color: var(--color-red);
-  font: 700 18px/1.1 var(--font-sans);
-}
-.everywhere label {
-  display: grid;
-  gap: 5px;
-  width: min(100%, 420px);
-  margin: 0 auto 14px;
-  font-weight: 600;
-}
-.everywhere input {
-  width: 100%;
-  min-height: 50px;
-  padding: 0 16px;
-  border: 1.5px solid var(--color-navy);
-  border-radius: 13px;
-  background: #ffffff;
-  font-size: 17px;
-}
-.everywhere ul {
-  grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
-}
-.pick .everywhere b {
-  font-size: clamp(14px, 3.9vw, 17px);
-}
-.pick .everywhere .pips {
-  justify-content: flex-start;
-}
-@media (max-width: 480px) {
-  .pick .everywhere li > :is(a, div) {
-    grid-template-columns: 44px minmax(0, 1fr);
-    gap: 7px;
-    padding: 6px;
-  }
-}
 /* a country without a landmark shows nothing on the globe until it is chosen */
 .earth li.bare button::before {
   display: none;
@@ -2979,9 +2789,4 @@ canvas.earth-words {
 .earth li.bare:not(.chosen) button {
   height: 1px;
   pointer-events: none;
-}
-@media (min-width: 860px) {
-  .everywhere ul {
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  }
 }

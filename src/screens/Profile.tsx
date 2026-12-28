@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { Section, Titles } from '../components/Journey';
+import { Tomorrow, Trail } from '../components/Trail';
 import { Face, Marks } from '../components/Traveller';
 import { Back, ButtonLink, Emblem, Page } from '../components/ui';
-import { askFriend, getAccount, getCircle, leaveFriend, overLimit, refused, setHome, setIdentity, type Account, type Circle, type PassportCountry } from '../lib/api';
+import { askFriend, getAccount, getCircle, getTrail, leaveFriend, overLimit, refused, setHome, setIdentity, type Account, type Circle, type PassportCountry, type Trail as Walk } from '../lib/api';
 import { countryArt } from '../lib/countries';
 import { ANIMALS, invite, titleOf, WORDS } from '../lib/identity';
 
@@ -30,6 +31,8 @@ function useAccount() {
 export function Profile({ passport, saved }: { passport: PassportCountry[]; /** every point ever earned */ saved: number | null }) {
   const { me, note } = useAccount();
   const [said, setSaid] = useState('');
+  const [walk, setWalk] = useState<Walk | null>(null);
+  useEffect(() => void getTrail().then(setWalk).catch(() => {}), []);
   if (!me) return <Waiting note={note} />;
   const s = me.stats;
   // the collection worth finishing: closest to five, but not there yet
@@ -79,6 +82,12 @@ export function Profile({ passport, saved }: { passport: PassportCountry[]; /** 
             <Fact n={s.stamps} name={s.stamps === 1 ? 'Stamp collected' : 'Stamps collected'} />
             <Fact n={me.visited} name="Been there" more={me.show_travels ? 'others can see this' : 'only you see this'} />
           </dl>
+          {walk && (
+            <div className="home-trail">
+              <Trail walk={walk} />
+              {walk.week.at(-1) && <Tomorrow walk={walk} />}
+            </div>
+          )}
         </Section>
 
         {art ? (
@@ -107,9 +116,10 @@ export function Profile({ passport, saved }: { passport: PassportCountry[]; /** 
 
         <Friends onInvite={ask} />
 
-        <Section title="Titles" id="titles">
+        <details className="help">
+          <summary>All titles</summary>
           <Titles stats={s} />
-        </Section>
+        </details>
       </div>
     </Page>
   );
@@ -143,6 +153,17 @@ function Friends({ onInvite }: { onInvite: () => void }) {
   }
   return (
     <Section title="Friends" id="friends">
+      {circle?.challenges.map((c) => (
+        <a key={c.code} href={`#/d/${c.code}`} className="waiting">
+          <Face who={c} className="w-14 shrink-0" />
+          <span>
+            <span className="block font-serif text-[20px] leading-tight font-bold">{c.name} challenges you</span>
+            <span className="block text-[16px]">
+              {c.points} points in {c.country}
+            </span>
+          </span>
+        </a>
+      ))}
       {!!circle?.asks.length && (
         <ul className="mb-4 grid gap-2.5">
           {circle.asks.map((p) => (
