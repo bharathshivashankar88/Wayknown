@@ -38,6 +38,8 @@ const seal = (r: number) =>
 
 /** The outline of each level's stamp, Common to Legendary: box, oval, hexagon, gate, seal. */
 const SHAPES = [box(74, 49, 8), oval(77, 53), hexagon(78, 53), gate(53, 64), seal(61)];
+/** How large they are pressed on a page */
+export const SIZE = 0.92;
 /** Half their width and height, for the buttons laid over them. */
 export const SIZES = [
   [74, 49],

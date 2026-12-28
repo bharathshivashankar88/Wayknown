@@ -59,7 +59,18 @@ export function Passport({ passport, been: startAtBeen, perks }: { passport: Pas
       const n = list.length;
       list.push({ id, label, short, says, draw: (m) => <>{page(m, n, false)}{over}</>, picture: () => page('still', n, true) });
     };
-    put('cover', 'Cover', 'Cover', 'My roamly passport.', () => <CoverPage home={home} />);
+    put(
+      'cover',
+      'Cover',
+      'Cover',
+      'My roamly passport.',
+      () => <CoverPage home={home} />,
+      me && !me.home && (
+        <Hot at={[62, 316, 236, 0.1]} href="#/profile/edit" className="min-h-12 rounded-full bg-red text-[max(16px,4.600cqw)] font-bold text-page">
+          Choose your country
+        </Hot>
+      ),
+    );
     put(
       'me',
       'Traveller',

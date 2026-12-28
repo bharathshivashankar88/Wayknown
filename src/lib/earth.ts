@@ -53,7 +53,7 @@ void main() {
   col = mix(col, min(col * 1.12 + 0.14, vec3(1.0)), m.g);
   vec3 L = normalize(vec3(-0.48, 0.52, 0.72));
   float day = smoothstep(-0.25, 0.85, dot(N, L));
-  col *= mix(vec3(0.42, 0.48, 0.66), vec3(1.12, 1.09, 1.04), day);
+  col *= mix(vec3(0.6, 0.66, 0.8), vec3(1.1, 1.08, 1.04), day);
   col += vec3(0.75, 0.9, 0.95) * pow(max(dot(reflect(-L, N), vec3(0, 0, 1)), 0.0), 22.0) * 0.26 * (1.0 - m.b);
   float air = pow(1.0 - N.z, 3.0);
   col = mix(col, vec3(0.55, 0.82, 0.88) * (0.4 + 0.55 * day), air * 0.55);

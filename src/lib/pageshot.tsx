@@ -84,7 +84,7 @@ export async function shoot(page: ReactElement, [light, dark]: string[], cover: 
   x.shadowColor = 'rgba(0,0,0,.45)';
   x.shadowBlur = 46;
   x.shadowOffsetY = 20;
-  x.fillStyle = '#efe3c6';
+  x.fillStyle = '#fdf8ee';
   sheet(0);
   x.fill();
   x.shadowColor = 'transparent';

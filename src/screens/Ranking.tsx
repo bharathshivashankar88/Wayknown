@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react';
 
 import { Countdown } from '../components/Countdown';
-import { Face, Marks, record } from '../components/Traveller';
-import { ButtonLink, ClockIcon, Emblem, Heading, Page, Switch } from '../components/ui';
+import { Face, Marks } from '../components/Traveller';
+import { ButtonLink, Heading, Page, Switch } from '../components/ui';
 import { getRankings, type RankBoard, type RankRow, type Rankings } from '../lib/api';
-import { countryArt } from '../lib/countries';
+import { LEVELS } from '../lib/countries';
+import { count } from '../games/games';
 
 const LAUREL = `${import.meta.env.BASE_URL}art/ornament/laurel-`;
-const RANK = { friends: 'Among friends', today: 'Today’s rank', week: 'This week’s rank', world: 'World rank' };
+const nth = (n: number) => `${n}${n % 100 > 10 && n % 100 < 14 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th')}`;
 
-export function Ranking({ board, country, iso, finished }: { board: RankBoard; country: string; iso: string; finished: boolean }) {
+/** One table: place, traveller, stamps, points. The player's own row is always on it. */
+export function Ranking({ board, country, finished }: { board: RankBoard; country: string; finished: boolean }) {
   const [data, setData] = useState<Rankings | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -23,8 +25,12 @@ export function Ranking({ board, country, iso, finished }: { board: RankBoard; c
     };
   }, [board]);
 
-  const outside = data?.me && !data.top.some((r) => r.me) ? data.me : null;
-  const about = { friends: 'Every point since Monday.', today: `Points for exploring ${country} today.`, week: 'Your best two days, starting again every Monday.', world: 'Your best score in each country, added up.' }[board];
+  const about = { friends: 'Every Rare Finds point since Monday.', today: `Rare Finds in ${country}, today.`, week: 'Your best two days of Rare Finds since Monday.', world: 'Your best Rare Finds score in each country, added up.' }[board];
+  const me = data?.me;
+  const outside = me && !data.top.some((r) => r.me) ? { ...me, me: true } : null;
+  const above = me && data.top.filter((r) => r.points > me.points).at(-1);
+  const alone = board === 'friends' && !!data && data.players < 2;
+  const most = data?.top[0]?.points || 1;
 
   return (
     <Page tab="Ranking">
@@ -37,134 +43,126 @@ export function Ranking({ board, country, iso, finished }: { board: RankBoard; c
           { href: '#/ranking/friends', name: 'Friends', on: board === 'friends' },
         ]}
       />
-      <p className="mt-2 mb-3 text-center text-[16px] text-navy-soft">{about}</p>
       {failed ? (
-        <p className="text-center text-[17px]">The ranking didn’t load. Check your connection and reload.</p>
+        <p className="mt-4 text-center text-[17px]">The ranking didn’t load. Check your connection and reload.</p>
       ) : !data ? (
         <p role="status" className="py-10 text-center text-[17px] text-navy-soft">
           Counting stamps…
         </p>
       ) : (
-        <div className="ranking">
-          <div className="ranking-you">
-            <You data={data} board={board} />
-            <a href="#/profile/edit" className="mx-auto inline-flex min-h-11 items-center px-3 text-[16px] font-semibold text-teal underline underline-offset-4">
-              {data.chosen ? 'Edit your identity' : 'Use your own name'}
-            </a>
+        <div className="board">
+          <div className="board-top">
+            <p className="font-serif text-[clamp(20px,5.7vw,26px)] leading-tight font-bold">
+              {me && !alone ? `You’re ${nth(me.rank)} of ${count(data.players)}` : alone ? 'Only you, so far' : data.players ? `${count(data.players)} ${data.players === 1 ? 'traveller' : 'travellers'} so far` : 'Nobody has set off yet'}
+            </p>
+            <p className="text-[16px] text-navy-soft">{above ? `${above.points - me!.points + 1} more points to pass ${above.name}` : me && data.players > 1 ? 'You’re leading the way' : about}</p>
           </div>
-          <ol aria-label="Travellers" className="ranking-list">
-            {data.top.map((r, i) => (
-              <Row key={`${r.name}-${i}`} row={r} />
-            ))}
-            {outside && (
-              <>
-                <li aria-hidden="true" className="text-center leading-none text-navy-soft">
-                  …
+          {(data.top.length > 0 || outside) && (
+            <table className="ranks">
+              <caption className="sr-only">{about}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">
+                    <span className="sr-only">Place</span>
+                  </th>
+                  <th scope="col">Traveller</th>
+                  <th scope="col">Stamps</th>
+                  <th scope="col">Points</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.top.map((r, i) => (
+                  <Row key={`${r.code}-${i}`} row={r} most={most} world={board === 'world'} />
+                ))}
+                {outside && (
+                  <>
+                    <tr aria-hidden="true" className="gap">
+                      <td colSpan={4}>…</td>
+                    </tr>
+                    <Row row={outside} most={most} world={board === 'world'} />
+                  </>
+                )}
+              </tbody>
+            </table>
+          )}
+          {data.top.length > 0 && (
+            <ul aria-label="What the stamp colours mean" className="legend">
+              {LEVELS.map((l) => (
+                <li key={l.name}>
+                  <i style={{ background: l.colour }} />
+                  {l.name}
                 </li>
-                <Row row={{ ...outside, me: true }} />
-              </>
-            )}
-            {board === 'friends' && data.players < 2 && (
-              <li className="rounded-xl border-2 border-dashed border-teal/50 px-5 py-6 text-center">
-                <p className="font-serif text-[22px] leading-tight font-bold">Travel is better together</p>
-                <p className="mx-auto mt-1 mb-4 max-w-[300px] text-[16px]">Dare a friend. Once they’ve played, you’ll both appear here.</p>
-                <ButtonLink href={finished ? '#/share' : '#/today'}>{finished ? 'Dare a friend' : `Explore ${country} first`}</ButtonLink>
-              </li>
-            )}
-            {board === 'friends' && data.top.some((r) => r.me && r.instagram === null) && (
-              <li className="text-center">
-                <a href="#/profile/settings" className="inline-flex min-h-11 items-center text-[16px] font-semibold text-teal underline underline-offset-4">
-                  Add your Instagram, so friends know it’s you
-                </a>
-              </li>
-            )}
-            {!data.top.length && <li className="py-4 text-center text-[17px] text-navy-soft">Nobody has set off yet. You could be first.</li>}
-          </ol>
-          {!(board === 'friends' && data.players < 2) && <Next iso={iso} country={country} finished={finished} />}
+              ))}
+            </ul>
+          )}
+          {(above || (me && data.players > 1)) && <p className="text-center text-[15px] text-navy-soft">{about}</p>}
+          <div className="board-go">
+            <ButtonLink href={finished ? '#/share' : '#/play'}>{finished ? 'Dare a friend' : 'Play Rare Finds today'}</ButtonLink>
+            <p className="mt-1.5 text-center text-[16px] text-navy-soft">
+              {alone && finished ? (
+                'Once they’ve played, you’ll both appear here.'
+              ) : (
+                <>
+                  {finished && 'Next country in '}
+                  <Countdown short />
+                  {!finished && ` left in ${country}`}
+                </>
+              )}
+            </p>
+          </div>
+          {board === 'friends' && data.top.some((r) => r.me && r.instagram === null) && (
+            <a href="#/profile/settings" className="mx-auto inline-flex min-h-11 items-center text-[16px] font-semibold text-teal underline underline-offset-4">
+              Add your Instagram, so friends know it’s you
+            </a>
+          )}
         </div>
       )}
     </Page>
   );
 }
 
-/** The player's own card: their animal as a golden stamp, their place, and who is just ahead. */
-function You({ data, board }: { data: Rankings; board: RankBoard }) {
-  const { me, name, crest } = data;
-  const above = me && data.top.filter((r) => r.points > me.points).at(-1);
+function Row({ row, most, world }: { row: RankRow; most: number; world: boolean }) {
+  const stamps = row.stamps ?? [];
+  const total = stamps.reduce((a, b) => a + b, 0);
+  const held = stamps.flatMap((n, i) => (n ? [`${n} ${LEVELS[i].name}`] : [])).join(', ');
   return (
-    <section aria-label="You" className="you">
-      <div className="you-stamp perforated">
-        <div>
-          {me ? <Face who={me} /> : <Emblem crest={crest} />}
-        </div>
-      </div>
-      <div className="you-words">
-        {me ? (
-          <>
-            <p className="font-serif text-[clamp(38px,11vw,54px)] leading-none font-bold">#{me.rank}</p>
-            <p className="font-serif text-[17px] italic">{RANK[board]}</p>
-          </>
-        ) : (
-          <p className="font-serif text-[22px] leading-tight font-semibold italic">Your place is waiting</p>
-        )}
-        <hr />
-        <p className="font-serif text-[clamp(19px,5.4vw,25px)] leading-tight font-bold">
-          {name}
-          {me && <Marks who={me} />}
-        </p>
-        <p className="text-[16px]">{me ? `${me.points} points` : 'Set off to join the board'}</p>
-        {me && (
-          <p className="mt-0.5 text-[14px] text-[#e9cf97]">
-            {above ? `${above.points - me.points + 1} more to pass ${above.name}` : data.players > 1 ? 'You’re leading the way' : 'First on the board'}
-          </p>
-        )}
-      </div>
-    </section>
-  );
-}
-
-function Row({ row }: { row: RankRow }) {
-  return (
-    <li className={`traveller ${row.me ? 'me' : ''}`}>
-      <span className="traveller-rank">{row.rank <= 3 ? <img src={`${LAUREL}${row.rank}.webp`} alt={`${row.rank}`} /> : row.rank}</span>
-      <Face who={row} />
-      <span className="min-w-0 flex-1 leading-tight wrap-anywhere">
-        <a href={row.me ? '#/profile' : `#/t/${row.code}`} className="row-link">
-          {row.name}
-        </a>
-        <Marks who={row} />
-        {row.me && <span className="you-tag">You</span>}
-        {record(row) && <span className="block font-sans text-[14px] leading-snug font-medium text-navy-soft">{record(row)}</span>}
-        {row.instagram && (
-          <a href={`https://www.instagram.com/${row.instagram}/`} target="_blank" rel="noopener noreferrer" className="relative z-1 block truncate font-sans text-[15px] font-semibold text-teal underline-offset-4 hover:underline">
-            @{row.instagram}
-          </a>
-        )}
-      </span>
-      <span className="traveller-points">
-        {row.points}
-        <span className="sr-only"> points</span>
-      </span>
-    </li>
-  );
-}
-
-const Next = ({ iso, country, finished }: { iso: string; country: string; finished: boolean }) => (
-  <section aria-label="Today’s journey" className="frame onward">
-    <img src={countryArt(iso)!.stamps[0].small} alt="" className="onward-stamp" />
-    <div className="text-center">
-      <h2 className="font-serif text-[clamp(20px,5.7vw,27px)] leading-tight font-bold text-balance">{finished ? `You explored ${country}` : `Today’s journey: ${country}`}</h2>
-      <ButtonLink href={finished ? '#/share' : '#/today'} className="mt-2 min-h-12! rounded-full! text-[20px]!">
-        {finished ? 'Dare a friend' : 'Play today'}
-      </ButtonLink>
-      <p className="mt-1.5 flex items-center justify-center gap-1.5 text-[16px]">
-        <ClockIcon />
-        <span>
-          {finished && 'Next in '}
-          <Countdown short />
-          {!finished && ' left'}
+    <tr className={row.me ? 'me' : ''}>
+      <td className="place">{row.rank <= 3 ? <img src={`${LAUREL}${row.rank}.webp`} alt={`${row.rank}`} /> : row.rank}</td>
+      <th scope="row">
+        <span className="who">
+          <Face who={row} />
+          <span className="min-w-0 leading-tight wrap-anywhere">
+            <a href={row.me ? '#/profile' : `#/t/${row.code}`} className="row-link">
+              {row.name}
+            </a>
+            <Marks who={row} />
+            {row.me && <span className="you-tag">You</span>}
+            {world && (
+              <small>
+                {row.countries} {row.countries === 1 ? 'country' : 'countries'}
+              </small>
+            )}
+            {row.instagram && (
+              <a href={`https://www.instagram.com/${row.instagram}/`} target="_blank" rel="noopener noreferrer" className="relative z-1 block truncate font-sans text-[15px] font-semibold text-teal underline-offset-4 hover:underline">
+                @{row.instagram}
+              </a>
+            )}
+          </span>
         </span>
-      </p>
-    </div>
-  </section>
-);
+      </th>
+      <td className="stamps">
+        <b>{total}</b>
+        <span className="sr-only">{held && `: ${held}`}</span>
+        <span aria-hidden="true" className="levels">
+          {stamps.map((n, i) => n > 0 && <i key={i} style={{ flexGrow: n, background: LEVELS[i].colour }} />)}
+        </span>
+      </td>
+      <td className="points">
+        <b>{count(row.points)}</b>
+        <span aria-hidden="true" className="bar">
+          <i style={{ width: `${(row.points / most) * 100}%` }} />
+        </span>
+      </td>
+    </tr>
+  );
+}

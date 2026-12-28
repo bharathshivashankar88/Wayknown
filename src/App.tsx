@@ -145,7 +145,7 @@ function Screens() {
   if (route.startsWith('/passport')) return <Passport passport={passport} been={route.endsWith('/been')} perks={PERKS.length > 0 && route.endsWith('/perks')} />;
   if (route.startsWith('/ranking')) {
     const board = route.endsWith('/friends') ? 'friends' : route.endsWith('/world') ? 'world' : route.endsWith('/week') ? 'week' : 'today';
-    return <Ranking key={board} board={board} country={daily.country} iso={daily.country_iso} finished={!!daily.run?.finished} />;
+    return <Ranking key={board} board={board} country={daily.country} finished={!!daily.run?.finished} />;
   }
   if (route.startsWith('/share/last') || (route.startsWith('/share') && daily.run?.finished)) {
     const view = route.endsWith('/last') ? 'last' : route.endsWith('/stamp') ? 'stamp' : 'postcard';

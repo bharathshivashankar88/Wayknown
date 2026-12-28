@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { Section, Titles } from '../components/Journey';
 import { Face, Marks } from '../components/Traveller';
-import { Back, Button, ButtonLink, Emblem, Page } from '../components/ui';
-import { askFriend, getAccount, getCircle, leaveFriend, overLimit, refused, setIdentity, type Account, type Circle, type PassportCountry } from '../lib/api';
+import { Back, ButtonLink, Emblem, Page } from '../components/ui';
+import { askFriend, getAccount, getCircle, leaveFriend, overLimit, refused, setHome, setIdentity, type Account, type Circle, type PassportCountry } from '../lib/api';
 import { countryArt } from '../lib/countries';
 import { ANIMALS, invite, titleOf, WORDS } from '../lib/identity';
 
@@ -60,7 +60,7 @@ export function Profile({ passport, saved }: { passport: PassportCountry[]; /** 
           <div className="mt-3 flex justify-center gap-3">
             {!me.shared && (
               <a href="#/profile/edit" className="small-button">
-                Edit identity
+                Edit name and country
               </a>
             )}
             <button type="button" onClick={ask} className="small-button">
@@ -187,95 +187,155 @@ function Friends({ onInvite }: { onInvite: () => void }) {
   );
 }
 
-/** Choose an animal, shuffle the word before it, or use a name of your own. Nothing changes until it is saved. */
+/** Name, country and animal. Each is saved by itself as soon as it is chosen, so nothing is lost by leaving the page. */
 export function EditIdentity() {
   const { me, note } = useAccount();
   return me ? <Editor me={me} /> : <Waiting note={note} />;
 }
 
+type Who = { crest: string; word: string | null; own: string | null };
+
 function Editor({ me }: { me: Account }) {
   const [crest, setCrest] = useState(me.crest);
-  const [word, setWord] = useState(() => (WORDS.includes(me.name.split(' ')[0]) && !me.chosen ? me.name.split(' ')[0] : 'Silver'));
-  const [own, setOwn] = useState(me.chosen ? me.name : '');
-  const [mine, setMine] = useState(me.chosen);
-  const [busy, setBusy] = useState(false);
+  const [name, setName] = useState(me.name);
+  const [home, setPlace] = useState(me.home ?? '');
+  const [places, setPlaces] = useState<{ iso: string; name: string }[]>([]);
+  const [state, setState] = useState<'' | 'saving' | 'saved' | 'wrong'>('');
   const [note, setNote] = useState('');
-  const typed = own.trim().replace(/ +/g, ' ');
-  const fine = !mine || /^[\p{L}\p{M} .'’-]{2,20}$/u.test(typed);
-  const name = mine ? typed || 'Your name' : `${word} ${crest}`;
+  // what still has to be sent, and the clock that sends it
+  const next = useRef<Who | null>(null);
+  const clock = useRef(0);
+  const word = me.name.split(' ')[0];
+  const now = useRef<Who>(me.chosen ? { crest: me.crest, word: null, own: me.name } : { crest: me.crest, word: WORDS.includes(word) ? word : 'Silver', own: null });
+  const here = useRef(true);
 
-  const shuffle = () => {
-    setMine(false);
-    setWord((w) => {
-      const others = WORDS.filter((x) => x !== w);
-      return others[Math.floor(Math.random() * others.length)];
-    });
-  };
-  async function save() {
-    setBusy(true);
-    setNote('');
+  const send = useCallback(async () => {
+    clearTimeout(clock.current);
+    const who = next.current;
+    if (!who) return;
+    next.current = null;
     try {
-      await setIdentity(crest, mine ? null : word, mine ? typed : null);
-      location.hash = '/profile';
+      const kept = await setIdentity(who.crest, who.word, who.own);
+      if (!here.current || next.current) return;
+      setState('saved');
+      setNote('');
+      if (!who.own) setName(kept);
     } catch (e) {
-      setNote(overLimit(e) ? 'That’s enough changes for today. More tomorrow.' : refused(e) ? 'We can’t use that name. Try another.' : 'That didn’t save. Check your connection.');
-      setBusy(false);
+      if (!here.current) return;
+      setState('wrong');
+      setNote(overLimit(e) ? 'That’s enough changes for today. More tomorrow.' : refused(e) ? 'We can’t use that name. Try another.' : 'That didn’t save. Check your connection, then tap Save.');
+      next.current ??= who; // Save tries again
     }
-  }
+  }, []);
+  useEffect(() => {
+    here.current = true;
+    fetch(`${import.meta.env.BASE_URL}art/world.json`)
+      .then((r) => r.json())
+      .then((w: { countries: { iso: string; name: string }[] }) => setPlaces([...w.countries].sort((a, b) => a.name.localeCompare(b.name))))
+      .catch(() => {});
+    return () => {
+      here.current = false;
+      void send(); // leaving: whatever was typed goes with them
+    };
+  }, [send]);
+
+  const change = (who: Partial<Who>, wait: number) => {
+    now.current = { ...now.current, ...who };
+    next.current = now.current;
+    setState('saving');
+    setNote('');
+    clearTimeout(clock.current);
+    clock.current = window.setTimeout(() => void send(), wait);
+  };
+  const type = (v: string) => {
+    setName(v);
+    const typed = v.trim().replace(/ +/g, ' ');
+    if (/^[\p{L}\p{M} .'’-]{2,20}$/u.test(typed)) return change({ own: typed, word: null }, 900);
+    clearTimeout(clock.current);
+    next.current = null;
+    setState('');
+    setNote(typed.length > 1 ? 'Use 2 to 20 letters, without numbers or links.' : '');
+  };
+  const shuffle = () => {
+    const others = WORDS.filter((x) => !name.startsWith(x));
+    const pick = others[Math.floor(Math.random() * others.length)];
+    setName(`${pick} ${crest}`);
+    change({ word: pick, own: null }, 700);
+  };
+  const animal = (a: string) => {
+    setCrest(a);
+    if (now.current.word) setName(`${now.current.word} ${a}`);
+    change({ crest: a }, 500);
+  };
+  const live = async (iso: string) => {
+    const was = home;
+    setPlace(iso);
+    setNote('');
+    setState('saving');
+    try {
+      await setHome(iso || null);
+      setState('saved');
+    } catch {
+      setPlace(was);
+      setState('wrong');
+      setNote('Your country didn’t save. Check your connection and choose it again.');
+    }
+  };
+  const box = 'min-h-14 w-full rounded-xl border-2 border-navy/45 bg-white px-3.5 text-[19px] font-semibold focus:border-navy';
   return (
     <Page tab="Profile">
       <div className="mx-auto w-full max-w-[560px]">
-        <Back href="#/profile">Cancel</Back>
+        <Back href="#/profile">Your profile</Back>
         <div className="text-center">
-          <h1 className="font-serif text-[29px] leading-tight font-bold">Edit identity</h1>
-          <Emblem key={crest} crest={crest} className="turns mx-auto mt-2 w-[min(42vw,180px)]" />
-          <p aria-live="polite" className="mt-1 font-serif text-[clamp(28px,8.400vw,40px)] leading-[1.100] font-bold wrap-anywhere">
-            {name}
-          </p>
-          <div className="mt-3 flex flex-wrap justify-center gap-3">
-            <button type="button" onClick={shuffle} className="small-button">
-              Shuffle name
-            </button>
-            {!mine && (
-              <button
-                type="button"
-                onClick={() => {
-                  setMine(true);
-                  setOwn((o) => o || me.first_name || '');
-                }}
-                className="small-button"
-              >
-                Use my own name
-              </button>
-            )}
-          </div>
-          {mine ? (
-            <div className="mx-auto mt-3 max-w-[360px]">
-              <input
-                aria-label="Your own name"
-                aria-describedby="own-help"
-                value={own}
-                onChange={(e) => setOwn(e.target.value)}
-                placeholder="First name or nickname"
-                autoCorrect="off"
-                autoComplete="given-name"
-                spellCheck={false}
-                className="min-h-13 w-full rounded-xl border-2 border-navy/45 bg-white px-3.5 text-center text-[18px] placeholder:text-navy-soft focus:border-navy"
-              />
-              <p id="own-help" className={`mt-1.5 text-[15px] ${fine || !typed ? 'text-navy-soft' : 'font-semibold text-red-deep'}`}>
-                {fine || !typed ? 'Everyone can see it. A first name or nickname is enough.' : 'Use 2 to 20 letters, without numbers or links.'}
-              </p>
-            </div>
-          ) : (
-            <p className="mt-2 text-[15px] text-navy-soft">Your real name isn’t needed.</p>
-          )}
+          <h1 className="font-serif text-[29px] leading-tight font-bold">Who’s travelling?</h1>
+          <Emblem key={crest} crest={crest} className="turns mx-auto mt-2 w-[min(36vw,150px)]" />
         </div>
+        <form
+          className="mt-3 grid gap-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            (document.activeElement as HTMLElement)?.blur();
+            void send();
+          }}
+        >
+          <div>
+            <label htmlFor="own" className="mb-1.5 block font-serif text-[20px] font-bold">
+              Your name
+            </label>
+            <div className="flex gap-2">
+              <input id="own" aria-describedby="own-help" value={name} onChange={(e) => type(e.target.value)} onBlur={() => void send()} placeholder={me.first_name ?? 'First name or nickname'} maxLength={30} autoCorrect="off" autoComplete="given-name" spellCheck={false} enterKeyHint="done" className={`${box} min-w-0`} />
+              <button type="submit" className="min-h-14 shrink-0 rounded-xl bg-red px-5 font-serif text-[19px] font-bold text-page">
+                Save
+              </button>
+            </div>
+            <p id="own-help" role="status" className={`mt-1.5 min-h-6 text-[16px] ${state === 'wrong' || note ? 'font-semibold text-red-deep' : state === 'saved' ? 'font-semibold text-teal' : 'text-navy-soft'}`}>
+              {note || (state === 'saving' ? 'Saving…' : state === 'saved' ? '✓ Saved. Everyone sees you like this now.' : 'Everyone can see it. A nickname is fine.')}
+            </p>
+            <button type="button" onClick={shuffle} className="min-h-11 text-[16px] font-semibold text-teal underline underline-offset-4">
+              Pick a traveller name for me
+            </button>
+          </div>
+          <div>
+            <label htmlFor="home" className="mb-1.5 block font-serif text-[20px] font-bold">
+              Your country
+            </label>
+            <select id="home" value={home} disabled={!places.length} onChange={(e) => void live(e.target.value)} className={box}>
+              <option value="">Choose your country</option>
+              {places.map((p) => (
+                <option key={p.iso} value={p.iso}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+            <p className="mt-1.5 text-[16px] text-navy-soft">Your passport takes its colours, and your flag shows beside your name.</p>
+          </div>
+        </form>
         <fieldset className="mt-5">
-          <legend className="mb-3 w-full text-center font-serif text-[24px] font-bold">Choose your emblem</legend>
+          <legend className="mb-3 font-serif text-[20px] font-bold">Your animal</legend>
           <div className="emblems">
             {ANIMALS.map((a) => (
               <label key={a}>
-                <input type="radio" name="crest" checked={a === crest} onChange={() => setCrest(a)} className="sr-only" />
+                <input type="radio" name="crest" checked={a === crest} onChange={() => animal(a)} className="sr-only" />
                 <Emblem crest={a} />
                 <span>{a}</span>
               </label>
@@ -283,12 +343,7 @@ function Editor({ me }: { me: Account }) {
           </div>
         </fieldset>
         <div className="save-bar">
-          <p role="status" className="mb-1.5 text-center text-[16px] font-semibold text-red-deep empty:hidden">
-            {note}
-          </p>
-          <Button onClick={save} disabled={busy || !fine}>
-            {busy ? 'Saving…' : 'Save identity'}
-          </Button>
+          <ButtonLink href="#/profile">Done</ButtonLink>
         </div>
       </div>
     </Page>

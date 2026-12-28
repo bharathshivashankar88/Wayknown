@@ -5,6 +5,7 @@ import { Back, Button, ButtonLink, ClockIcon, Page, TextLink } from '../componen
 import type { Explore, GameState } from '../lib/api';
 import { BRAND, DEMO, LINK } from '../lib/brand';
 import { flagEmoji } from '../lib/dare';
+import { Ask } from './Help';
 import { art, count, FULL, GAMES, homeOf, hrefOf, land, open, ready, whole, wide } from './games';
 import './games.css';
 
@@ -88,6 +89,7 @@ export function Country({ iso, all, view }: { iso: string; all: Explore; view?: 
               ) : (
                 <div className={`five-game ${g.state === 'done' ? '' : 'shut'}`}>{inside}</div>
               )}
+              {g.state !== 'soon' && <Ask id={id} iso={iso} />}
             </li>
           );
         })}

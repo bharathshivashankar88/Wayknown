@@ -11,6 +11,7 @@ import { Stars } from '../components/Stars';
 import { countryArt, INKS, LEVELS, type CountryArt } from '../lib/countries';
 import { LINK } from '../lib/brand';
 import { dareLink, dareText, outOf } from '../lib/dare';
+import { First } from '../games/Help';
 import { flyTo } from '../lib/fly';
 import { useInstall } from '../lib/install';
 import { wonBy } from '../lib/perks';
@@ -19,7 +20,15 @@ import { calm } from '../lib/seen';
 /** `dare`: a friend's score waiting to be met; `onMet` once this player has finished a game. */
 type Props = { daily: Daily; practice: boolean; onRun: (run: Run) => void; dare?: Dare | null; onMet: () => void };
 
-export function Play({ daily, practice, onRun, dare, onMet }: Props) {
+export function Play(p: Props) {
+  return (
+    <First id="rare" iso={p.daily.country_iso} skip={!!p.daily.run || p.practice}>
+      <Played {...p} />
+    </First>
+  );
+}
+
+function Played({ daily, practice, onRun, dare, onMet }: Props) {
   const [run, setRun] = useState<Run | null>(practice ? null : daily.run);
   const [reply, setReply] = useState<Reply | null>(null);
   const [guess, setGuess] = useState('');

@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
 
 import type { Account, PassportCountry } from '../lib/api';
-import type { CountryArt } from '../lib/countries';
+import { LEVELS, type CountryArt } from '../lib/countries';
 import { leather, LOOKS } from '../lib/looks';
 import { INK, WorldStamp, type Country, type World } from './Been';
 import type { Moment } from './Book';
-import { EmptyStamp, EntryStamp, SANS, SERIF, stampDate, T, VisitStamp, Worn } from './Ink';
+import { EmptyStamp, EntryStamp, SANS, SIZE, SERIF, stampDate, T, VisitStamp, Worn } from './Ink';
 import { emblemOf, Wordmark } from './ui';
 
 /** The pages of the passport, 360 by 500 units each, drawn only with attributes so that any page can be saved as a picture. */
@@ -14,13 +14,14 @@ const MONO = "ui-monospace, 'SF Mono', Menlo, Consolas, monospace";
 const NAVY = '#102b40';
 const SOFT = '#46586c';
 
-const Sheet = ({ of, tint = '#126d70', n, title, children }: { of: string; tint?: string; n: number; /** what a screen reader hears */ title: string; children: ReactNode }) => {
+const Sheet = ({ of, tint = '#126d70', n, title, faint, children }: { of: string; tint?: string; /** how strong its landmark shows behind a page of writing */ faint?: number; n: number; /** what a screen reader hears */ title: string; children: ReactNode }) => {
   const small = `ROAMLY UNOFFICIAL PASSPORT ${title.split(/[,:]/)[0].toUpperCase()} `.repeat(9).slice(0, 200);
   return (
     <svg viewBox="0 0 360 500" role="img" aria-label={title} preserveAspectRatio="xMidYMid slice" className="page-art">
       <g data-back>
-        <image href={`${paper}/${of}-page.svg`} width="360" height="500" />
-        {of !== 'own' && <image href={`${paper}/${of}-mark.webp`} x="34" y="206" width="292" height="230" opacity="0.200" />}
+        <rect width="360" height="500" fill="#fdf8ee" />
+        <image href={`${paper}/${of}-page.svg`} width="360" height="500" opacity="0.750" />
+        {of !== 'own' && <image href={`${paper}/${of}-mark.webp`} x="34" y={faint ? 60 : 206} width="292" height="230" opacity={faint ?? 0.13} />}
       </g>
       {/* microprint, as on banknotes: there for those who look */}
       <g fill={tint} opacity="0.600">
@@ -57,7 +58,7 @@ export function VisaPage({ iso, art, held, me, n, moment }: { iso: string; art: 
   const two = look.native !== art.name;
   const stamps = counts.map((c, i) => ({ c, i, spot: look.spots[i] }));
   const draw = ({ c, i, spot: [x, y, turn] }: (typeof stamps)[number]) => (
-    <g key={i} transform={`translate(${x} ${y}) rotate(${turn})`}>
+    <g key={i} transform={`translate(${x} ${y}) rotate(${turn}) scale(${SIZE})`}>
       {c ? (
         <g {...land(moment, i + 1)}>
           <EntryStamp level={i + 1} iso={iso} look={look} name={art.name} place={art.stamps[i].name} date={day(i)} />
@@ -83,27 +84,19 @@ export function VisaPage({ iso, art, held, me, n, moment }: { iso: string; art: 
       <Worn>{stamps.filter((s) => s.c && s.i < 4).map(draw)}</Worn>
       {/* foil doesn't wear like ink */}
       {stamps.filter((s) => s.c && s.i === 4).map(draw)}
-      {stamps
-        .filter((s) => s.c > 1)
-        .map(({ c, i, spot: [x, y] }) => (
-          <g key={i} transform={`translate(${x - (i === 3 ? 44 : i === 4 ? 46 : 62)} ${y - (i === 3 ? 48 : 47)})`} opacity={moment === 'before' ? 0 : 1}>
-            <rect x={-7 - 3.6 * `${c}`.length} y="-10" width={14 + 7.2 * `${c}`.length} height="19" rx="9.500" fill="#fffdf6" stroke="#cb2919" strokeWidth="1.500" />
-            <T y={4} s={12} fill="#a31d0f">{`×${c}`}</T>
-          </g>
-        ))}
     </Sheet>
   );
 }
 
-/** The sticker: the country in full colour, the traveller's name, a strip of foil. */
+/** The sticker: the traveller's portrait, their entries, and the country in full colour. */
 function Visa({ iso, art, held, me, best, have, first, moment }: { iso: string; art: CountryArt; held: PassportCountry; me: Account | null; best: number; have: number; first: string; moment: Moment }) {
   const look = LOOKS[iso];
   const field = (x: number, y: number, name: string, value: string, max: number) => (
     <>
-      <T x={x} y={y} s={8.5} w={600} fill={SOFT} anchor="start">
+      <T x={x} y={y} s={9.5} w={600} fill={SOFT} anchor="start">
         {name}
       </T>
-      <T x={x} y={y + 13} s={13} fill={NAVY} anchor="start" max={max}>
+      <T x={x} y={y + 14.5} s={14.5} fill={NAVY} anchor="start" max={max}>
         {value}
       </T>
     </>
@@ -111,48 +104,42 @@ function Visa({ iso, art, held, me, best, have, first, moment }: { iso: string; 
   return (
     <g transform="rotate(-0.700 180 118)">
       <g {...land(moment, 0)}>
-        <linearGradient id={`v${iso}`} x2="1" y2="0.400">
-          <stop offset="0" stopColor="#fffef8" />
-          <stop offset="0.550" stopColor={look.tint} stopOpacity="0.180" />
-          <stop offset="1" stopColor="#fff6dc" />
-        </linearGradient>
-        <linearGradient id="foil" x2="0.300" y2="1">
-          {['#bfe9e2', '#f4c9e6', '#fdf0b8', '#b7d3f5', '#d7f3c6', '#f6cbd4', '#c4e4f7'].map((c, i) => (
-            <stop key={c} offset={i / 6} stopColor={c} />
-          ))}
-        </linearGradient>
         <clipPath id={`k${iso}`}>
-          <rect x="14" y="55" width="332" height="124" rx="5" />
+          <rect x="14" y="54" width="332" height="128" rx="6" />
         </clipPath>
-        <rect x="15.500" y="57.500" width="332" height="124" rx="5" fill="#3c2a10" opacity="0.280" />
-        <rect x="14" y="55" width="332" height="124" rx="5" fill="#fffdf6" />
+        <rect x="15.500" y="57" width="332" height="128" rx="6" fill="#3c2a10" opacity="0.280" />
         <g clipPath={`url(#k${iso})`}>
-          <image href={art.colour} x="186" y="24" width="160" height={(160 * art.height) / art.width} opacity="0.450" />
-          <linearGradient id="melt">
+          <rect x="14" y="54" width="332" height="128" fill="#fffdf6" />
+          <path d={Array.from({ length: 11 }, (_, k) => `M14 ${82 + k * 8}q41 ${k % 2 ? -14 : 14} 83 0t83 0 83 0 83 0`).join('')} fill="none" stroke={look.tint} strokeWidth="0.600" opacity="0.300" />
+          <image href={art.colour} x="214" y={78 - (132 * art.height) / art.width / 4} width="132" height={(132 * art.height) / art.width} />
+          <linearGradient id={`melt${iso}`}>
             <stop offset="0" stopColor="#fffdf6" />
             <stop offset="1" stopColor="#fffdf6" stopOpacity="0" />
           </linearGradient>
-          <rect x="185" y="55" width="90" height="124" fill="url(#melt)" />
-          <rect x="14" y="55" width="332" height="124" fill={`url(#v${iso})`} />
-          <path d={Array.from({ length: 13 }, (_, k) => `M14 ${62 + k * 8}q41 ${k % 2 ? -14 : 14} 83 0t83 0 83 0 83 0`).join('')} fill="none" stroke={look.tint} strokeWidth="0.450" opacity="0.350" />
-          <rect x="84" y="55" width="11" height="124" fill="url(#foil)" opacity="0.900" />
-          <path d={Array.from({ length: 16 }, (_, k) => `M84 ${58 + k * 8}l5.500 4 5.500-4`).join('')} fill="none" stroke="#fff" strokeWidth="1" opacity="0.850" />
-          <rect x="14" y="158" width="332" height="21" fill="#fffdf6" />
+          <rect x="213" y="54" width="62" height="128" fill={`url(#melt${iso})`} />
+          <rect x="14" y="54" width="332" height="23" fill={look.tint} />
+          <rect x="14" y="161" width="332" height="21" fill="#fffdf6" />
+          <path d="M14 161H346" stroke={look.tint} strokeWidth="0.800" />
         </g>
-        <rect x="14" y="55" width="332" height="124" rx="5" fill="none" stroke={look.tint} strokeWidth="1.200" />
-        {best > 0 ? <image href={art.stamps[best - 1].small} x="24" y="60" width="50" height="95" preserveAspectRatio="xMidYMid meet" /> : <image href={art.landmark} x="20" y="70" width="58" height="70" />}
-        <T x={104} y={75} s={17} fill={look.tint} font={SERIF} anchor="start" gap={2.5}>
+        <rect x="14" y="54" width="332" height="128" rx="6" fill="none" stroke={look.tint} strokeWidth="1.400" />
+        <T x={24} y={71.5} s={16} fill="#fffdf6" font={SERIF} anchor="start" gap={2.5}>
           VISA
         </T>
-        <T x={164} y={74} s={11} w={600} fill={NAVY} anchor="start" italic font={SERIF}>
+        <T x={336} y={70.5} s={12} w={600} fill="#fffdf6" anchor="end" italic font={SERIF}>
           for the curious
         </T>
-        {field(104, 91, 'Traveller', me?.name ?? '', 138)}
-        {field(250, 91, 'First entry', stampDate(first), 90)}
-        {field(104, 124, 'Stamps', `${have} of 5`, 60)}
-        {field(170, 124, 'Best score', `${held.points}`, 60)}
-        {field(250, 124, 'Valid', 'For good', 90)}
-        <T x={20} y={172.500} s={10.5} w={600} fill={NAVY} font={MONO} anchor="start">
+        <rect x="23" y="85" width="56" height="68" rx="2" fill="#fffdf6" stroke={look.tint} strokeWidth="1.200" />
+        {me && <image href={emblemOf(me.crest)} x="25" y="91" width="52" height="52" />}
+        {field(90, 92, 'Traveller', me?.name ?? '', 122)}
+        {field(90, 119, 'First entry', stampDate(first), 82)}
+        {field(178, 119, 'Best', `${held.points}`, 40)}
+        <g role="img" aria-label={`${have} of 5 stamps`}>
+          {held.stamps.map((c, i) => (
+            <path key={i} transform={`translate(${90 + i * 18} 140) scale(0.660)`} d="M12 1.800l3.100 6.700 7.300.9-5.400 5 1.400 7.200L12 18l-6.400 3.600L7 14.400l-5.400-5 7.300-.9z" fill={c ? LEVELS[i].ink : '#fffdf6'} stroke={c ? LEVELS[i].ink : SOFT} strokeWidth="1.600" strokeLinejoin="round" />
+          ))}
+        </g>
+        {best > 0 && <image href={art.stamps[best - 1].small} x="296" y="82" width="42" height="76" preserveAspectRatio="xMidYMid meet" transform="rotate(5 317 120)" />}
+        <T x={22} y={175.500} s={10.5} w={600} fill={NAVY} font={MONO} anchor="start">
           {`V<${look.code}<${code(`${me?.name ?? ''} roamly unofficial`, 44)}`.slice(0, 50)}
         </T>
       </g>
@@ -189,8 +176,9 @@ export function IdentityPage({ me, home, n, photo }: { me: Account | null; home?
     </>
   );
   const face = photo ?? (me ? emblemOf(me.crest) : '');
+  const look = home && LOOKS[home.iso];
   return (
-    <Sheet of="own" n={n} title={`Traveller: ${me?.name ?? ''}`}>
+    <Sheet of={look ? home.iso.toLowerCase() : 'own'} tint={look?.tint} faint={look ? 0.12 : undefined} n={n} title={`Traveller: ${me?.name ?? ''}`}>
       {home && (
         <svg x="190" y="250" width="150" height="150" viewBox="-3 -3 106 106" opacity="0.160">
           <path d={home.shape} fill="#126d70" fillRule="evenodd" />
@@ -315,12 +303,15 @@ export const EndPage = ({ n }: { n: number }) => (
   </Sheet>
 );
 
-/** Leather and gold leaf. Where a real one has a coat of arms, this has the shape of home. */
+/** The cover, in the real colour of home's passport. Where that one has a coat of arms, this has a landmark in gold leaf, or the country's shape: never the official emblem. */
 export function CoverPage({ home }: { home?: Country }) {
   const [light, dark] = leather(home?.iso);
+  const look = home && LOOKS[home.iso];
   const gold = 'url(#gold)';
+  const leaf = '#ecca78';
+  const native = look && look.native !== home.name ? look.native : '';
   return (
-    <svg viewBox="0 0 360 500" role="img" aria-label="Cover of your roamly passport" preserveAspectRatio="xMidYMid slice" className="page-art">
+    <svg viewBox="0 0 360 500" role="img" aria-label={`Cover of your unofficial roamly passport${home ? `, ${home.name}` : ''}`} preserveAspectRatio="xMidYMid slice" className="page-art">
       <defs>
         <radialGradient id="hide" cx="0.300" cy="0.180" r="1">
           <stop offset="0" stopColor={light} />
@@ -332,35 +323,41 @@ export function CoverPage({ home }: { home?: Country }) {
           ))}
         </linearGradient>
         <pattern id="grain" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
-          <path d="M0 2q2-2 3.500 0T7 2M0 5.500q2 2 3.500 0T7 5.500" fill="none" stroke="#000" strokeWidth="0.700" opacity="0.160" />
+          <path d="M0 2q2-2 3.500 0T7 2M0 5.500q2 2 3.500 0T7 5.500" fill="none" stroke="#000" strokeWidth="0.700" opacity="0.180" />
+        </pattern>
+        <pattern id="engrave" width="3.200" height="3.200" patternUnits="userSpaceOnUse">
+          <path d="M0 1.600H3.200" stroke={leaf} strokeWidth="2.100" />
         </pattern>
       </defs>
       <rect width="360" height="500" fill="url(#hide)" />
       <rect width="360" height="500" fill="url(#grain)" />
-      <g fill="none" stroke={gold}>
-        <rect x="16" y="16" width="328" height="468" rx="8" strokeWidth="1.600" />
-        <circle cx="180" cy="236" r="96" strokeWidth="2.200" />
-        <circle cx="180" cy="236" r="88" strokeWidth="0.900" />
-        {!home && <path d="M180 148v176M92 236h176M180 148c-58 40-58 136 0 176M180 148c58 40 58 136 0 176M106 190h148M106 282h148" strokeWidth="1.600" />}
-      </g>
-      {home && (
-        <svg x="122" y="178" width="116" height="116" viewBox="-3 -3 106 106">
-          <path d={home.shape} fill="#ecca78" fillRule="evenodd" />
-        </svg>
-      )}
-      <path d={Array.from({ length: 32 }, (_, i) => `M${180 + Math.cos((i * Math.PI) / 16) * 101} ${236 + Math.sin((i * Math.PI) / 16) * 101}L${180 + Math.cos((i * Math.PI) / 16) * 109} ${236 + Math.sin((i * Math.PI) / 16) * 109}`).join('')} stroke={gold} strokeWidth="2" />
-      <T x={180} y={66} s={16} fill="#ecca78" font={SERIF} gap={2}>
-        Unofficial
+      <rect x="16" y="16" width="328" height="468" rx="8" fill="none" stroke={gold} strokeWidth="1.500" />
+      <T x={180} y={native ? 74 : 86} s={native ? 31 : 36} fill={leaf} font={SERIF} gap={1.5} max={290}>
+        {home?.name ?? 'The world'}
       </T>
-      <T x={180} y={98} s={28} fill="#ecca78" font={SERIF} gap={2}>
+      {native && (
+        <T x={180} y={106} s={22} w={600} fill={leaf} font={SERIF}>
+          {native}
+        </T>
+      )}
+      {look ? (
+        <image href={`${paper}/${home.iso.toLowerCase()}-gold.webp`} x="62" y="128" width="236" height="184" preserveAspectRatio="xMidYMid meet" />
+      ) : home ? (
+        <svg x="82" y="122" width="196" height="196" viewBox="-3 -3 106 106">
+          <path d={home.shape} fill="url(#engrave)" stroke={leaf} strokeWidth="1.300" strokeLinejoin="round" fillRule="evenodd" />
+        </svg>
+      ) : (
+        <path d="M180 130v176M92 218h176M180 130c-58 40-58 136 0 176M180 130c58 40 58 136 0 176M106 172h148M106 264h148M268 218a88 88 0 1 1-176 0a88 88 0 1 1 176 0" fill="none" stroke={gold} strokeWidth="1.800" />
+      )}
+      <T x={180} y={352} s={27} fill={leaf} font={SERIF} gap={2}>
         Passport
       </T>
-      <Wordmark x="110" y="364" width="140" height="42" color="#ecca78" dot="#ecca78" />
-      <T x={180} y={428} s={14} w={500} fill="#ecca78" font={SERIF} italic max={290}>
-        {home ? `Travelling from ${home.name}` : 'For travellers of the whole world'}
+      <T x={180} y={374} s={14.5} w={600} fill={leaf} font={SERIF} italic>
+        unofficial, for the curious
       </T>
+      <Wordmark x="120" y="402" width="120" height="36" color={leaf} dot={leaf} />
       {/* a small golden plane, where the chip's sign would be */}
-      <path d="M20 12.500c0-1-1-1.500-2-1.500h-4.500L9 4H7.200l2 7H5L3.500 9H2l1 3.500L2 16h1.500L5 14h4.200l-2 7H9l4.500-7H18c1 0 2-.5 2-1.500z" transform="translate(167 442) scale(1.150)" fill="#ecca78" />
+      <path d="M20 12.500c0-1-1-1.500-2-1.500h-4.500L9 4H7.200l2 7H5L3.500 9H2l1 3.500L2 16h1.500L5 14h4.200l-2 7H9l4.500-7H18c1 0 2-.5 2-1.500z" transform="translate(167 446) scale(1.150)" fill={leaf} />
     </svg>
   );
 }

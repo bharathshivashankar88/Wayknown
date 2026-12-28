@@ -60,7 +60,18 @@
   display: grid;
   gap: 9px;
 }
+.five-list li {
+  position: relative;
+  display: flex;
+}
+.five-list .ask-mark {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+}
 .five-game {
+  flex: 1;
+  min-width: 0;
   display: grid;
   grid-template-columns: 92px minmax(0, 1fr) auto;
   align-items: center;

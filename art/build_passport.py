@@ -160,3 +160,15 @@ page('mx', '#fff6ea', '#fbd9cf', tile('s', 36, 30, fret) + fade('f', [(0, 0), (0
 # Everyone's own pages: the globe's lines
 globe = ''.join(path([(180 + 165 * cos(t) * c, 262 + 165 * sin(t)) for t in (i * pi / 40 for i in range(81))], True) for c in (0.18, 0.36, 0.53, 0.69, 0.82, 0.92, 0.98, 1)) + ''.join(path([(180 - 165 * cos(b), 262 + 165 * sin(b)), (180 + 165 * cos(b), 262 + 165 * sin(b))]) for b in (i * pi / 18 for i in range(-8, 9)))
 page('own', '#fbf6e8', '#e3e6d6', '', waves(-10, 510, 62, 22, 2, 9, '#126d70', 0.24) + rosette(180, 262, 245, 18, 9, 0.14, '#b98a2e', 0.24) + f'<path d="{globe}" fill="none" stroke="#126d70" stroke-width=".7" opacity=".22"/>')
+
+# the same engravings pressed in gold leaf, for the cover of a passport from there
+for iso in THEME:
+    a = np.asarray(Image.open(f'{OUT}/{iso}-mark.webp').convert('RGBA'))[..., 3].astype(np.float32) / 255
+    h, w = a.shape
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    sheen = 0.5 + 0.5 * np.sin((x * 0.8 + y) / 62)
+    light = cv2.GaussianBlur(a, (0, 0), 1.2)
+    edge = np.clip((np.roll(light, 2, (0, 1)) - light) * 1.6, -0.35, 0.35)  # stamped into the cover, so its rim catches light
+    dark, bright = np.array([0xc2, 0x8f, 0x33], np.float32), np.array([0xfb, 0xe9, 0xb0], np.float32)
+    gold = dark + (bright - dark) * np.clip(sheen * 0.75 + 0.2 - edge, 0, 1)[..., None]
+    Image.fromarray(np.dstack([gold, a * 255]).clip(0, 255).astype(np.uint8)).save(f'{OUT}/{iso}-gold.webp', quality=84, alpha_quality=70, method=6)

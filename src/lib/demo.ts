@@ -61,12 +61,26 @@ const trips: Record<string, Run> = { IN: done([20, 30, 50, 10, 40]), EG: done([1
 const copy = <T,>(x: T): T => structuredClone(x);
 const mine = () => (run?.finished && !run.practice ? run : null);
 
+/** Made-up stamps that could add up to these points: five a game, ten points a level */
+function spread(points: number, games: number) {
+  const five = Math.max(1, Math.round(points / 170), games) * 5;
+  const out = [0, 0, 0, 0, 0];
+  let left = Math.round(points / 10);
+  for (let i = 0; i < five && left > 0; i++) {
+    const fair = left / (five - i);
+    const level = Math.max(1, Math.min(5, left, Math.round(fair + (i % 3) - 1)));
+    out[level - 1]++;
+    left -= level;
+  }
+  return out;
+}
+
 function board(which: RankBoard): Rankings {
   const points = which === 'friends' ? 310 + (mine()?.points ?? 0) : which === 'week' ? 340 + (mine()?.points ?? 0) / 10 : which === 'world' ? 210 + Object.values(trips).reduce((a, r) => a + (r.finished ? r.points : 0), 0) : mine()?.points;
-  const rows: RankRow[] = BOARDS[which].map(([n, p, c, v]) => ({ ...person(n, 3 + (p % 41), v), rank: 0, points: p, countries: c }));
+  const rows: RankRow[] = BOARDS[which].map(([n, p, c, v]) => ({ ...person(n, 3 + (p % 41), v), rank: 0, points: p, countries: c, stamps: spread(p, c) }));
   let me: RankRow | null = null;
   if (points !== undefined) {
-    me = { code: 'me', rank: 0, name, crest, home, google: true, photo: null, days: 34, instagram, points, countries: which === 'world' ? 1 + Object.values(trips).filter((r) => r.finished).length : 1, visited: visited.length, me: true };
+    me = { code: 'me', rank: 0, name, crest, home, google: true, photo: null, days: 34, instagram, points, countries: which === 'world' ? 1 + Object.values(trips).filter((r) => r.finished).length : 1, visited: visited.length, stamps: which === 'today' ? [1, 2, 3, 4, 5].map((l) => mine()!.questions.filter((q) => q.stamp === l).length) : spread(points, which === 'world' ? 3 : 2), me: true };
     rows.push(me);
   }
   rows.sort((a, b) => b.points - a.points || Number(!!b.me) - Number(!!a.me));

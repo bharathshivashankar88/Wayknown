@@ -10,9 +10,10 @@ export type Look = {
   spots: [number, number, number][];
 };
 
-const A: Look['spots'] = [[92, 236, -7], [268, 231, 5], [97, 347, 6], [299, 351, -6], [196, 413, 9]];
-const B: Look['spots'] = [[270, 235, 6], [93, 232, -5], [264, 348, -7], [64, 350, 5], [167, 412, -10]];
-const C: Look['spots'] = [[91, 238, 5], [269, 238, -8], [262, 420, 6], [66, 361, -5], [180, 335, 8]];
+// two rows and a seal, close together but never over each other's words
+const A: Look['spots'] = [[88, 236, -5], [270, 234, 4], [85, 345, 5], [304, 351, -5], [201, 404, 8]];
+const B: Look['spots'] = [[273, 236, 5], [90, 234, -4], [275, 345, -5], [57, 350, 4], [160, 404, -8]];
+const C: Look['spots'] = [[89, 236, 4], [271, 234, -5], [275, 346, 4], [56, 351, -4], [160, 404, 7]];
 
 export const LOOKS: Record<string, Look> = {
   JP: { native: '日本', arrived: '到着', code: 'JPN', tint: '#a3221c', spots: A },
@@ -23,7 +24,15 @@ export const LOOKS: Record<string, Look> = {
   MX: { native: 'México', arrived: 'LLEGADA', code: 'MEX', tint: '#8d2451', spots: C },
 };
 
-/** Cover leather, chosen by where home is. */
-const GREEN = ['PK', 'SA', 'BD', 'NG', 'MX', 'EG', 'MA', 'ID', 'SN', 'GH', 'CI', 'ML', 'BF', 'NE', 'BJ', 'MR', 'LY', 'IR', 'JO', 'IQ'];
-const RED = ['JP', 'CN', 'SG', 'CH', 'KR', 'RU', 'TR', 'PE', 'CO', 'CL', 'BO', 'EC', 'FR', 'IT', 'ES', 'PT', 'DE', 'NL', 'BE', 'AT', 'IE', 'PL', 'SE', 'DK', 'FI', 'GR', 'CZ', 'HU', 'NO', 'TH', 'MY'];
-export const leather = (home?: string | null) => (home && GREEN.includes(home) ? ['#1c5a41', '#0d3526'] : home && RED.includes(home) ? ['#8a2430', '#571019'] : ['#1f466f', '#102b40']);
+/** The real colour of each country's passport (passportindex.org, December 2026). Every one not named here is blue. */
+const COVERS: Record<'red' | 'green' | 'black', string> = {
+  red: 'AL AD AT BH BE BO BN BG KH CN CO CY CZ DK EC GQ EE ET FI FR GE DE GR HU IR IE IT JP XK LV LT LU MG MY MV MT MD MC MN ME MM NP NL MK NO OM PE PH PL PT QA RO RU SN RS SC SG SK SI ES SE CH TH TL TR UZ',
+  green: 'DZ AZ BD BJ BF CM CF TD KM CI EG GA GM GH GN GW ID LS LR MO ML MR MX MA NA NE NG PK SA SL SB ZA TW TG TO TN TM VU VA ZM ZW',
+  black: 'AO CG MW NZ PS TJ TT',
+};
+const DYES = { red: ['#8f2433', '#5a0f1b'], green: ['#1d5c40', '#0b3524'], black: ['#33373c', '#131619'], blue: ['#25467c', '#0f2347'] };
+/** The cover's colour, lit side and dark side */
+export const leather = (home?: string | null) => {
+  const dye = (Object.keys(COVERS) as (keyof typeof COVERS)[]).find((k) => home && COVERS[k].split(' ').includes(home));
+  return home ? DYES[dye ?? 'blue'] : ['#1f466f', '#102b40'];
+};

@@ -57,7 +57,7 @@ export type Stats = { points: number; explored: number; stamps: number; legendar
 export type Bond = 'me' | 'friend' | 'asked' | 'asks' | 'none';
 export type Traveller = Person & { bond: Bond; stats: Stats; mine: Stats; my_crest: string };
 export type Circle = { friends: Person[]; asks: Person[]; challenges: Dare[] };
-export type RankRow = Person & { rank: number; points: number; countries: number; me?: boolean };
+export type RankRow = Person & { rank: number; points: number; countries: number; /** how many of each level, Common first */ stamps: number[]; me?: boolean };
 export type Rankings = { players: number; name: string; crest: string; /** the player's own name, not an animal's */ chosen: boolean; beat_pct: number | null; me: RankRow | null; top: RankRow[] };
 
 /** One day's outcome. Not final until the day is over. */
@@ -149,8 +149,10 @@ export const acceptDare = (code: string) => rpc<boolean>('accept_dare', { p_code
 export const setPhoto = (on: boolean) => rpc<boolean>('set_photo', { p_on: on });
 /** The server won't keep that name or username */
 export const refused = (e: unknown) => (e as { code?: string })?.code === '22023';
+/** A name still on its way to the server, so that the next page shows the new one and not the old. */
+let saving: Promise<unknown> = Promise.resolve();
 export const getAccount = () =>
-  rpc<Account>('account').then((a) => {
+  saving.catch(() => {}).then(() => rpc<Account>('account')).then((a) => {
     rememberCrest(a.crest);
     return a;
   });
@@ -162,11 +164,17 @@ export const askFriend = (code: string) => rpc<Bond>('ask_friend', { p_code: cod
 export const leaveFriend = (code: string) => rpc<Bond>('leave_friend', { p_code: code });
 export const challengeFriend = (run: number, code: string) => rpc<boolean>('challenge', { p_run: run, p_code: code });
 /** An animal with a word before it, or with a name of one's own. */
-export const setIdentity = (crest: string, word: string | null, own: string | null) =>
-  rpc<string>('set_identity', { p_crest: crest, p_word: word, p_own: own }).then((name) => {
-    rememberCrest(crest);
-    return name;
-  });
+export const setIdentity = (crest: string, word: string | null, own: string | null) => {
+  const sent = saving
+    .catch(() => {})
+    .then(() => rpc<string>('set_identity', { p_crest: crest, p_word: word, p_own: own }))
+    .then((name) => {
+      rememberCrest(crest);
+      return name;
+    });
+  saving = sent;
+  return sent;
+};
 export const setTravels = (on: boolean) => rpc<boolean>('set_travels', { p_on: on });
 export const setHome = (iso: string | null) => rpc<null>('set_home', { p_iso: iso });
 /** An empty name removes it. Returns what was kept. */

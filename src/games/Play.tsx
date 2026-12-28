@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type Poin
 import { Button, ButtonLink, Page, TextLink } from '../components/ui';
 import { answerGame, openGame, type Explore, type GameId, type GameReply, type GameView } from '../lib/api';
 import { slice } from './Country';
+import { Ask, First } from './Help';
 import { art, count, FULL, homeOf, hrefOf, land, nameOf, open, ready, whole } from './games';
 import './games.css';
 
@@ -13,8 +14,18 @@ const MAPS = import.meta.glob<{ default: Map }>('./maps/*.json');
 /** What each game needs: the part on show, how it went once answered, and a way to answer. */
 type Part = { view: GameView; reply: GameReply | null; busy: boolean; say: (answer: number | number[]) => void; children?: ReactNode };
 
+type Props = { iso: string; id: Id; all: Explore; onDone: () => void };
+export default function Game(p: Props) {
+  const state = land(p.all, p.iso)?.games.find((g) => g.game === p.id)?.state;
+  return (
+    <First id={p.id} iso={p.iso} skip={state === 'going' || state === 'done'}>
+      <Played {...p} />
+    </First>
+  );
+}
+
 /** One of the four newer games. The server holds the answers, the clock and the points. */
-export default function Game({ iso, id, all, onDone }: { iso: string; id: Id; all: Explore; onDone: () => void }) {
+function Played({ iso, id, all, onDone }: Props) {
   const [view, setView] = useState<GameView | null>(null);
   const [reply, setReply] = useState<GameReply | null>(null);
   const [map, setMap] = useState<Map | null>(null);
@@ -70,6 +81,7 @@ export default function Game({ iso, id, all, onDone }: { iso: string; id: Id; al
       <h1 className="game-name">
         <img src={art(id)} alt="" />
         {nameOf(id)}
+        <Ask id={id} iso={iso} />
       </h1>
       {view?.show ? (
         <Body key={view.part} view={view} reply={reply} busy={busy} say={say} map={map}>

@@ -1,16 +1,17 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Countdown } from '../components/Countdown';
 import { Globe } from '../components/Globe';
-import { HowToPlay, Title } from '../components/HowToPlay';
+import { Title } from '../components/HowToPlay';
 import { Tomorrow, Trail } from '../components/Trail';
 import { Face } from '../components/Traveller';
 import { ButtonLink, Page } from '../components/ui';
 import { getCircle, getDayResult, getTrail, type Circle, type Daily, type Dare, type DayResult, type Explore, type PassportCountry, type Trail as Walk } from '../lib/api';
+import { Ask, Guides } from '../games/Help';
 import { art, count, GAMES, homeOf, hrefOf, land, open, ready, whole } from '../games/games';
 import { countryArt, playable } from '../lib/countries';
 import { describe, isNew } from '../lib/result';
-import { calm, useSeen } from '../lib/seen';
+import { calm } from '../lib/seen';
 
 const home = `${import.meta.env.BASE_URL}art/home`;
 
@@ -26,7 +27,6 @@ const hasPlayed = () => {
 
 /** Globe, today's country, every country, every game. The instructions are open only until the first game. */
 export function Home({ daily, all, passport, dare }: { daily: Daily; all: Explore | null; passport: PassportCountry[]; dare?: Dare | null }) {
-  const map = countryArt(daily.country_iso)!;
   const [last, setLast] = useState<DayResult | null>(null);
   const [walk, setWalk] = useState<Walk | null>(null);
   const [circle, setCircle] = useState<Circle | null>(null);
@@ -52,7 +52,7 @@ export function Home({ daily, all, passport, dare }: { daily: Daily; all: Explor
   const done = useMemo(() => new Set(all?.countries.filter((c) => whole(c.games)).map((c) => c.country_iso)), [all]);
   const showHelp = () => {
     if (help.current) help.current.open = true;
-    (help.current ?? document.getElementById('how'))?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' });
+    (help.current ?? document.getElementById('how-all'))?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' });
   };
 
   return (
@@ -116,13 +116,22 @@ export function Home({ daily, all, passport, dare }: { daily: Daily; all: Explor
           {daily.run?.finished && <Tomorrow walk={walk} />}
         </div>
       )}
-      <Countries all={all} />
-      {all && <Games all={all} />}
-      {!returning && <HowToPlay art={map} />}
+      {all && (
+        <div className="pick">
+          <Countries all={all} />
+          <Games all={all} />
+        </div>
+      )}
+      {!returning && (
+        <section aria-labelledby="how-all" className="help-open">
+          <Title id="how-all">How to play</Title>
+          <Guides iso={daily.country_iso} />
+        </section>
+      )}
       {returning && (
         <details ref={help} className="help">
           <summary>How to play</summary>
-          <HowToPlay art={map} />
+          <Guides iso={daily.country_iso} />
         </details>
       )}
     </Page>
@@ -169,41 +178,39 @@ const Waves = () => (
   </svg>
 );
 
-/** Every open country. The little squares are its games, in colour once played: the postcard on its page. */
-function Countries({ all }: { all: Explore | null }) {
+/** Every open country, today's first. The little squares are its games, in colour once played. */
+function Countries({ all }: { all: Explore }) {
   const lands = playable.flatMap(({ iso, art }) => {
-    const l = all && land(all, iso);
+    const l = land(all, iso);
     return l ? [{ iso, art, games: l.games }] : [];
   });
-  if (!lands.length) return null;
-  // today's first, then those with something to play
-  const rank = (l: (typeof lands)[number]) => (l.iso === all!.today ? 0 : l.games.some(ready) ? 1 : 2);
+  const rank = (l: (typeof lands)[number]) => (l.iso === all.today ? 0 : l.games.some(ready) ? 1 : 2);
   lands.sort((a, b) => rank(a) - rank(b));
   return (
-    <section aria-labelledby="countries" className="countries">
-      <img src={`${home}/sky.webp`} alt="" className="sky" />
-      <Title id="countries">Choose a country</Title>
-      <p className="mt-1 text-[17px] min-[860px]:text-[19px]">Play each game once to finish its postcard. New ones open every day until you’ve had them all.</p>
-      <ul className="shelf">
-        {lands.map(({ iso, art, games }, i) => {
+    <section aria-labelledby="countries" className="pick-lands">
+      <h2 id="countries">Choose a country</h2>
+      <ul>
+        {lands.map(({ iso, art, games }) => {
           const there = open(games);
           const n = there.filter(ready).length;
           return (
-            <ShelfItem key={iso} i={i}>
-              <a href={homeOf(iso, all!)}>
-                <span className="shelf-stamp">
+            <li key={iso}>
+              <a href={homeOf(iso, all)}>
+                <span className="pick-stamp">
                   <img src={art.cover} alt="" />
                   {whole(games) && <Postmark />}
                 </span>
-                <span className="block font-serif text-[clamp(23px,6.6vw,30px)] leading-tight font-bold italic">{art.name}</span>
-                <span role="img" aria-label={`${there.filter((g) => g.ever).length} of ${there.length} games finished`} className="pips">
-                  {there.map((g) => (
-                    <i key={g.game} data-on={g.ever} />
-                  ))}
+                <span className="min-w-0">
+                  <b>{art.name}</b>
+                  <span role="img" aria-label={`${there.filter((g) => g.ever).length} of ${there.length} games finished`} className="pips">
+                    {there.map((g) => (
+                      <i key={g.game} data-on={g.ever} />
+                    ))}
+                  </span>
+                  <em className={n ? 'go' : ''}>{n ? `${n} to play` : there.some((g) => g.left) ? 'More tomorrow' : 'All played'}</em>
                 </span>
-                <span className={`font-serif text-[18px] font-semibold italic ${n ? 'text-red' : 'text-teal'}`}>{n ? `${n} to play` : there.some((g) => g.left) ? 'More tomorrow' : 'All played'}</span>
               </a>
-            </ShelfItem>
+            </li>
           );
         })}
       </ul>
@@ -215,22 +222,27 @@ function Countries({ all }: { all: Explore | null }) {
 function Games({ all }: { all: Explore }) {
   const order = [...all.countries].sort((a, b) => Number(b.country_iso === all.today) - Number(a.country_iso === all.today));
   return (
-    <section aria-labelledby="games" className="choose">
-      <Title id="games">Or choose a game</Title>
+    <section aria-labelledby="games" className="pick-games">
+      <h2 id="games">Or a game</h2>
       <ul>
         {GAMES.map(({ id, name, about }) => {
           const at = order.find((c) => c.games.some((g) => g.game === id && ready(g)));
           const inside = (
             <>
               <img src={art(id)} alt="" />
-              <span>
+              <span className="min-w-0">
                 <b>{name}</b>
                 <small>{about}</small>
-                <em>{at ? `Play in ${at.country}` : 'More tomorrow'}</em>
+                <em className={at ? 'go' : ''}>{at ? `In ${at.country}` : 'More tomorrow'}</em>
               </span>
             </>
           );
-          return <li key={id}>{at ? <a href={hrefOf(at.country_iso, id, all)}>{inside}</a> : <div>{inside}</div>}</li>;
+          return (
+            <li key={id}>
+              {at ? <a href={hrefOf(at.country_iso, id, all)}>{inside}</a> : <div>{inside}</div>}
+              <Ask id={id} iso={all.today} />
+            </li>
+          );
         })}
       </ul>
     </section>
@@ -245,16 +257,6 @@ const Postmark = () => (
     <path d="M26 41l10 10 19-22" />
   </svg>
 );
-
-/** A stamp that is pressed onto the page as it comes into view. */
-function ShelfItem({ i, children }: { i: number; children: ReactNode }) {
-  const [ref, seen] = useSeen<HTMLLIElement>();
-  return (
-    <li ref={ref} className={seen ? 'shelf-item pressed' : 'shelf-item'} style={{ ['--i' as string]: i % 3 } as CSSProperties}>
-      {children}
-    </li>
-  );
-}
 
 /** Waiting for the player the next morning, until they have looked at it. */
 function LastResult({ result }: { result: DayResult }) {
