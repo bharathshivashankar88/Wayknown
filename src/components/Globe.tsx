@@ -263,7 +263,7 @@ export function Globe({ today, done }: { today: string; done: Set<string> }) {
               Explore {countryArt(pick)!.name}
             </a>
           ) : (
-            <p key={pick ?? ''} className={pick ? 'told' : ''}>{pick ? `${nameOf(pick)} isn’t open yet. Try one with a landmark.` : 'Spin to explore'}</p>
+            <p key={pick ?? ''} className={pick ? 'told' : ''}>{pick ? `${nameOf(pick)} isn’t open yet. Try a gold one.` : 'Spin to explore'}</p>
           )}
         </div>
       </div>

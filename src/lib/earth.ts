@@ -30,7 +30,7 @@ void main() {
 const EARTH = /* glsl */ `#version 300 es
 precision highp float;
 in vec2 vUv; in vec3 n; out vec4 c;
-uniform sampler2D uEarth; uniform sampler2D uIds; uniform sampler2D uMarks;
+uniform float uLines; uniform sampler2D uEarth; uniform sampler2D uIds; uniform sampler2D uMarks;
 // how much of this spot is open to play, and lit up: smooth between the squares of the country map
 vec3 marks(vec2 uv) {
   vec2 size = vec2(textureSize(uIds, 0));
@@ -43,17 +43,34 @@ vec3 marks(vec2 uv) {
   }
   return mix(mix(m[0], m[1], f.x), mix(m[2], m[3], f.x), f.y);
 }
+// one family of engraved lines: how much ink lies here, for lines this wide. Where they get too fine to see, their average
+float ruled(float at, float wide) {
+  float soft = fwidth(at);
+  float line = 1.0 - smoothstep(wide * 0.5 - soft, wide * 0.5 + soft, abs(fract(at) - 0.5));
+  return mix(line, wide, smoothstep(0.35, 0.8, soft));
+}
 void main() {
   vec3 N = normalize(n);
   vec3 col = texture(uEarth, vUv).rgb;
   vec3 m = marks(vUv);
-  col = mix(col, min(col * 1.12 + 0.14, vec3(1.0)), m.g);
+  float lum = dot(col, vec3(0.3, 0.55, 0.15));
   vec3 L = normalize(vec3(-0.48, 0.52, 0.72));
   float day = smoothstep(-0.25, 0.85, dot(N, L));
-  col *= mix(vec3(0.6, 0.66, 0.8), vec3(1.1, 1.08, 1.04), day);
-  col += vec3(0.75, 0.9, 0.95) * pow(max(dot(reflect(-L, N), vec3(0, 0, 1)), 0.0), 22.0) * 0.26 * (1.0 - m.b);
+  // the shade of the ball itself is engraved as well: lines grow heavier towards its dark side
+  float night = 1.0 - day;
+  float dark = clamp((0.93 - lum) * 1.25 + night * 0.4, 0.0, 1.0);
+  float row = vUv.y * uLines + dark * 1.1; // lines rise over the mountains
+  float ink = ruled(row, smoothstep(0.08, 1.0, dark) * 0.68);
+  ink = max(ink, ruled(vUv.x * uLines * 1.4 + vUv.y * uLines * 0.7, smoothstep(0.66, 1.0, dark) * 0.5) * smoothstep(0.66, 0.85, dark));
+  vec3 paper = mix(col, col / max(lum, 0.2) * max(lum, 0.72), 0.7);
+  vec3 earth = mix(paper, vec3(0.09, 0.2, 0.28), ink * 0.78);
+  float glint = ruled(vUv.y * uLines, 0.1 + 0.26 * smoothstep(0.2, 0.46, lum));
+  vec3 water = mix(col, vec3(0.62, 0.82, 0.8), glint * (0.06 + 0.13 * day));
+  col = mix(water, earth, smoothstep(0.35, 0.65, m.b));
+  col = mix(col, min(col * 1.1 + 0.12, vec3(1.0)), m.g);
+  col *= mix(vec3(0.66, 0.68, 0.72), vec3(1.06, 1.01, 0.95), day);
   float air = pow(1.0 - N.z, 3.0);
-  col = mix(col, vec3(0.55, 0.82, 0.88) * (0.4 + 0.55 * day), air * 0.55);
+  col = mix(col, vec3(0.55, 0.82, 0.88) * (0.4 + 0.55 * day), air * 0.3);
   c = vec4(col, 1.0);
 }`;
 
@@ -92,6 +109,7 @@ export async function createEarth(canvas: HTMLCanvasElement, radius: number, ope
   const marks = new Texture(gl, { image: state, width: 256, height: 1, generateMipmaps: false, minFilter: gl.NEAREST, magFilter: gl.NEAREST, flipY: false });
   const uTurn = { value: turnOf(0, 0) };
   const uR = { value: radius };
+  const uLines = { value: 120 }; // from pole to pole
   const halo = new Mesh(gl, {
     geometry: new Geometry(gl, { position: { size: 2, data: new Float32Array([-1, -1, 3, -1, -1, 3]) } }),
     program: new Program(gl, {
@@ -113,6 +131,7 @@ void main() { vUv = uv; n = uTurn * position; gl_Position = vec4(n.xy * uR, -n.z
       uniforms: {
         uR,
         uTurn,
+        uLines,
         uMarks: { value: marks },
         uEarth: { value: new Texture(gl, { image: painting, flipY: false, wrapS: gl.REPEAT, anisotropy: 8, minFilter: gl.LINEAR_MIPMAP_LINEAR }) },
         uIds: { value: new Texture(gl, { image: idMap, format: two.RED, internalFormat: two.R8, unpackAlignment: 1, flipY: false, generateMipmaps: false, minFilter: gl.NEAREST, magFilter: gl.NEAREST }) },
@@ -136,6 +155,7 @@ void main() { vUv = uv; n = uTurn * position; gl_Position = vec4(n.xy * uR, -n.z
     },
     resize(css) {
       renderer.setSize(css, css);
+      uLines.value = Math.round(css * radius * 0.5 * 0.92); // about three pixels apart on every screen
       canvas.style.width = canvas.style.height = ''; // the style sheet decides
     },
     at(lon, lat) {
