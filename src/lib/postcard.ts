@@ -5,10 +5,10 @@ import { CLOTH, type CountryArt } from './countries';
 import { COLUMNS, ROWS, squaresOf } from './grid';
 import { describe } from './result';
 
-const W = 1080;
-const H = 1350; // Instagram's 4:5 portrait
+export const W = 1080;
+export const H = 1350; // Instagram's 4:5 portrait
 
-const load = (src: string) =>
+export const load = (src: string) =>
   new Promise<HTMLImageElement>((ok, fail) => {
     const i = new Image();
     i.onload = () => ok(i);
@@ -16,12 +16,12 @@ const load = (src: string) =>
     i.src = src;
   });
 
-const serif = "'Source Serif 4 Variable', Georgia, serif";
-const sans = "'Figtree Variable', system-ui, sans-serif";
-const fonts = () => Promise.all([`700 40px ${serif}`, `italic 600 40px ${serif}`, `700 40px ${sans}`].map((f) => document.fonts.load(f)));
+export const serif = "'Source Serif 4 Variable', Georgia, serif";
+export const sans = "'Figtree Variable', system-ui, sans-serif";
+export const fonts = () => Promise.all([`700 40px ${serif}`, `italic 600 40px ${serif}`, `700 40px ${sans}`].map((f) => document.fonts.load(f)));
 
 /** An empty picture and the few tools to draw on it. */
-function blank() {
+export function blank() {
   const css = getComputedStyle(document.documentElement);
   const c = (name: string) => css.getPropertyValue(`--color-${name}`).trim();
   const canvas = document.createElement('canvas');
