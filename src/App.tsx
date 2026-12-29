@@ -28,7 +28,7 @@ const Countries = lazy(() => import('./screens/Countries').then((m) => ({ defaul
 const Score = lazy(() => import('./screens/Score').then((m) => ({ default: m.Score })));
 const Share = lazy(() => import('./screens/Share').then((m) => ({ default: m.Share })));
 
-/** Hash routes keep every screen working on static hosting: #/, #/today, #/play, #/play/again, #/ranking, #/ranking/week, #/ranking/world, #/ranking/friends (and one game: #/ranking/week/pinpoint, or one country: #/ranking/world/all/JP), #/d/code (a friend's dare), #/passport, #/passport/been, #/passport/perks and #/perks/id (sample version only), #/profile(/edit, /settings), #/t/code (another traveller), #/share, #/share/stamp, #/share/last; #/countries for all of them; #/c/IN for a country and its games (#/today for today's): /play and /share(/stamp) are Rare Finds there, /pinpoint, /where, /table and /time the others, /stamp its Expedition stamp, /score the picture of its Way Score */
+/** Hash routes keep every screen working on static hosting: #/, #/today, #/play, #/play/again, #/ranking for today's country, #/ranking/today, #/ranking/week, #/ranking/world, #/ranking/friends (and one game: #/ranking/week/pinpoint, or one country: #/ranking/world/all/JP), #/d/code (a friend's dare), #/passport, #/passport/been, #/passport/perks and #/perks/id (sample version only), #/profile(/edit, /settings), #/t/code (another traveller), #/share, #/share/stamp, #/share/last; #/countries for all of them; #/c/IN for a country and its games (#/today for today's): /play and /share(/stamp) are Rare Finds there, /pinpoint, /where, /table and /time the others, /stamp its Expedition stamp, /score the picture of its Way Score */
 const subscribe = (cb: () => void) => {
   window.addEventListener('hashchange', cb);
   return () => window.removeEventListener('hashchange', cb);
@@ -180,6 +180,8 @@ function Screens() {
   if (perk) return <PerkPage key={perk.id} perk={perk} passport={passport} />;
   if (route.startsWith('/passport')) return <Passport passport={passport} been={route.endsWith('/been')} perks={PERKS.length > 0 && route.endsWith('/perks')} />;
   if (route.startsWith('/ranking')) {
+    // the tab opens on today's country, everyone who ever played it; every other address says what it shows
+    if (route === '/ranking') return <Ranking key={`world/all/${now.country_iso}`} board="world" game="all" at={now.country_iso} today={now.country_iso} finished={!!now.run?.finished} />;
     const board = (['friends', 'world', 'week'] as const).find((b) => b === route.split('/')[2]) ?? 'today';
     const game = GAMES.find((g) => g.id === route.split('/')[3])?.id ?? 'all';
     const at = playable.find((c) => c.iso === route.split('/')[4]?.toUpperCase())?.iso ?? null;
