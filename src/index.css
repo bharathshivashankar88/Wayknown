@@ -680,7 +680,7 @@ canvas.earth-words {
     height: 100%;
   }
   .hero h1 {
-    font-size: clamp(38px, 6.4dvh, 60px);
+    font-size: clamp(34px, min(5.4dvh, 4.6vw), 52px);
     line-height: 1.1;
   }
   .hero:not(.has-news) {
