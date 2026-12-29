@@ -19,12 +19,11 @@ export const TextLink = ({ className = '', ...p }: AnchorHTMLAttributes<HTMLAnch
   <a {...p} className={`inline-flex min-h-11 items-center justify-center text-[16px] font-semibold text-red underline-offset-4 hover:underline ${className}`} />
 );
 
-/** The logo itself: way in the colour of the text around it, known and the dot in red (or one accent) */
-export const Wordmark = ({ accent = 'var(--color-red)', ...p }: SVGProps<SVGSVGElement> & { accent?: string }) => (
+/** The logo itself: the word in the colour of the text around it, and its red dot */
+export const Wordmark = ({ dot = 'var(--color-red)', ...p }: SVGProps<SVGSVGElement> & { dot?: string }) => (
   <svg viewBox={LOGO.box} aria-hidden="true" {...p}>
-    <path d={LOGO.way} fill="currentColor" />
-    <path d={LOGO.known} fill={accent} />
-    <circle cx={LOGO.dot[0]} cy={LOGO.dot[1]} r={LOGO.dot[2]} fill={accent} />
+    <path d={LOGO.word} fill="currentColor" />
+    <circle cx={LOGO.dot[0]} cy={LOGO.dot[1]} r={LOGO.dot[2]} fill={dot} />
   </svg>
 );
 export const Logo = () => (

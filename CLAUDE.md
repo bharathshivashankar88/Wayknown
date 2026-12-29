@@ -2,7 +2,7 @@
 
 A daily travel game. One country a day, five questions. You explore a map: each right answer opens four of its 20 squares and earns a stamp, and the rarer the answer, the rarer the stamp (Common to Legendary). Rankings and a passport keep score. See `docs/DESIGN.md` and `docs/GAME.md`.
 
-The logo says "wayknown.", way in navy and known in red, and sentences say "Wayknown"; the tagline is "Know your way around the world." The name lives in `src/lib/brand.ts`, `index.html`, the manifest and the privacy page. Until 29 December 2026 the game was called roamly, a name an insurer uses; don't bring it back.
+The logo says "wayknown.", navy with a red dot, and sentences say "Wayknown"; the tagline is "Know your way around the world." The name lives in `src/lib/brand.ts`, `index.html`, the manifest and the privacy page. Until 29 December 2026 the game was called roamly, a name an insurer uses; don't bring it back.
 
 The bar for this project is high: it should feel like a premium, playful, hand-made product, not a generated app. Read `docs/DESIGN.md` before touching any screen.
 

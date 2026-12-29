@@ -286,8 +286,6 @@ export function Globe({ today, done, onPick }: { today: string; done: Set<string
           {pick && !OPEN.includes(pick) && <p key={pick}>{nameOf(pick)} isn’t open yet. Try another one.</p>}
         </div>
       </div>
-      <img src={`${import.meta.env.BASE_URL}art/home/cloud-left.webp`} alt="" className="cloud left" />
-      <img src={`${import.meta.env.BASE_URL}art/home/cloud-right.webp`} alt="" className="cloud right" />
     </div>
   );
 }

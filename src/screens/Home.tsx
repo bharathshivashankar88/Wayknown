@@ -29,7 +29,7 @@ export function Home({ daily, all, dare }: { daily: Daily; all: Explore | null; 
         <img src={`${home}/chart-left.webp`} alt="" className="chart west" />
         <img src={`${home}/chart-right.webp`} alt="" className="chart east" />
         <div className="hero-words">
-          <h1>Where to today?</h1>
+          <h1>Know your way around the world</h1>
           {news && (
             <a href={news.href} className="news">
               <span>{news.text}</span>

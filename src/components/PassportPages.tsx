@@ -326,7 +326,7 @@ export function CoverPage({ home }: { home?: Country }) {
       <T x={180} y={374} s={14.5} w={600} fill={leaf} font={SERIF} italic>
         unofficial, for the curious
       </T>
-      <Wordmark x="120" y="402" width="120" height="36" color={leaf} accent={leaf} />
+      <Wordmark x="120" y="402" width="120" height="36" color={leaf} dot={leaf} />
       {/* a small golden plane, where the chip's sign would be */}
       <path d="M20 12.500c0-1-1-1.500-2-1.500h-4.500L9 4H7.200l2 7H5L3.500 9H2l1 3.500L2 16h1.500L5 14h4.200l-2 7H9l4.500-7H18c1 0 2-.5 2-1.500z" transform="translate(167 446) scale(1.150)" fill={leaf} />
     </svg>

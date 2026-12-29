@@ -259,7 +259,7 @@
   right: 0;
 }
 .hero h1 {
-  font: 700 clamp(20px, 6.6vw, 34px) / 1.2 var(--font-serif);
+  font: 700 clamp(17px, 5.55vw, 34px) / 1.2 var(--font-serif);
   letter-spacing: -0.01em;
   text-align: center;
   text-wrap: nowrap;
@@ -426,33 +426,6 @@ canvas.earth-words {
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-/* clouds drifting past in front */
-.cloud {
-  position: absolute;
-  z-index: 1;
-  pointer-events: none;
-  animation: drift 16s ease-in-out infinite alternate;
-}
-.cloud.left {
-  bottom: 26%;
-  left: max(-1%, calc((var(--s) - 100vw) / 2 - 12px));
-  width: 23%;
-}
-.cloud.right {
-  right: max(-1%, calc((var(--s) - 100vw) / 2 - 12px));
-  bottom: 19%;
-  width: 28%;
-  animation-duration: 21s;
-  animation-direction: alternate-reverse;
-}
-@keyframes drift {
-  from {
-    transform: translateX(-9px);
-  }
-  to {
-    transform: translateX(9px);
-  }
 }
 .pin-today {
   position: absolute;
