@@ -6,7 +6,7 @@ import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 
 import { LINK_TEXT } from './brand';
-import { LOGO } from './logo';
+import { drawLogo } from './drawlogo';
 
 const data = async (url: string) => {
   const r = await fetch(url);
@@ -114,16 +114,7 @@ export async function shoot(page: ReactElement, [light, dark]: string[], cover: 
   x.fillRect(0, 0, 60, h);
   x.restore();
 
-  x.fillStyle = cover ? '#102b40' : '#faf3e5';
-  x.save();
-  x.translate(118, 1239);
-  x.scale(0.235, 0.235);
-  x.fill(new Path2D(LOGO.word));
-  x.fillStyle = cover ? '#cb2919' : '#ff8a78';
-  x.beginPath();
-  x.arc(...LOGO.dot, 0, 2 * Math.PI);
-  x.fill();
-  x.restore();
+  drawLogo(x, 122, 1272, 270, cover ? '#102b40' : '#faf3e5', cover ? '#cb2919' : '#ff8a78');
   x.fillStyle = cover ? '#102b40' : '#faf3e5';
   x.textAlign = 'right';
   x.font = "italic 600 34px 'Source Serif 4 Variable', Georgia, serif";

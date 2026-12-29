@@ -11,7 +11,7 @@ The owner's mockups and stamp sheet (24 Dec 2026) are the reference. Match them;
 - **Been there** is a second, separate board: a world map printed as one big stamp, plus one small stamp per visited country in its continent's ink. Its shapes come from map data, never drawn by hand.
 - **One red button per screen.** Second choices are outlined; third choices are teal text links.
 - **Colours** are tokens in `src/index.css`. Navy text on ivory, red for action, amber for "now", teal for links.
-- **Logo:** the owner’s wordmark, drawn as outlines by `art/build_logo.py` (it also makes the favicon and app icons). In the app use `Wordmark` from `components/ui.tsx`; never type the logo in a font.
+- **Logo:** “way” in navy, “known” and the dot in red; ivory and pale red on dark; all gold on the passport cover. Outlines come from `art/build_logo.py` (it also makes the favicon and app icons), the link picture from `art/build_share.py`. In the app use `Wordmark` from `components/ui.tsx`, on a canvas `drawLogo` from `lib/drawlogo.ts`; never type the logo in a font.
 - **Type:** Figtree for everything, Source Serif 4 for titles. No all-caps labels.
 - **Motion** only answers the player: a part gains colour, a small stamp pops, a wrong answer nudges the box. All of it respects reduced motion.
 - **Words:** short and warm. "Correct! Destination unlocked." "Not on our list. One more try."

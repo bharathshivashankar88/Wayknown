@@ -1,4 +1,5 @@
-import { BRAND, LINK_TEXT } from './brand';
+import { LINK_TEXT } from './brand';
+import { drawLogo } from './drawlogo';
 import { countryArt, flagOf } from './countries';
 import type { GameState } from './api';
 import { art, nameOf, wayScore } from '../games/games';
@@ -72,8 +73,7 @@ export async function drawScore(iso: string, games: GameState[], name: string): 
 
   // the name of the game, the country and its flag
   const line = 124;
-  text(BRAND, 74, line, `700 66px ${serif}`, c('navy'));
-  text('.', 74 + x.measureText(BRAND).width, line, `700 66px ${serif}`, c('red'));
+  drawLogo(x, 74, line, 362, c('navy'), c('red'));
   x.drawImage(flag, 926, line - 53, 80, 60);
   x.strokeStyle = 'rgba(16,43,64,.35)';
   x.lineWidth = 1.5;

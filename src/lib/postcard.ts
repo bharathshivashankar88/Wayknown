@@ -1,4 +1,5 @@
-import { BRAND, LINK_TEXT, TAGLINE } from './brand';
+import { LINK_TEXT, TAGLINE } from './brand';
+import { drawLogo } from './drawlogo';
 import { emblemOf } from '../components/ui';
 import type { DayResult } from './api';
 import { CLOTH, type CountryArt } from './countries';
@@ -145,10 +146,7 @@ export async function drawPostcard(art: CountryArt, day: { explored: number[]; c
   do x.font = `700 ${(size -= 4)}px ${serif}`;
   while (x.measureText(art.name).width > 600);
   text(art.name, 86, 250, `700 ${size}px ${serif}`, c('navy'));
-  x.font = `700 56px ${serif}`;
-  const lw = x.measureText(BRAND).width;
-  text(BRAND, 972 - lw, 134, `700 56px ${serif}`, c('navy'));
-  text('.', 972, 134, `700 56px ${serif}`, c('red'));
+  drawLogo(x, 678, 134, 310, c('navy'), c('red'));
 
   // the map, a print on white paper
   const mw = 560;
@@ -269,7 +267,7 @@ export async function drawStamp(art: CountryArt, r: DayResult, explored?: number
     x.fillStyle = '#fffdfa';
     x.fillRect(0, 1146, W, H - 1146);
     x.beginPath();
-    x.roundRect(26, 32, 246, 86, 12);
+    x.roundRect(26, 40, 274, 78, 12);
     x.fill();
   }
 
@@ -286,9 +284,7 @@ export async function drawStamp(art: CountryArt, r: DayResult, explored?: number
   x.restore();
 
   x.textAlign = 'left';
-  text(BRAND, 50, 92, `700 54px ${serif}`, c('navy'));
-  const lw = x.measureText(BRAND).width;
-  text('.', 50 + lw, 92, `700 54px ${serif}`, c('red'));
+  drawLogo(x, 50, 90, 226, c('navy'), c('red'));
 
   // the postmark, stamped over the corner
   x.save();

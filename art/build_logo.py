@@ -1,4 +1,4 @@
-"""The logo: "wayknown" in the heaviest Source Serif 4, set tight, with the red dot. Writes src/lib/logo.ts, the favicon and the app icons.
+"""The logo: "wayknown" in the heaviest Source Serif 4, set tight, "way" navy, "known" and the dot red. Writes src/lib/logo.ts, the favicon and the app icons.
 Until 29 December 2026 the game was called roamly; its logo was traced from the owner's picture and this one keeps its weight, contrast and dot.
 Needs fonttools, brotli, uharfbuzz and playwright with chromium, and npm install. Run: python3 art/build_logo.py"""
 import tempfile
@@ -26,30 +26,32 @@ glyphs = font.getGlyphSet()
 
 
 def outline(text):
-    """The outlines of a word on a baseline at y 0, and its box: left, top, right, bottom"""
+    """The outlines of a word, letter by letter, on a baseline at y 0, and its box: left, top, right, bottom"""
     buf = hb.Buffer()
     buf.add_str(text)
     buf.guess_segment_properties()
     hb.shape(shaper, buf)
-    svg, box, x = SVGPathPen(glyphs, ntos=lambda v: f'{v:.0f}'), BoundsPen(glyphs), 0
+    letters, box, x = [], BoundsPen(glyphs), 0
     for info, pos in zip(buf.glyph_infos, buf.glyph_positions):
+        svg = SVGPathPen(glyphs, ntos=lambda v: f'{v:.0f}')
         for pen in (svg, box):
             glyphs[font.getGlyphName(info.codepoint)].draw(TransformPen(pen, (1, 0, 0, -1, x, 0)))
+        letters.append(svg.getCommands())
         x += pos.x_advance + TRACK
-    return svg.getCommands(), box.bounds
+    return letters, box.bounds
 
 
-word, (l, t, r, b) = outline('wayknown')
+letters, (l, t, r, b) = outline('wayknown')
 dot = (r + DOT + 4, 12 - DOT, DOT)  # it stands a hair below the line, as round things must
 box = f'{l:.0f} {t:.0f} {dot[0] + DOT - l:.0f} {b - t:.0f}'
 (ROOT / 'src/lib/logo.ts').write_text(
-    '/** The logo as outlines, written by art/build_logo.py. Draw it in LOGO.box; the dot is always red. */\n'
-    f"export const LOGO = {{ box: '{box}', word: '{word}', dot: [{dot[0]:.0f}, {dot[1]:.0f}, {DOT}] }} as const;\n")
+    '/** The logo as outlines, written by art/build_logo.py. Draw it in LOGO.box: way in navy (or ivory on dark), known and the dot in red. */\n'
+    f"export const LOGO = {{ box: '{box}', way: '{''.join(letters[:3])}', known: '{''.join(letters[3:])}', dot: [{dot[0]:.0f}, {dot[1]:.0f}, {DOT}] }} as const;\n")
 
 
 def tile(size, k, corner):
     """The app icon: w and its dot, k = share of the tile's width"""
-    path, (l, t, r, b) = outline('w')
+    (path,), (l, t, r, b) = outline('w')
     cx = r + DOT * 0.72
     wide = cx + DOT - l
     s = size * k / wide
