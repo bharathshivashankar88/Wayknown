@@ -131,7 +131,7 @@ const Fact = ({ n, name, more }: { n: number; name: string; more?: string }) => 
       {name}
       {more && <span>{more}</span>}
     </dt>
-    <dd>{n}</dd>
+    <dd>{n.toLocaleString('en-IN')}</dd>
   </div>
 );
 

@@ -90,9 +90,12 @@
     font: 600 14px/1.2 var(--font-sans);
     text-align: center;
   }
-  /* a faint map of the world behind wide pages */
-  body {
-    background: var(--world) center 58% / max(1500px, 104vw) auto no-repeat fixed;
+  body:not(:has(.hero)) {
+    /* the same compass and coastlines as on Home, just as faint, down the sides */
+    background:
+      linear-gradient(rgb(255 255 255 / 0.72) 0 0) fixed,
+      var(--chart-left) left top / auto 100vh no-repeat fixed,
+      var(--chart-right) right top / auto 100vh no-repeat fixed;
   }
 }
 
@@ -2333,11 +2336,9 @@ canvas.earth-words {
   max-width: 1100px;
   margin-inline: auto;
 }
-.atlas h1 {
-  font: 700 clamp(32px, 9vw, 52px) / 1.05 var(--font-serif);
-}
 .atlas input {
   width: min(100%, 460px);
+  margin-inline: auto;
   min-height: 52px;
   padding: 0 16px;
   border: 1.5px solid var(--color-navy);
@@ -2347,55 +2348,53 @@ canvas.earth-words {
 }
 .atlas ul {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
-  gap: 0 18px;
+  grid-template-columns: repeat(auto-fill, minmax(min(136px, 46%), 1fr));
+  gap: 20px 16px;
+  margin-top: 8px;
 }
 .atlas li > a {
   display: grid;
-  grid-template-columns: 50px minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
-  min-height: 72px;
-  height: 100%;
-  border-bottom: 1px solid var(--color-line);
+  align-content: start;
+  gap: 9px;
 }
 .lands-stamp {
   position: relative;
+  transition: rotate 0.35s var(--ease-soft), translate 0.35s var(--ease-soft);
 }
 .lands-stamp > img {
   width: 100%;
-  filter: drop-shadow(0 2px 3px rgb(70 45 10 / 0.3));
+  height: auto;
+  filter: drop-shadow(0 4px 6px rgb(70 45 10 / 0.28));
 }
 .lands-stamp .postmark {
-  width: 46%;
+  top: -7%;
+  right: -6%;
+  bottom: auto;
+  width: 33%;
 }
 .atlas b {
   display: block;
-  font: 700 clamp(14px, 4vw, 18px) / 1.15 var(--font-serif);
+  font: 700 clamp(17px, 4.7vw, 20px) / 1.15 var(--font-serif);
 }
 .atlas .pips {
-  justify-content: flex-start;
   gap: 3px;
   margin: 5px 0 0;
 }
 .atlas .pips i {
-  width: 10px;
-  height: 12px;
+  width: 11px;
+  height: 13px;
+}
+@media (hover: hover) {
+  .atlas a:hover .lands-stamp {
+    rotate: -2.5deg;
+    translate: 0 -4px;
+  }
 }
 @media (min-width: 860px) {
   .atlas ul {
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 0 28px;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 30px 28px;
   }
-}
-.ask-words {
-  min-height: 44px;
-  color: var(--color-red);
-  font-size: 15px;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
 }
 /* How each game works */
 .ask-mark {
@@ -2635,13 +2634,13 @@ canvas.earth-words {
 .tabs a[aria-current] svg,
 .tabs a:active svg,
 .emblems input:checked + img,
-:is(.atlas a, .five-game):active img,
+.five-game:active img,
 .ask-mark:active span,
 .earth li button:active .landmark {
   animation: shake 0.5s ease-in-out;
 }
 @media (hover: hover) {
-  :is(.atlas a, .five-game, .tabs a):hover :is(img, svg) {
+  :is(.five-game, .tabs a):hover :is(img, svg) {
     animation: shake 0.5s ease-in-out;
   }
 }

@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 
 import { Back, ButtonLink, Page, TextLink } from '../components/ui';
 import { getToBeat, type Explore, type GameState, type ToBeat } from '../lib/api';
-import { Ask } from './Help';
 import { toGo } from './Rise';
+import { Top } from './Top';
 import { art, count, FULL, GAMES, homeOf, hrefOf, land, open, ready, wayScore, whole, wide } from './games';
 import './games.css';
 
@@ -34,12 +34,9 @@ export function Country({ iso, all, view }: { iso: string; all: Explore; view?: 
         <Back href="#/">Home</Back>
         <Purse points={all.points} />
       </div>
-      <div className="five-top">
-        <div>
-          <p className="font-serif text-[clamp(18px,5vw,24px)] font-semibold text-red italic">{today ? 'Today’s country' : 'Explore'}</p>
-          <h1 className="font-serif text-[clamp(44px,13vw,72px)] leading-[0.98] font-bold">{country}</h1>
-        </div>
-      </div>
+      <div className="five-page">
+      <div className="five-side">
+      <Top iso={iso} say={today ? 'Today’s country' : 'Explore'} />
       <a href={`#/ranking/${beat && !beat.top ? 'world' : 'today'}/all/${iso}`} className="five-beat">
         <span>
           {!beat ? (
@@ -68,6 +65,7 @@ export function Country({ iso, all, view }: { iso: string; all: Explore; view?: 
           See your Expedition stamp
         </a>
       )}
+      </div>
       <ul className="five-list">
         {GAMES.filter(({ id }) => there.some((g) => g.game === id)).map(({ id, name, about }) => {
           const g = games.find((x) => x.game === id)!;
@@ -80,7 +78,7 @@ export function Country({ iso, all, view }: { iso: string; all: Explore; view?: 
               : g.state === 'waits'
                 ? `Opens when ${country} is today’s country`
                 : !beat
-                  ? about
+                  ? null
                   : top
                     ? `${top.points >= FULL ? 'Match' : 'Beat'} ${top.points} today`
                     : 'Be the first today';
@@ -89,7 +87,8 @@ export function Country({ iso, all, view }: { iso: string; all: Explore; view?: 
               <img src={art(id)} alt="" />
               <span className="min-w-0">
                 <b>{name}</b>
-                <small className={ready(g) && beat ? 'goal' : ''}>{say}</small>
+                {ready(g) && <small>{about}</small>}
+                {say && <small className={ready(g) ? 'goal' : ''}>{say}</small>}
               </span>
               {ready(g) ? <i className="play">{g.state === 'going' ? 'Carry on' : 'Play'}</i> : g.state === 'done' ? <Tick /> : null}
             </>
@@ -105,11 +104,11 @@ export function Country({ iso, all, view }: { iso: string; all: Explore; view?: 
               ) : (
                 <div className={`five-game ${g.state === 'done' ? '' : 'shut'}`}>{inside}</div>
               )}
-              <Ask id={id} iso={iso} words />
             </li>
           );
         })}
       </ul>
+      </div>
       {!next && (
         <div className="five-go">
           {onward ? <ButtonLink href={homeOf(onward.country_iso, all)}>Next stop: {onward.country}</ButtonLink> : <ButtonLink href="#/passport">See your passport</ButtonLink>}

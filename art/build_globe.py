@@ -105,16 +105,3 @@ print(len(rows), 'names; missing', set(world) - {r[0] for r in rows})
 seas = [['', n, lon, la, 60, 0] for n, lon, la in (('Pacific Ocean', -140, 2), ('Pacific Ocean', 168, 22), ('Atlantic Ocean', -40, 30), ('Atlantic Ocean', -15, -22), ('Indian Ocean', 78, -18), ('Arctic Ocean', 150, 83), ('Southern Ocean', 70, -58), ('Southern Ocean', -110, -60))]
 json.dump([r[:5] for r in seas + rows], open(f'{OUT}/names.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 
-# every flag on one sheet, 20 to a row in the order of names.json, for the flags floating over their countries
-from playwright.sync_api import sync_playwright
-FLAGS = os.path.join(OUT, '../../flags')
-with sync_playwright() as p:
-    down = -(-len(rows) // 20)
-    page = p.chromium.launch().new_page(viewport={'width': 960, 'height': down * 32})
-    path = lambda k: f'{FLAGS}/{k}.svg'
-    import base64
-    cells = ''.join(f'<img src="data:image/svg+xml;base64,{base64.b64encode(open(path(r[0]), "rb").read()).decode()}">' if os.path.exists(path(r[0])) else '<i></i>' for r in rows)
-    page.set_content(f'<style>body{{margin:0;display:grid;grid-template-columns:repeat(20,48px);grid-auto-rows:32px}}img,i{{width:48px;height:32px;object-fit:cover;display:block}}</style>{cells}', wait_until='networkidle')
-    page.screenshot(path='/tmp/flags.png', omit_background=True)
-cv2.imwrite(f'{OUT}/flags.webp', cv2.imread('/tmp/flags.png', cv2.IMREAD_UNCHANGED), [cv2.IMWRITE_WEBP_QUALITY, 82])
-print('flags.webp', os.path.getsize(f'{OUT}/flags.webp') // 1024, 'KB')

@@ -8,15 +8,50 @@
     max-width: 760px;
     margin-inline: auto;
   }
+  .games > main:has(.five-page) {
+    max-width: 1120px;
+  }
 }
 .games img {
   display: block;
 }
 .five-top {
+  container-type: inline-size;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
+  font-family: var(--font-serif);
+}
+.five-top p {
+  color: var(--color-red);
+  font-size: clamp(18px, 5vw, 24px);
+  font-weight: 600;
+  font-style: italic;
+}
+.five-top h1 {
+  font-size: clamp(24px, calc((100cqw - var(--stamp) - 18px) / (var(--long) * 0.56)), clamp(44px, 13vw, 72px));
+  font-weight: 700;
+  line-height: 0.98;
+}
+:root {
+  --stamp: clamp(100px, 30vw, 150px);
+}
+/* On a phone one column; on a wide screen the country stays beside its games */
+.five-page,
+.five-side {
+  display: grid;
+  align-content: start;
+  gap: clamp(8px, 1.5dvh, 16px);
+  min-width: 0;
+}
+.five-stamp {
+  flex-shrink: 0;
+  width: var(--stamp);
+  height: auto;
+  margin: -14px 2px -6px 0;
+  rotate: 4deg;
+  filter: drop-shadow(0 5px 7px rgb(70 45 10 / 0.3));
 }
 .five-beat {
   display: flex;
@@ -113,15 +148,6 @@
   position: relative;
   display: flex;
 }
-/* 44px to tap, though the words stand low in the card */
-.five-list .ask-words {
-  position: absolute;
-  bottom: 0;
-  left: 106px;
-  display: flex;
-  align-items: flex-end;
-  padding: 0 14px 8px 0;
-}
 .five-game {
   flex: 1;
   min-width: 0;
@@ -130,7 +156,7 @@
   align-items: center;
   gap: 14px;
   min-height: 72px;
-  padding-right: 14px;
+  padding: 0 14px 0 8px;
   border: 1px solid var(--color-line);
   border-radius: 14px;
   background: #ffffff;
@@ -147,7 +173,7 @@
   mix-blend-mode: multiply;
 }
 .five-game > span {
-  padding: 9px 0 33px;
+  padding: 9px 0;
 }
 .five-game b {
   display: block;
@@ -665,13 +691,13 @@
   .five-game {
     grid-template-columns: 72px minmax(0, 1fr) auto;
     gap: 10px;
-    padding-right: 10px;
+    padding: 0 10px 0 7px;
   }
   .five-game > img {
     width: 72px;
   }
   .five-game > span {
-    padding: 6px 0 29px;
+    padding: 8px 0;
   }
   .five-game b {
     font-size: 18.5px;
@@ -685,7 +711,22 @@
   .five-list {
     gap: 7px;
   }
-  .five-list .ask-words {
-    left: 82px;
+}
+@media (min-width: 860px) {
+  .five-go {
+    position: static;
+    width: 460px;
+    margin-inline: auto;
+  }
+  .five-page {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 56px;
+    padding-top: 12px;
+  }
+  .five-side .panorama {
+    aspect-ratio: 2.5;
+  }
+  :root {
+    --stamp: 190px;
   }
 }

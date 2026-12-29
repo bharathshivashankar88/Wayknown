@@ -48,7 +48,7 @@ export function Globe({ today, done, onPick }: { today: string; done: Set<string
     const still = calm();
     let earth: Earth | null = null;
     let names: Names | null = null;
-    const spots = pins.map((p) => ({ iso: p.iso, x: 0, y: 0, z: 0, wide: PAINTED[p.iso]?.[2] ?? 0 }));
+    const spots = pins.map((p) => ({ iso: p.iso, x: 0, y: 0, z: 0, wide: PAINTED[p.iso]?.[2] ?? 0, tall: 0 }));
     const landmarks = spots.filter((p) => p.iso in PAINTED); // only these take room from the names
     let gone = false;
     let [lon, lat] = [((PINS[first.current] ?? [62])[0] - 14) * rad, TILT]; // today's country starts in front
@@ -114,6 +114,10 @@ export function Globe({ today, done, onPick }: { today: string; done: Set<string
           z = Math.min(1, (1 - Math.hypot(x, y)) * 2);
         }
         Object.assign(spots[i], { x, y, z });
+        if (spots[i].wide && !spots[i].tall) {
+          const pic = p.el.querySelector<HTMLImageElement>('.landmark');
+          if (pic?.naturalWidth) spots[i].tall = (spots[i].wide * pic.naturalHeight) / pic.naturalWidth;
+        }
         const show = Math.max(0, Math.min(1, (z - 0.02) / 0.2));
         const s = p.el.style;
         s.transform = `translate3d(${x * R}px, ${-y * R}px, 0) scale(${0.7 + 0.3 * Math.max(0, z)})`;
@@ -241,7 +245,7 @@ export function Globe({ today, done, onPick }: { today: string; done: Set<string
       })
       .catch(() => !gone && setFlat(true));
     import('../lib/names')
-      .then(({ createNames }) => createNames(words.current!, Object.keys(PAINTED)))
+      .then(({ createNames }) => createNames(words.current!, [first.current, ...OPEN]))
       .then((made) => {
         if (gone) return;
         names = made;

@@ -140,7 +140,7 @@ export function Guide({ id, iso }: { id: GameId; iso: string }) {
 }
 
 /** A small question mark that explains the game beside it */
-export function Ask({ id, iso, words }: { id: GameId; iso: string; /** written out, instead of the mark */ words?: boolean }) {
+export function Ask({ id, iso }: { id: GameId; iso: string }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -148,8 +148,8 @@ export function Ask({ id, iso, words }: { id: GameId; iso: string; /** written o
   }, [open]);
   return (
     <>
-      <button type="button" className={words ? 'ask-words' : 'ask-mark'} aria-label={`How to play ${nameOf(id)}`} onClick={() => setOpen(true)}>
-        {words ? 'How to play' : <span>?</span>}
+      <button type="button" className="ask-mark" aria-label={`How to play ${nameOf(id)}`} onClick={() => setOpen(true)}>
+        <span>?</span>
       </button>
       {open && (
         <dialog ref={box} aria-label={`How to play ${nameOf(id)}`} onClose={() => setOpen(false)} onClick={(e) => e.target === box.current && box.current.close()} className="guide-box">

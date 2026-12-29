@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode, type Ref } from 'react';
 
-import { Back, Button, Page, Rule } from '../components/ui';
+import { Back, Button, Heading, Page } from '../components/ui';
 import { deleteAccount, getAccount, overLimit, refused, setHome, setInstagram, setPhoto, setTravels, type Account } from '../lib/api';
 import { trouble } from '../lib/returning';
 
@@ -80,9 +80,7 @@ export function Settings() {
     <Page tab="Profile">
       <div className="mx-auto w-full max-w-[560px]">
         <Back href="#/profile">Your profile</Back>
-        <Rule as="h1" className="mb-4 font-serif text-[27px]">
-          Settings
-        </Rule>
+        <Heading className="mb-4">Settings</Heading>
 
         <p role="status" className="mt-3 text-center text-[16px] font-semibold text-red-deep empty:hidden">
           {note}

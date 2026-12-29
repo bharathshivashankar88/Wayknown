@@ -53,6 +53,10 @@ void main() {
   vec3 N = normalize(n);
   vec3 col = texture(uEarth, vUv).rgb;
   vec3 m = marks(vUv);
+  // a country that can't be played yet is plain paper, its mountains only just showing
+  float shut = smoothstep(0.35, 0.65, m.b) * (1.0 - smoothstep(0.35, 0.65, m.r / max(m.b, 0.01)));
+  float bare = dot(col, vec3(0.3, 0.55, 0.15));
+  col = mix(col, mix(vec3(0.83, 0.82, 0.78), vec3(bare), 0.22), shut);
   float lum = dot(col, vec3(0.3, 0.55, 0.15));
   vec3 L = normalize(vec3(-0.48, 0.52, 0.72));
   float day = smoothstep(-0.25, 0.85, dot(N, L));
@@ -63,10 +67,13 @@ void main() {
   float ink = ruled(row, smoothstep(0.2, 1.05, dark) * 0.5);
   ink = max(ink, ruled(vUv.x * uLines * 1.4 + vUv.y * uLines * 0.7, smoothstep(0.66, 1.0, dark) * 0.5) * smoothstep(0.66, 0.85, dark));
   vec3 paper = mix(col, col / max(lum, 0.2) * max(lum, 0.6), 0.35);
-  vec3 earth = mix(paper, vec3(0.09, 0.2, 0.28), ink * 0.5);
+  vec3 earth = mix(paper, vec3(0.09, 0.2, 0.28), ink * mix(0.5, 0.2, shut));
   float glint = ruled(vUv.y * uLines, 0.1 + 0.26 * smoothstep(0.2, 0.46, lum));
   vec3 water = mix(col, vec3(0.62, 0.82, 0.8), glint * (0.06 + 0.13 * day));
   col = mix(water, earth, smoothstep(0.35, 0.65, m.b));
+  // and an open one next to it has a clean edge
+  float edge = m.b * smoothstep(0.1, 0.5, m.r) * smoothstep(0.9, 0.5, m.r);
+  col = mix(col, vec3(0.1, 0.2, 0.28), edge * 0.75 * step(0.95, m.b));
   col = mix(col, min(col * 1.1 + 0.12, vec3(1.0)), m.g);
   col *= mix(vec3(0.8, 0.83, 0.86), vec3(1.07, 1.04, 1.0), day);
   float air = pow(1.0 - N.z, 3.0);
