@@ -21,7 +21,7 @@ server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Qui
 threading.Thread(target=server.serve_forever, daemon=True).start()
 
 logo = (ROOT / 'src/lib/logo.ts').read_text()
-box, word = (re.search(rf"{k}: '(.*?)'", logo)[1] for k in ('box', 'word'))
+box, way, known = (re.search(rf"{k}: '(.*?)'", logo)[1] for k in ('box', 'way', 'known'))
 cx, cy, r = re.search(r'dot: \[(.*?)\]', logo)[1].split(', ')
 data = lambda path: base64.b64encode(path.read_bytes()).decode()
 fonts = ROOT / 'node_modules/@fontsource-variable'
@@ -43,6 +43,7 @@ with sync_playwright() as p:
     page.set_content(f'''<style>
       @font-face {{ font-family: S; font-weight: 200 900; src: url(data:font/woff2;base64,{data(fonts / 'source-serif-4/files/source-serif-4-latin-opsz-normal.woff2')}) }}
       @font-face {{ font-family: F; font-weight: 300 900; src: url(data:font/woff2;base64,{data(fonts / 'figtree/files/figtree-latin-wght-normal.woff2')}) }}
+      @font-face {{ font-family: F; font-style: italic; font-weight: 300 900; src: url(data:font/woff2;base64,{data(fonts / 'figtree/files/figtree-latin-wght-italic.woff2')}) }}
       body {{ margin: 0; width: 1200px; height: 630px; position: relative; overflow: hidden; background: #fff; color: #102b40 }}
       svg, h1, p, img {{ position: absolute; left: 42px; margin: 0 }}
       .chart {{ top: 0; height: 630px; filter: brightness(0); opacity: .07 }}
@@ -51,8 +52,8 @@ with sync_playwright() as p:
       <img class="chart" style="left:0" src="data:image/webp;base64,{data(home / 'chart-left.webp')}">
       <img class="chart" style="left:auto;right:0" src="data:image/webp;base64,{data(home / 'chart-right.webp')}">
       <img style="width:1000px;left:{900 - at[0]}px;top:{318 - at[1]}px;mix-blend-mode:multiply" src="data:image/png;base64,{globe}">
-      <svg style="top:36px" viewBox="{box}" width="290"><path fill="#102b40" d="{word}"/><circle cx="{cx}" cy="{cy}" r="{r}" fill="#cb2919"/></svg>
-      <h1>How well do<br>you know<br>the world?</h1><p>Know your way around the world.<br>A new country every day.</p>''')
+      <svg style="top:36px" viewBox="{box}" width="290"><path fill="#cb2919" d="{way}"/><path fill="#102b40" d="{known}"/><circle cx="{cx}" cy="{cy}" r="{r}" fill="#cb2919"/></svg>
+      <h1>How well do<br>you know<br>the world?</h1><p><i>Know your way around the world.</i><br>A new country every day.</p>''')
     page.evaluate('document.fonts.ready')
     page.wait_for_timeout(500)
     page.screenshot(path=ROOT / 'public/share.jpg', type='jpeg', quality=90)
