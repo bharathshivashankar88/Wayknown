@@ -157,7 +157,9 @@ function Screens() {
       <Page tab="Home" className="front">
         <section className="hero">
           <div className="hero-words">
-            <h1>Know your way around the world</h1>
+            <h1>
+            Know your <span className="text-red">way</span> around the world
+          </h1>
           </div>
           <div role="status" aria-label="Finding today’s country" className="globe-waits" />
         </section>

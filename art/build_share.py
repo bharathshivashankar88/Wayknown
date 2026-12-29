@@ -53,7 +53,7 @@ with sync_playwright() as p:
       <img class="chart" style="left:auto;right:0" src="data:image/webp;base64,{data(home / 'chart-right.webp')}">
       <img style="width:1000px;left:{900 - at[0]}px;top:{318 - at[1]}px;mix-blend-mode:multiply" src="data:image/png;base64,{globe}">
       <svg style="top:36px" viewBox="{box}" width="290"><path fill="#cb2919" d="{way}"/><path fill="#102b40" d="{known}"/><circle cx="{cx}" cy="{cy}" r="{r}" fill="#cb2919"/></svg>
-      <h1>How well do<br>you know<br>the world?</h1><p><i>Know your way around the world.</i><br>A new country every day.</p>''')
+      <h1>How well do<br>you know<br>the world?</h1><p><i>Know your <span style="color:#cb2919">way</span> around the world.</i><br>A new country every day.</p>''')
     page.evaluate('document.fonts.ready')
     page.wait_for_timeout(500)
     page.screenshot(path=ROOT / 'public/share.jpg', type='jpeg', quality=90)

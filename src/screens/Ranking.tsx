@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { Face, Marks } from '../components/Traveller';
-import { ButtonLink, Heading, Page, Switch } from '../components/ui';
+import { ButtonLink, Heading, Page, Switch, TextLink } from '../components/ui';
 import { getRankings, type GameId, type RankBoard, type RankRow, type Rankings } from '../lib/api';
 import { countryArt, playable } from '../lib/countries';
 import { count, GAMES, nameOf } from '../games/games';
@@ -12,7 +12,7 @@ const nth = (n: number) => `${n}${n % 100 > 10 && n % 100 < 14 ? 'th' : (['th', 
 const LANDS = [...playable].sort((a, b) => a.art.name.localeCompare(b.art.name));
 const WHEN = { today: 'today', week: 'since Monday', world: 'so far', friends: 'since Monday' };
 
-/** Ten names, their places and points, for all games together or for one, everywhere or in one country. The player's own row is always there. */
+/** Ten names, their places and points, for all games together or for one. Everywhere, points add up; in one country it shows who scored highest in its games, all time first. The player's own row is always there. */
 export function Ranking({ board, game, at, today, finished }: { board: RankBoard; game: GameId | 'all'; /** one country, or everywhere */ at: string | null; /** today’s country */ today: string; finished: boolean }) {
   const [data, setData] = useState<Rankings | null>(null);
   const [failed, setFailed] = useState(false);
@@ -31,7 +31,7 @@ export function Ranking({ board, game, at, today, finished }: { board: RankBoard
   const iso = at ?? today;
   const country = countryArt(iso)!.name;
   const name = game === 'all' ? '' : nameOf(game);
-  const about = at ? `${game === 'all' ? 'Way Score' : `Best ${name.replace('?', '')} score`} in ${country} ${WHEN[board]}, out of 100` : `Every ${game === 'all' ? '' : `${name.replace('?', '')} `}point ${WHEN[board]}`;
+  const about = at ? `Highest ${game === 'all' ? 'Way Scores' : `${name.replace('?', '')} scores`} in ${country} ${WHEN[board]}` : `Every ${game === 'all' ? '' : `${name.replace('?', '')} `}point ${WHEN[board]}`;
   const me = data?.me;
   const top = data?.top.slice(0, 10) ?? [];
   const outside = me && !top.some((r) => r.me) ? { ...me, me: true } : null;
@@ -41,16 +41,8 @@ export function Ranking({ board, game, at, today, finished }: { board: RankBoard
   return (
     <Page tab="Ranking">
       <Heading>Ranking</Heading>
-      <Switch
-        options={[
-          { href: to('today'), name: 'Today', on: board === 'today' },
-          { href: to('week'), name: 'Week', on: board === 'week' },
-          { href: to('world'), name: 'All time', on: board === 'world' },
-          { href: to('friends'), name: 'Friends', on: board === 'friends' },
-        ]}
-      />
       <div className="rank-pick">
-        <select aria-label="Which country?" value={at ?? ''} onChange={(e) => (location.hash = to(board, game, e.target.value || null).slice(1))}>
+        <select aria-label="Which country?" value={at ?? ''} onChange={(e) => (location.hash = to(e.target.value && board !== 'friends' ? 'world' : board, game, e.target.value || null).slice(1))}>
           <option value="">All countries</option>
           {LANDS.map((c) => (
             <option key={c.iso} value={c.iso}>
@@ -67,6 +59,14 @@ export function Ranking({ board, game, at, today, finished }: { board: RankBoard
           ))}
         </select>
       </div>
+      <Switch
+        options={[
+          { href: to('today'), name: 'Today', on: board === 'today' },
+          { href: to('week'), name: 'Week', on: board === 'week' },
+          { href: to('world'), name: 'All time', on: board === 'world' },
+          { href: to('friends'), name: 'Friends', on: board === 'friends' },
+        ]}
+      />
       {failed ? (
         <p className="mt-4 text-center text-[17px]">The ranking didn’t load. Check your connection and reload.</p>
       ) : !data ? (
@@ -77,9 +77,10 @@ export function Ranking({ board, game, at, today, finished }: { board: RankBoard
         <div className="board">
           <div className="board-top">
             <p className="font-serif text-[clamp(20px,5.7vw,26px)] leading-tight font-bold">
-              {me && !alone ? `You’re ${nth(me.rank)} of ${count(data.players)}${at ? ` in ${country}` : ''}` : alone ? 'Only you, so far' : data.players ? `${count(data.players)} ${data.players === 1 ? 'traveller' : 'travellers'} so far` : at ? `Nobody has played in ${country}${board === 'world' ? '' : board === 'today' ? ' today' : ' this week'} yet` : 'Nobody has set off yet'}
+              {me && !alone ? `You’re ${nth(me.rank)} of ${count(data.players)}${at ? ` in ${country}` : ''}` : alone ? 'Only you, so far' : at && top.length > 0 ? `${top[0].name} leads ${country}` : data.players ? `${count(data.players)} ${data.players === 1 ? 'traveller' : 'travellers'} so far` : at ? `Nobody has played in ${country}${board === 'world' ? '' : board === 'today' ? ' today' : ' this week'} yet` : 'Nobody has set off yet'}
             </p>
-            {me && data.players > 1 && <p className="text-[16px] text-navy-soft">{above ? `${count(Math.round((above.points - me.points) * 10) / 10)} behind ${above.name}` : 'You’re leading the way'}</p>}
+            {me && data.players > 1 && <p className="text-[16px] text-navy-soft">{above ? `${count(Math.round((above.points - me.points) * 10) / 10)}${at ? '%' : ''} behind ${above.name}` : 'You’re leading the way'}</p>}
+            {at && top.length > 0 && <p className="text-[16px] text-navy-soft">{about}</p>}
           </div>
           {(top.length > 0 || outside) && (
             <table className="ranks">
@@ -93,14 +94,14 @@ export function Ranking({ board, game, at, today, finished }: { board: RankBoard
               </thead>
               <tbody>
                 {top.map((r, i) => (
-                  <Row key={`${r.code}-${i}`} row={r} />
+                  <Row key={`${r.code}-${i}`} row={r} share={!!at} />
                 ))}
                 {outside && (
                   <>
                     <tr aria-hidden="true" className="gap">
                       <td colSpan={3}>…</td>
                     </tr>
-                    <Row row={outside} />
+                    <Row row={outside} share={!!at} />
                   </>
                 )}
               </tbody>
@@ -111,13 +112,18 @@ export function Ranking({ board, game, at, today, finished }: { board: RankBoard
               {alone && finished ? <ButtonLink href="#/share">Dare a friend</ButtonLink> : <ButtonLink href={at ? (at === today ? '#/today' : `#/c/${at}`) : game === 'all' ? '#/today' : game === 'rare' ? '#/play' : `#/c/${iso}/${game}`}>Play in {country}</ButtonLink>}
             </div>
           )}
+          {at && !data.players && (board === 'today' || board === 'week') && (
+            <p className="text-center">
+              <TextLink href={to('world')}>See the highest scores ever in {country}</TextLink>
+            </p>
+          )}
         </div>
       )}
     </Page>
   );
 }
 
-function Row({ row }: { row: RankRow }) {
+function Row({ row, share }: { row: RankRow; /** out of 100 */ share: boolean }) {
   return (
     <tr className={row.me ? 'me' : ''}>
       <td className="place">{row.rank <= 3 ? <img src={`${LAUREL}${row.rank}.webp`} alt={`${row.rank}`} /> : row.rank}</td>
@@ -139,7 +145,10 @@ function Row({ row }: { row: RankRow }) {
         </span>
       </th>
       <td className="points">
-        <b>{count(row.points)}</b>
+        <b>
+          {count(row.points)}
+          {share && '%'}
+        </b>
       </td>
     </tr>
   );

@@ -40,7 +40,7 @@ export function Country({ iso, all, view }: { iso: string; all: Explore; view?: 
           <h1 className="font-serif text-[clamp(44px,13vw,72px)] leading-[0.98] font-bold">{country}</h1>
         </div>
       </div>
-      <a href={`#/ranking/today/all/${iso}`} className="five-beat">
+      <a href={`#/ranking/${beat && !beat.top ? 'world' : 'today'}/all/${iso}`} className="five-beat">
         <span>
           {!beat ? (
             'Today’s ranking'
