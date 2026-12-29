@@ -12,7 +12,7 @@ The bar for this project is high: it should feel like a premium, playful, hand-m
 - Supabase (Postgres + auth + RPCs). The client is lazy-loaded so first paint stays fast.
 - Fonts: Figtree (text), Source Serif 4 (logo, titles), self-hosted via `@fontsource-variable`
 - No animation library: CSS keyframes and SVG. The one exception is OGL (WebGL, about 16 kB gzip, loaded after the first paint) for the globe on Home, with a flat CSS globe where WebGL is missing.
-- Hosted on GitHub Pages: https://bharathshivashankar88.github.io/Wayknown/ until wayknown.com is switched on (every push to `main` deploys)
+- Hosted on GitHub Pages: https://wayknown.com/ (every push to `main` deploys)
 
 ## Commands
 

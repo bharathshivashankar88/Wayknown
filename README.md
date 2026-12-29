@@ -2,7 +2,7 @@
 
 A daily travel game: one country, five questions, a stamp that comes to life.
 
-Play: https://bharathshivashankar88.github.io/Wayknown/
+Play: https://wayknown.com/
 
 ```bash
 npm install
