@@ -1,7 +1,7 @@
 import { BRAND, LINK_TEXT } from './brand';
 import { countryArt, flagOf } from './countries';
 import type { GameState } from './api';
-import { art, nameOf, roam } from '../games/games';
+import { art, nameOf, wayScore } from '../games/games';
 import { blank, fonts, H, load, sans, serif, W } from './postcard';
 
 /** Where the sight stands in each country's painting, from the top (0) to the bottom (1) */
@@ -33,7 +33,7 @@ function perforated(w: number, h: number, hole: number, paint: (x: CanvasRenderi
   return sheet;
 }
 
-/** A country's Roam Score to send to friends: its painting as a big stamp, the score, and how each game went. Portrait, so it fills a phone in a chat or a feed. */
+/** A country's Way Score to send to friends: its painting as a big stamp, the score, and how each game went. Portrait, so it fills a phone in a chat or a feed. */
 export async function drawScore(iso: string, games: GameState[], name: string): Promise<Blob> {
   const country = countryArt(iso)!;
   const [painting, flag, map, ...pics] = await Promise.all([load(country.colour), load(flagOf(iso)), MAPS[`../games/maps/${iso}.json`]?.().then((m) => m.default), ...games.map((g) => load(art(g.game))), fonts()]);
@@ -80,7 +80,7 @@ export async function drawScore(iso: string, games: GameState[], name: string): 
   x.strokeRect(926, line - 53, 80, 60);
   x.textAlign = 'right';
   const title = country.name.toUpperCase();
-  text(title, 906, line, fit(title, 540, 62, (px) => `700 ${px}px ${serif}`), c('navy'));
+  text(title, 906, line, fit(title, 424, 62, (px) => `700 ${px}px ${serif}`), c('navy'));
   x.textAlign = 'left';
 
   // the painting, as a stamp
@@ -100,7 +100,7 @@ export async function drawScore(iso: string, games: GameState[], name: string): 
   shadow(0);
 
   // the country's outline in pale gold, and the score over it
-  const score = roam(games);
+  const score = wayScore(games);
   if (map) {
     const k = Math.min(500 / map.w, 232 / map.h);
     x.save();
@@ -128,7 +128,7 @@ export async function drawScore(iso: string, games: GameState[], name: string): 
   x.textAlign = 'center';
   const mid = 806;
   if (name) text(`${name}’s`, mid, 846, fit(`${name}’s`, 390, 44, (px) => `600 ${px}px ${serif}`), c('navy'));
-  text('Roam Score', mid, name ? 906 : 884, `italic 700 68px ${serif}`, c('navy'));
+  text('Way Score', mid, name ? 906 : 884, `italic 700 68px ${serif}`, c('navy'));
   x.strokeStyle = GOLD;
   x.fillStyle = GOLD;
   x.lineWidth = 2.5;

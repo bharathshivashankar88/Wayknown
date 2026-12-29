@@ -850,7 +850,7 @@ canvas.earth-words {
 /* Where you are in the game: a plane that hops from stop to stop */
 .route {
   position: relative;
-  width: clamp(92px, 34vw, 250px);
+  width: clamp(88px, 29vw, 250px);
   height: 34px;
   margin-inline: 12px 6px;
 }

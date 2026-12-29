@@ -1,6 +1,6 @@
 import type { AnchorHTMLAttributes, ComponentProps, ReactNode, SVGProps } from 'react';
 
-import { BRAND, DEMO, LINK } from '../lib/brand';
+import { DEMO, LINK } from '../lib/brand';
 import { ANIMALS, useCrest } from '../lib/identity';
 import { LOGO } from '../lib/logo';
 
@@ -27,8 +27,8 @@ export const Wordmark = ({ dot = 'var(--color-red)', ...p }: SVGProps<SVGSVGElem
   </svg>
 );
 export const Logo = () => (
-  <a href="#/" aria-label={`${BRAND}, home`} className="flex min-h-11 items-center text-navy">
-    <Wordmark className="w-[124px]" />
+  <a href="#/" aria-label="Wayknown, home" className="flex min-h-11 items-center text-navy">
+    <Wordmark className="w-[138px] min-[860px]:w-[172px]" />
   </a>
 );
 

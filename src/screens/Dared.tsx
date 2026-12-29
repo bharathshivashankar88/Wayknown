@@ -60,7 +60,7 @@ export function Dared({ dare, daily, pack, onMet }: { dare: Dare; daily: Daily; 
         )}
       </div>
       <a href="#/" className="dared-what">
-        {travelled ? 'Home' : 'What is roamly?'}
+        {travelled ? 'Home' : 'What is Wayknown?'}
       </a>
     </Page>
   );

@@ -1,5 +1,5 @@
 /**
- * The demo, at ?demo: the whole app filled with made-up players, for showing roamly to people.
+ * The demo, at ?demo: the whole app filled with made-up players, for showing Wayknown to people.
  * It never talks to the server, nothing here reaches the real ranking, and every page says "Sample data".
  */
 import type { Account, Daily, Dare, Pack, DayResult, Person, PassportCountry, Question, Bond, Circle, RankBoard, RankRow, Rankings, Reply, Run, Stats, Trail, Traveller, GameId, ToBeat } from './api';

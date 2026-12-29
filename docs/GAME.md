@@ -24,7 +24,7 @@ Matching ignores accents, case and punctuation, accepts aliases, and forgives sm
 
 ## Rankings
 
-Rankings count saved points (`private.points_book`, one line for every finished game), for all five games together or one: `today`, `week` (since Monday, also for friends) and `world` (all time). In one country a ranking is out of 100: the best go at a game, or the Roam Score for all of them. Ties share a rank. Visited countries earn no points, because nobody can check them.
+Rankings count saved points (`private.points_book`, one line for every finished game), for all five games together or one: `today`, `week` (since Monday, also for friends) and `world` (all time). In one country a ranking is out of 100: the best go at a game, or the Way Score for all of them. Ties share a rank. Visited countries earn no points, because nobody can check them.
 
 **The stamps** are built by `python3 art/build_stamps.py jp` from the paintings in `art/jp/`: every level has its own ink, pattern, printed value and name plate (Legendary is black and gold), plus `stamp-0` for a day without one. The finish screen and the shared picture put the stamp on the country's flag (`flag.svg` under `cloth.webp`); the share page is wrapped in the ink and pattern of the level.
 
@@ -93,6 +93,6 @@ Every country page (`#/c/IN`, or `#/today` for today's) opens the same five game
 - **Balance** (audit of 28 December 2026): pure luck scores about 34 of 100 in Where in the World?, 22 in Local Table, 30 in Time Traveller and 8 to 24 in Pinpoint. Check this again whenever a rule changes. Every set must have an order of its own: the answers may never stand in the same places from country to country.
 - **The sample version** has its own small Japan set in `lib/demo-games.ts`, never used in the real game.
 
-## The Roam Score
+## The Way Score
 
-A country's Roam Score is the player's best go at each of its open games, averaged, out of 100 with at most one decimal; a game not played yet counts as nothing, so every game can only lift it. It stands on the country page with a Share button (`#/c/IN/score`), which draws the picture for WhatsApp and Instagram (`src/lib/scorecard.ts`, 1080 by 1350): the painting as a big stamp, the score over the country's outline, and one small stamp for each game. `FOCUS` there says where each painting is cut. The server's own sum is in `ranking_in` (migration `out_of_100`), which also turned every earlier point into two fifths of itself; nothing was rounded.
+A country's Way Score is the player's best go at each of its open games, averaged, out of 100 with at most one decimal; a game not played yet counts as nothing, so every game can only lift it. It stands on the country page with a Share button (`#/c/IN/score`), which draws the picture for WhatsApp and Instagram (`src/lib/scorecard.ts`, 1080 by 1350): the painting as a big stamp, the score over the country's outline, and one small stamp for each game. `FOCUS` there says where each painting is cut. The server's own sum is in `ranking_in` (migration `out_of_100`), which also turned every earlier point into two fifths of itself; nothing was rounded.

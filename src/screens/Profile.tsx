@@ -27,7 +27,7 @@ function useAccount() {
   return { me, note };
 }
 
-/** Who the player is in the world of roamly: the animal, the journey, the titles, the friends. */
+/** Who the player is in the world of Wayknown: the animal, the journey, the titles, the friends. */
 export function Profile({ passport, saved }: { passport: PassportCountry[]; /** every point ever earned */ saved: number | null }) {
   const { me, note } = useAccount();
   const [said, setSaid] = useState('');

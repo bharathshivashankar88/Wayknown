@@ -4,7 +4,7 @@ import type { Daily, Explore } from './api';
 /** What this device showed last, so that Home and a country are there at once while the server is asked how things stand now.
  *  Only for the same day, and never a running game: its question and clock must be fresh. */
 type Kept = { day: string; daily: Daily; all: Explore };
-const KEY = 'roamly:last-seen';
+const KEY = 'wayknown:last-seen';
 const day = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 
 export function recall(): Kept | null {

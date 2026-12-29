@@ -4,7 +4,7 @@ import { Back, ButtonLink, Page, TextLink } from '../components/ui';
 import { getToBeat, type Explore, type GameState, type ToBeat } from '../lib/api';
 import { Ask } from './Help';
 import { toGo } from './Rise';
-import { art, count, FULL, GAMES, homeOf, hrefOf, land, open, ready, roam, whole, wide } from './games';
+import { art, count, FULL, GAMES, homeOf, hrefOf, land, open, ready, wayScore, whole, wide } from './games';
 import './games.css';
 
 /** A country and its games. Each game, once finished, gives its part of the postcard the colour back for good. */
@@ -48,7 +48,7 @@ export function Country({ iso, all, view }: { iso: string; all: Explore; view?: 
             'No scores yet today. Set the first one.'
           ) : (
             <>
-              <b>{beat.top.points}%</b> {beat.top.me ? 'is today’s best Roam Score, and it’s yours' : `to beat today, by ${beat.top.name}`}
+              <b>{beat.top.points}%</b> {beat.top.me ? 'is today’s best Way Score, and it’s yours' : `to beat today, by ${beat.top.name}`}
             </>
           )}
         </span>
@@ -57,7 +57,7 @@ export function Country({ iso, all, view }: { iso: string; all: Explore; view?: 
       {games.some((g) => g.ever) && (
         <a href={`${homeOf(iso, all)}/score`} className="five-mine">
           <span>
-            Your Roam Score <b>{roam(games)}%</b>
+            Your Way Score <b>{wayScore(games)}%</b>
             <small>{toGo(games)}</small>
           </span>
           <i>Share</i>
@@ -167,7 +167,7 @@ function Complete({ iso, country, games, all }: { iso: string; country: string; 
       </section>
       <div className="reveal-side">
         <p className="reveal-score">
-          <strong>{roam(games)}%</strong> Roam Score
+          <strong>{wayScore(games)}%</strong> Way Score
         </p>
         <p className="text-center text-[17px]">Your best in every game, averaged.</p>
         <ul className="reveal-games" style={{ gridTemplateColumns: `repeat(${games.length}, minmax(0, 1fr))` }}>

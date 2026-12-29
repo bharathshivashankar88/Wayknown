@@ -32,7 +32,7 @@ export function Play(p: Props) {
 
 function Played({ daily, practice, onRun, dare, onMet, all }: Props) {
   const [was, setWas] = useState(() => stood(all, daily.country_iso, 'rare'));
-  if (!was && all) setWas(stood(all, daily.country_iso, 'rare') ?? { roam: 0, ever: false });
+  if (!was && all) setWas(stood(all, daily.country_iso, 'rare') ?? { score: 0, ever: false });
   const [run, setRun] = useState<Run | null>(practice ? null : daily.run);
   const [reply, setReply] = useState<Reply | null>(null);
   const [guess, setGuess] = useState('');
@@ -489,7 +489,7 @@ function After() {
           )}
           {install && (
             <Button outline onClick={install} className="min-h-12! text-[18px]!">
-              Put roamly on your home screen
+              Put Wayknown on your home screen
             </Button>
           )}
         </div>

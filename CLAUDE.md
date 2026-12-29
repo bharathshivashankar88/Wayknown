@@ -1,8 +1,8 @@
-# roamly (working name; the repository is still called Wayknown)
+# Wayknown
 
 A daily travel game. One country a day, five questions. You explore a map: each right answer opens four of its 20 squares and earns a stamp, and the rarer the answer, the rarer the stamp (Common to Legendary). Rankings and a passport keep score. See `docs/DESIGN.md` and `docs/GAME.md`.
 
-The name lives in `src/lib/brand.ts` and `index.html` only. "Roamly" is a registered US trademark of a travel insurance company, so expect it to change before launch.
+The logo says "wayknown." and sentences say "Wayknown"; the tagline is "Know your way around the world." The name lives in `src/lib/brand.ts`, `index.html`, the manifest and the privacy page. Until 29 December 2026 the game was called roamly, a name an insurer uses; don't bring it back.
 
 The bar for this project is high: it should feel like a premium, playful, hand-made product, not a generated app. Read `docs/DESIGN.md` before touching any screen.
 
@@ -12,7 +12,7 @@ The bar for this project is high: it should feel like a premium, playful, hand-m
 - Supabase (Postgres + auth + RPCs). The client is lazy-loaded so first paint stays fast.
 - Fonts: Figtree (text), Source Serif 4 (logo, titles), self-hosted via `@fontsource-variable`
 - No animation library: CSS keyframes and SVG. The one exception is OGL (WebGL, about 16 kB gzip, loaded after the first paint) for the globe on Home, with a flat CSS globe where WebGL is missing.
-- Hosted on GitHub Pages: https://bharathshivashankar88.github.io/Wayknown/ (every push to `main` deploys)
+- Hosted on GitHub Pages: https://bharathshivashankar88.github.io/Wayknown/ until wayknown.com is switched on (every push to `main` deploys)
 
 ## Commands
 

@@ -139,7 +139,7 @@ export const at = (d: Daily, page: 'intro' | 'play' | 'share') => (d.pack ? `#/c
 export const openQuestion = (run: number) => rpc<Run>('open_question', { p_run: run });
 export const answerDaily = (run: number, guess: string) => rpc<Reply>('answer_daily', { p_run: run, p_guess: guess });
 export const getPassport = () => rpc<PassportCountry[]>('passport');
-/** One game, or all five together. Everywhere, points add up; in one country they are out of 100: the best go at a game, or the Roam Score for all of them. */
+/** One game, or all five together. Everywhere, points add up; in one country they are out of 100: the best go at a game, or the Way Score for all of them. */
 export const getRankings = (board: RankBoard, game: GameId | 'all' = 'all', iso: string | null = null) => rpc<Rankings>('ranking_in', { p_board: board, p_game: game, p_iso: iso });
 /** Today so far, or the last day finished before today. */
 export const getDayResult = (today: boolean) => rpc<DayResult | null>('day_result', { p_today: today });
@@ -224,7 +224,7 @@ export type GameView = {
 };
 /** What the server says about an answer. Never what was missed. */
 export type GameReply = { game: GameView; points?: number; again?: boolean; stale?: boolean; km?: number; spot?: boolean; right?: number[] };
-/** Today's best Roam Score in a country, and the best single go at each of its games */
+/** Today's best Way Score in a country, and the best single go at each of its games */
 export type ToBeat = { top: { name: string; points: number; me: boolean } | null; games: Partial<Record<GameId, { points: number; me: boolean }>> };
 export const getToBeat = (iso: string) => rpc<ToBeat>('to_beat', { p_iso: iso });
 export const getExplore = () => rpc<Explore>('explore');

@@ -19,7 +19,7 @@ export const TITLES: { name: string; how: string; need: number; have: (s: Stats)
 export const titleOf = (s: Stats) => TITLES.filter((t) => t.have(s) >= t.need).at(-1)?.name ?? 'New traveller';
 
 /** The player's own animal, for the corner of every page. Kept on the device so it is there at once. */
-const KEY = DEMO ? 'roamly-demo:crest' : 'roamly:crest';
+const KEY = DEMO ? 'wayknown-demo:crest' : 'wayknown:crest';
 let crest = '';
 try {
   crest = localStorage.getItem(KEY) ?? '';
@@ -49,7 +49,7 @@ export const useCrest = () =>
 export const profileLink = (code: string) => `${LINK}${DEMO ? '?demo' : ''}#/t/${code}`;
 /** Sends an invitation to be friends: the phone's share menu, or the clipboard. Returns what to say, if anything. */
 export async function invite(name: string, code: string): Promise<string> {
-  const text = `${DEMO ? 'Sample: ' : ''}I travel as ${name} on roamly, a daily travel game. Be my friend there and let’s compare journeys: ${profileLink(code)}`;
+  const text = `${DEMO ? 'Sample: ' : ''}I travel as ${name} on Wayknown, a daily travel game. Be my friend there and let’s compare journeys: ${profileLink(code)}`;
   try {
     if (matchMedia('(pointer: coarse)').matches && navigator.share) await navigator.share({ text });
     else {

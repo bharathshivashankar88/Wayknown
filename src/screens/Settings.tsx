@@ -138,7 +138,7 @@ export function Settings() {
 
         {me.shared ? (
           <Block title="Preview player">
-            <p className="text-[17px]">Everyone shares this player while roamly is being tested. Your own passport arrives when accounts open.</p>
+            <p className="text-[17px]">Everyone shares this player while Wayknown is being tested. Your own passport arrives when accounts open.</p>
           </Block>
         ) : me.saved ? (
           <Block title="Your passport is saved">

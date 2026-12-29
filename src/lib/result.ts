@@ -24,7 +24,7 @@ export function describe(r: DayResult): { big: string; small: string; ink: strin
   return { big: TOP[r.mark], small: `of ${r.players} players`, ink };
 }
 
-const KEY = DEMO ? 'roamly-demo-seen' : 'roamly-result-seen';
+const KEY = DEMO ? 'wayknown-demo-seen' : 'wayknown-result-seen';
 export const isNew = (r: DayResult) => {
   try {
     return localStorage.getItem(KEY) !== r.date;

@@ -88,7 +88,7 @@ export function VisaPage({ iso, art, held, me, n, moment }: Held) {
           {field(246, 152, 'Valid', 'For good', 90)}
           {field(126, 187, 'Best score', `${held.points}`, 90)}
           {field(246, 187, 'Stamps', `${have} of 5`, 90)}
-          {[`V<${look.code}<${code(me?.name ?? '', 32)}`.slice(0, 36), code(`roamly unofficial not for travel`)].map((l, i) => (
+          {[`V<${look.code}<${code(me?.name ?? '', 32)}`.slice(0, 36), code(`wayknown unofficial not for travel`)].map((l, i) => (
             <text key={i} x="32" y={238 + i * 16} fontFamily={MONO} fontSize="12" fontWeight="600" fill={NAVY} textLength="296" lengthAdjust="spacingAndGlyphs">
               {l}
             </text>
@@ -211,7 +211,7 @@ export function IdentityPage({ me, home, n, photo }: { me: Account | null; home?
       <T x={24} y={311} s={10} w={500} fill={SOFT} anchor="start">
         Signature of traveller
       </T>
-      {[code(`R<ROAMLY ${me?.name ?? ''}`), code(`${number} UNOFFICIAL NOT FOR TRAVEL`)].map((l, i) => (
+      {[code(`W<WAYKNOWN ${me?.name ?? ''}`), code(`${number} UNOFFICIAL NOT FOR TRAVEL`)].map((l, i) => (
         <text key={i} x="24" y={432 + i * 19} fontFamily={MONO} fontSize="13" fontWeight="600" fill={NAVY} textLength="312" lengthAdjust="spacingAndGlyphs">
           {l}
         </text>
@@ -282,7 +282,7 @@ export function CoverPage({ home }: { home?: Country }) {
   const leaf = '#ecca78';
   const native = look && look.native !== home.name ? look.native : '';
   return (
-    <svg viewBox="0 0 360 500" role="img" aria-label={`Cover of your unofficial roamly passport${home ? `, ${home.name}` : ''}`} preserveAspectRatio="xMidYMid slice" className="page-art">
+    <svg viewBox="0 0 360 500" role="img" aria-label={`Cover of your unofficial Wayknown passport${home ? `, ${home.name}` : ''}`} preserveAspectRatio="xMidYMid slice" className="page-art">
       <defs>
         <radialGradient id="hide" cx="0.300" cy="0.180" r="1">
           <stop offset="0" stopColor={light} />

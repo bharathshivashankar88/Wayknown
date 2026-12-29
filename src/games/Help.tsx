@@ -169,7 +169,7 @@ export function Ask({ id, iso, words }: { id: GameId; iso: string; /** written o
   );
 }
 
-const key = (id: GameId) => `roamly:knows:${id}`;
+const key = (id: GameId) => `wayknown:knows:${id}`;
 const knows = (id: GameId) => {
   try {
     return localStorage.getItem(key(id)) === '1';

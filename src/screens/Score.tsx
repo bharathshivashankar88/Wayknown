@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 
 import { Page } from '../components/ui';
-import { homeOf, land, nameOf, open, roam } from '../games/games';
+import { homeOf, land, nameOf, open, wayScore } from '../games/games';
 import { getAccount, type Explore } from '../lib/api';
 import { BRAND, DEMO, LINK } from '../lib/brand';
 import { flagEmoji } from '../lib/dare';
 import { drawScore } from '../lib/scorecard';
 import { sendPicture } from '../lib/send';
 
-/** The picture for WhatsApp and Instagram: a country's Roam Score and how each of its games went. */
+/** The picture for WhatsApp and Instagram: a country's Way Score and how each of its games went. */
 export function Score({ iso, all }: { iso: string; all: Explore }) {
   const { country, games: every } = land(all, iso)!;
   const games = open(every);
@@ -37,7 +37,7 @@ export function Score({ iso, all }: { iso: string; all: Explore }) {
 
   const text = [
     `${DEMO ? 'Sample: ' : ''}${BRAND}. ${country} ${flagEmoji(iso)}`,
-    `My Roam Score: ${roam(games)}%`,
+    `My Way Score: ${wayScore(games)}%`,
     ...games.filter((g) => g.ever).map((g) => `${nameOf(g.game).replace('?', '')}: ${g.best}%`),
     '',
     'Can you beat me?',
@@ -48,7 +48,7 @@ export function Score({ iso, all }: { iso: string; all: Explore }) {
   return (
     <Page>
       <div className="share">
-        <div className="share-card">{card && <img key={card.url} src={card.url} alt={`${country}, Roam Score ${roam(games)}%`} className="lands size-full" />}</div>
+        <div className="share-card">{card && <img key={card.url} src={card.url} alt={`${country}, Way Score ${wayScore(games)}%`} className="lands size-full" />}</div>
         <div className="flex w-full max-w-[400px] flex-col gap-3 text-center">
           <h1 className="font-serif text-[clamp(25px,7vw,40px)] leading-tight font-bold text-balance">Who knows {country} better?</h1>
           <p className="-mt-1 text-[16px]">{left ? `${left === 1 ? 'One game is' : `${left} games are`} still to play. Each one can only lift your score.` : 'Your best in every game, averaged.'}</p>

@@ -1,7 +1,7 @@
 {
- "name": "roamly",
- "short_name": "roamly",
- "description": "A new country every day, and five games in every country.",
+ "name": "Wayknown",
+ "short_name": "Wayknown",
+ "description": "A new country every day, and games in every one.",
  "id": "./",
  "start_url": "./",
  "scope": "./",

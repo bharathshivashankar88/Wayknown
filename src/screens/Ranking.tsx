@@ -31,7 +31,7 @@ export function Ranking({ board, game, at, today, finished }: { board: RankBoard
   const iso = at ?? today;
   const country = countryArt(iso)!.name;
   const name = game === 'all' ? '' : nameOf(game);
-  const about = at ? `${game === 'all' ? 'Roam Score' : `Best ${name.replace('?', '')} score`} in ${country} ${WHEN[board]}, out of 100` : `Every ${game === 'all' ? '' : `${name.replace('?', '')} `}point ${WHEN[board]}`;
+  const about = at ? `${game === 'all' ? 'Way Score' : `Best ${name.replace('?', '')} score`} in ${country} ${WHEN[board]}, out of 100` : `Every ${game === 'all' ? '' : `${name.replace('?', '')} `}point ${WHEN[board]}`;
   const me = data?.me;
   const top = data?.top.slice(0, 10) ?? [];
   const outside = me && !top.some((r) => r.me) ? { ...me, me: true } : null;

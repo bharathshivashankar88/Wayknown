@@ -5,7 +5,7 @@ import { BRAND, DEMO, LINK } from './brand';
 import { LEVELS } from './countries';
 
 /** A dare's link, #/d/code, brings a friend to the same questions. It waits on their device until they have played. */
-const KEY = DEMO ? 'roamly-demo:dare' : 'roamly:dare';
+const KEY = DEMO ? 'wayknown-demo:dare' : 'wayknown:dare';
 export const dareLink = (code: string) => `${LINK}${DEMO ? '?demo' : ''}#/d/${code}`;
 
 const read = () => {

@@ -44,7 +44,7 @@ export const unlocked = (perk: Perk, passport: PassportCountry[]) => {
 /** The perk this very game opened, if any. */
 export const wonBy = (run: Run, iso: string) => PERKS.find(({ needs }) => 'level' in needs && needs.iso === iso && run.questions.some((q) => q.stamp === needs.level));
 
-const KEY = 'roamly-demo:perks';
+const KEY = 'wayknown-demo:perks';
 export const savedPerks = (): string[] => {
   try {
     return JSON.parse(localStorage.getItem(KEY) ?? '[]');

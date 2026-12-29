@@ -3,13 +3,13 @@ import { useEffect, useState } from 'react';
 import { ButtonLink } from '../components/ui';
 import type { Explore, GameId } from '../lib/api';
 import { calm } from '../lib/seen';
-import { homeOf, hrefOf, land, nameOf, open, ready, roam, whole } from './games';
+import { homeOf, hrefOf, land, nameOf, open, ready, wayScore, whole } from './games';
 
-/** How a country stood when a game was opened: its Roam Score, and whether this game had been played before. */
-export type Stood = { roam: number; ever: boolean };
+/** How a country stood when a game was opened: its Way Score, and whether this game had been played before. */
+export type Stood = { score: number; ever: boolean };
 export const stood = (all: Explore | null, iso: string, game: GameId): Stood | null => {
   const games = all && land(all, iso)?.games;
-  return games ? { roam: roam(games), ever: !!games.find((g) => g.game === game)?.ever } : null;
+  return games ? { score: wayScore(games), ever: !!games.find((g) => g.game === game)?.ever } : null;
 };
 /** The games with this one counted in, whether or not the server's list has caught up. */
 const withThis = (all: Explore, iso: string, game: GameId, got: number) =>
@@ -17,11 +17,11 @@ const withThis = (all: Explore, iso: string, game: GameId, got: number) =>
 
 type Props = { iso: string; all: Explore; game: GameId; got: number; was: Stood | null };
 
-/** What a finished game did for the country's Roam Score, and how far there is to go. */
+/** What a finished game did for the country's Way Score, and how far there is to go. */
 export function Rise({ iso, all, game, got, was }: Props) {
   const games = withThis(all, iso, game, got);
-  const [from] = useState(was?.roam ?? 0);
-  const to = roam(games);
+  const [from] = useState(was?.score ?? 0);
+  const to = wayScore(games);
   const [at, setAt] = useState(calm() ? to : from);
   useEffect(() => {
     if (calm()) return;
@@ -37,9 +37,9 @@ export function Rise({ iso, all, game, got, was }: Props) {
   }, [from, to]);
   const up = Math.round((to - from) * 10) / 10;
   return (
-    <section className="rise" aria-label={`Roam Score in ${land(all, iso)!.country}: ${to}%`}>
+    <section className="rise" aria-label={`Way Score in ${land(all, iso)!.country}: ${to}%`}>
       <p aria-hidden="true">
-        <span>Roam Score</span>
+        <span>Way Score</span>
         {up > 0 && <em>+{up}</em>}
         <b>{Math.round(at * 10) / 10}%</b>
       </p>

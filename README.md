@@ -1,4 +1,4 @@
-# roamly
+# Wayknown
 
 A daily travel game: one country, five questions, a stamp that comes to life.
 

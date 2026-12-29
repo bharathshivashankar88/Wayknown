@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-/** Android and desktop browsers offer to put roamly on the home screen; the offer is kept for a quiet moment. */
+/** Android and desktop browsers offer to put Wayknown on the home screen; the offer is kept for a quiet moment. */
 type Offer = Event & { prompt: () => Promise<void> };
 let offer: Offer | null = null;
 const heard = new Set<() => void>();

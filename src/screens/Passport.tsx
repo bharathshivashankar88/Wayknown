@@ -65,7 +65,7 @@ export function Passport({ passport, been: startAtBeen, perks }: { passport: Pas
       'cover',
       'Cover',
       'Cover',
-      'My roamly passport.',
+      'My Wayknown passport.',
       () => <CoverPage home={home} />,
       me && !me.home && (
         <Hot at={[62, 192, 236, 0.1]} href="#/profile/edit" className="min-h-12 rounded-full bg-red text-[max(16px,4.600cqw)] font-bold text-page">
@@ -77,7 +77,7 @@ export function Passport({ passport, been: startAtBeen, perks }: { passport: Pas
       'me',
       'Traveller',
       'You',
-      'My roamly passport.',
+      'My Wayknown passport.',
       (_, n, shared) => <IdentityPage me={me} home={home} n={n} photo={!shared && me?.show_photo ? me.photo : null} />,
       <Hot at={[18, 338, 150, 44]} href="#/profile/edit" className="page-link justify-items-start">
         Edit
@@ -91,7 +91,7 @@ export function Passport({ passport, been: startAtBeen, perks }: { passport: Pas
         first ? 'contents' : `contents-${k}`,
         'Contents',
         'Contents',
-        'My roamly passport.',
+        'My Wayknown passport.',
         (_, n) => <ContentsPage n={n} been={first ? been.length : undefined} rows={some.map(({ iso, art }) => ({ iso, name: art.name, stamps: passport.find((p) => p.country_iso === iso)?.stamps ?? [0, 0, 0, 0, 0] }))} />,
         <>
           {first && (
@@ -167,7 +167,7 @@ export function Passport({ passport, been: startAtBeen, perks }: { passport: Pas
       );
     }
     // a booklet has an even number of page sides after its cover
-    if (list.length % 2 === 0) put('end', 'Last page', 'Last page', 'My roamly passport.', (_, n) => <EndPage n={n} />);
+    if (list.length % 2 === 0) put('end', 'Last page', 'Last page', 'My Wayknown passport.', (_, n) => <EndPage n={n} />);
     return list;
   }, [me, home, passport, countries, world, been, continents]);
 
