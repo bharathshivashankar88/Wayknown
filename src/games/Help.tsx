@@ -192,7 +192,7 @@ export function First({ id, iso, skip, children }: { id: GameId; iso: string; /*
     setReady(true);
   };
   return (
-    <Page className="games">
+    <Page className="games" close={`#/c/${iso}`}>
       <div className="first">
         <h1>
           <img src={art(id)} alt="" />

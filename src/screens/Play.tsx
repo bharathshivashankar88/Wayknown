@@ -6,19 +6,21 @@ import { Route } from '../components/Route';
 import { Tomorrow, Trail } from '../components/Trail';
 import { Versus } from '../components/Versus';
 import { Button, ButtonLink, Page, TextLink } from '../components/ui';
-import { acceptDare, answerDaily, at, exploredBy, getPackResult, getPacks, getRankings, getTrail, makeDare, openQuestion, overLimit, stampsInOrder, stampsOf, startDaily, startPack, type Daily, type Dare, type Pack, type Reply, type Run, type Trail as Walk } from '../lib/api';
+import { acceptDare, answerDaily, at, exploredBy, getPackResult, getRankings, getTrail, makeDare, openQuestion, overLimit, stampsInOrder, stampsOf, startDaily, startPack, type Daily, type Dare, type Explore, type Reply, type Run, type Trail as Walk } from '../lib/api';
 import { Stars } from '../components/Stars';
 import { countryArt, INKS, LEVELS, type CountryArt } from '../lib/countries';
 import { LINK } from '../lib/brand';
 import { dareLink, dareText, outOf } from '../lib/dare';
 import { First } from '../games/Help';
+import { Onward, Rise, stood, type Stood } from '../games/Rise';
+import { land } from '../games/games';
 import { flyTo } from '../lib/fly';
 import { useInstall } from '../lib/install';
 import { wonBy } from '../lib/perks';
 import { calm } from '../lib/seen';
 
 /** `dare`: a friend's score waiting to be met; `onMet` once this player has finished a game. */
-type Props = { daily: Daily; practice: boolean; onRun: (run: Run) => void; dare?: Dare | null; onMet: () => void };
+type Props = { daily: Daily; practice: boolean; onRun: (run: Run) => void; dare?: Dare | null; onMet: () => void; all: Explore | null };
 
 export function Play(p: Props) {
   return (
@@ -28,7 +30,9 @@ export function Play(p: Props) {
   );
 }
 
-function Played({ daily, practice, onRun, dare, onMet }: Props) {
+function Played({ daily, practice, onRun, dare, onMet, all }: Props) {
+  const [was, setWas] = useState(() => stood(all, daily.country_iso, 'rare'));
+  if (!was && all) setWas(stood(all, daily.country_iso, 'rare') ?? { roam: 0, ever: false });
   const [run, setRun] = useState<Run | null>(practice ? null : daily.run);
   const [reply, setReply] = useState<Reply | null>(null);
   const [guess, setGuess] = useState('');
@@ -111,13 +115,13 @@ function Played({ daily, practice, onRun, dare, onMet }: Props) {
   if (finished) {
     return (
       <Page tab="Home">
-        <Finished daily={daily} run={run!} dare={practice ? null : dare} onMet={onMet} />
+        <Finished daily={daily} run={run!} dare={practice ? null : dare} onMet={onMet} all={all} was={was} />
         {!practice && <After />}
       </Page>
     );
   }
   return (
-    <Page right={<Route run={run} round={round} total={daily.questions} />}>
+    <Page right={<Route run={run} round={round} total={daily.questions} />} close={`#/c/${daily.country_iso}`}>
       {/* --rest: how much height everything but the map needs, so the map takes what is left */}
       <div className="screen playing" style={{ ['--rest' as string]: '466px' }}>
         <div>
@@ -316,9 +320,8 @@ function Ceremony({ stamp, country, ink }: { stamp: CountryArt['stamps'][number]
   );
 }
 
-function Finished({ daily, run, dare, onMet }: { daily: Daily; run: Run; dare?: Dare | null; onMet: () => void }) {
+function Finished({ daily, run, dare, onMet, all, was }: { daily: Daily; run: Run; dare?: Dare | null; onMet: () => void; all: Explore | null; was: Stood | null }) {
   const [place, setPlace] = useState('');
-  const [next, setNext] = useState<Pack | null>(null);
   const [crest, setCrest] = useState('');
   const [met, setMet] = useState<Dare | null>(null);
   const [note, setNote] = useState('');
@@ -358,9 +361,6 @@ function Finished({ daily, run, dare, onMet }: { daily: Daily; run: Run; dare?: 
 
   useEffect(() => {
     if (run.practice) return;
-    getPacks()
-      .then((all) => setNext(all.find((p) => !p.finished && p.country_iso !== daily.country_iso) ?? null))
-      .catch(() => {});
     const line = daily.pack
       ? getPackResult(daily.country_iso, run.id).then((r) => {
           if (!r) return '';
@@ -375,6 +375,7 @@ function Finished({ daily, run, dare, onMet }: { daily: Daily; run: Run; dare?: 
   }, [run.id, run.practice, daily.pack, daily.country_iso, daily.country]);
 
   const same = met && met.open && met.country_iso === daily.country_iso && met.pack === !!daily.pack;
+  const so = all && !run.practice && land(all, daily.country_iso) ? { iso: daily.country_iso, all, game: 'rare' as const, got: run.points, was } : null;
   const perk = run.practice ? undefined : wonBy(run, daily.country_iso);
   return (
     <div className="complete">
@@ -400,7 +401,7 @@ function Finished({ daily, run, dare, onMet }: { daily: Daily; run: Run; dare?: 
             <p className="min-h-6 text-[16px] leading-snug text-navy-soft" aria-live="polite">
               {run.practice ? 'This one doesn’t count towards your passport.' : place}
             </p>
-            {!run.practice && run.points > 0 && <p className="text-[16px] leading-snug font-semibold text-teal">+{run.points} to your points</p>}
+            
           </div>
           <ol className="score-stamps">
             {run.questions.map((q, i) => (
@@ -427,7 +428,31 @@ function Finished({ daily, run, dare, onMet }: { daily: Daily; run: Run; dare?: 
           </ol>
         </section>
         {same && <Versus dare={met} points={run.points} stamps={stampsInOrder(run)} crest={crest} />}
-        {met && !same && <p className="text-center text-[17px] font-semibold text-teal">You and {met.name} are now travel companions.</p>}
+        {met && !same && <TextLink href="#/ranking/friends">You and {met.name} are now travel companions</TextLink>}
+        {run.practice ? (
+          <ButtonLink href="#/">Back to home</ButtonLink>
+        ) : (
+          <>
+            {so ? (
+              <>
+                <Rise {...so} />
+                <Onward {...so} />
+              </>
+            ) : (
+              <ButtonLink href={at(daily, 'intro')}>More games in {daily.country}</ButtonLink>
+            )}
+            <div className="end-links">
+              <TextLink href={at(daily, 'share')}>Share</TextLink>
+              <button type="button" onClick={challenge}>
+                {same ? 'Challenge them back' : 'Challenge a friend'}
+              </button>
+              <TextLink href={at(daily, 'intro')}>Back to {daily.country}</TextLink>
+            </div>
+            <p role="status" className="text-center text-[16px] font-semibold text-teal empty:hidden">
+              {note}
+            </p>
+          </>
+        )}
         {perk && (
           <a href={`#/perks/${perk.id}`} className="won-perk">
             <img src={perk.art} alt="" />
@@ -437,27 +462,6 @@ function Finished({ daily, run, dare, onMet }: { daily: Daily; run: Run; dare?: 
               <span className="block text-[16px] font-bold text-red-deep underline underline-offset-4">See the offer</span>
             </span>
           </a>
-        )}
-        {run.practice ? (
-          <ButtonLink href="#/">Back to home</ButtonLink>
-        ) : (
-          <>
-            <ButtonLink href={at(daily, 'intro')}>More games in {daily.country}</ButtonLink>
-            <ButtonLink outline href={at(daily, 'share')}>
-              Share my postcard
-            </ButtonLink>
-            <Button outline onClick={challenge}>
-              {same ? 'Challenge them back' : 'Challenge a friend'}
-            </Button>
-            <p role="status" className="text-center text-[16px] font-semibold text-teal empty:hidden">
-              {note}
-            </p>
-            {daily.pack && !!daily.left && <p className="text-center text-[17px] font-semibold">Five new questions about {daily.country} tomorrow.</p>}
-            <div className="flex flex-wrap justify-center gap-x-7">
-              <TextLink href={next ? `#/c/${next.country_iso}` : '#/passport'}>{next ? `Next stop: ${next.country}` : 'See your passport'}</TextLink>
-              <TextLink href={met ? '#/ranking/friends' : daily.pack ? '#/ranking/world' : '#/ranking'}>{met ? 'Friends board' : 'Ranking'}</TextLink>
-            </div>
-          </>
         )}
       </div>
     </div>

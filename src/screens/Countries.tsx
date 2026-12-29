@@ -26,7 +26,7 @@ export function Countries({ all }: { all: Explore | null }) {
   return (
     <Page tab="Home">
       <Back href="#/">Home</Back>
-      <div className="lands">
+      <div className="atlas">
         <h1>All countries</h1>
         <input type="search" aria-label="Find a country" value={find} onChange={(e) => setFind(e.target.value)} placeholder="Find a country" autoComplete="off" />
         {!all && (

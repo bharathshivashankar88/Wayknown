@@ -74,3 +74,12 @@ Until a country is painted, its stamp, cover and passport page show its own engr
 - **Passport** is the book, two arrows, Contents and Share. Real travels open from the first line of Contents.
 - **Three tabs:** Home, Ranking, Passport. Every country is always open, so there is no Today tab; today's country is only the first suggestion on Home.
 - **Scores to beat** (`to_beat`): under a country's name the day's leader, on each game the best single go today. Tapping the first opens the country's ranking.
+
+## Rules from the UX review (29 December 2026)
+
+- One red button on a page. In a country only the next game's Play is red (`.five-game.next`); the others, and Share, are outlined.
+- Every game ends the same way: the score, the Roam Score rising (`games/Rise.tsx`), one way on (`Onward`), and small links below. A perk comes after them.
+- Always say how far there is to go: "3 of 5 games played, 2 to go".
+- Something changes the moment a finger lands: buttons say what they are doing while the server answers, and pages show their outline (`games/Outline.tsx`). Home and a country start from what the device saw last the same day (`lib/kept.ts`), never a running game, and it is cleared when a player signs out.
+- Every game has a cross that leads to its country (`close` on `Page`).
+- Anything to tap is at least 44 px. Countries that can't be played yet are paler on the globe.

@@ -8,8 +8,9 @@ import { PERKS } from './lib/perks';
 import { Country } from './games/Country';
 import { GAMES, land, open } from './games/games';
 import { Dared } from './screens/Dared';
+import { Outline } from './games/Outline';
+import { keep, recall } from './lib/kept';
 import { Home } from './screens/Home';
-import { Play } from './screens/Play';
 import { Ranking } from './screens/Ranking';
 
 // fetched when first opened, so the first page arrives sooner
@@ -19,7 +20,10 @@ const Profile = lazy(() => import('./screens/Profile').then((m) => ({ default: m
 const EditIdentity = lazy(() => import('./screens/Profile').then((m) => ({ default: m.EditIdentity })));
 const Settings = lazy(() => import('./screens/Settings').then((m) => ({ default: m.Settings })));
 const TravellerPage = lazy(() => import('./screens/TravellerPage').then((m) => ({ default: m.TravellerPage })));
-const Game = lazy(() => import('./games/Play'));
+const game = () => import('./games/Play');
+const rare = () => import('./screens/Play');
+const Game = lazy(game);
+const Play = lazy(() => rare().then((m) => ({ default: m.Play })));
 const Countries = lazy(() => import('./screens/Countries').then((m) => ({ default: m.Countries })));
 const Score = lazy(() => import('./screens/Score').then((m) => ({ default: m.Score })));
 const Share = lazy(() => import('./screens/Share').then((m) => ({ default: m.Share })));
@@ -41,15 +45,17 @@ export default function App() {
 
 function Screens() {
   const route = useRoute();
+  const [kept] = useState(recall);
   const [daily, setDaily] = useState<Daily | null>(null);
   const [passport, setPassport] = useState<PassportCountry[]>([]);
   const [failed, setFailed] = useState(false);
-  const [all, setAll] = useState<Explore | null>(null);
+  const [all, setAll] = useState<Explore | null>(kept?.all ?? null);
+  const [fresh, setFresh] = useState(false); // `all` has come from the server, not from the last visit
   const asked = useRef(false);
   const [unmapped, setUnmapped] = useState(false);
   const refresh = useCallback(() => {
     getExplore()
-      .then((x) => (setAll(x), setUnmapped(false)))
+      .then((x) => (setAll(x), setFresh(true), setUnmapped(false)))
       .catch(() => setUnmapped(true));
   }, []);
   // Home and the country pages always show where the player stands now
@@ -63,6 +69,16 @@ function Screens() {
     getDaily().then(setDaily).catch(() => setFailed(true));
     getPassport().then(setPassport).catch(() => {});
     getAccount().catch(() => {}); // for the animal in the corner of every page
+  }, []);
+
+  useEffect(() => {
+    if (daily && all && fresh) keep(daily, all);
+  }, [daily, all, fresh]);
+
+  // the games' own code, fetched while the player is still choosing, so that Play answers at once
+  useEffect(() => {
+    const t = setTimeout(() => void Promise.all([game(), rare()]).catch(() => {}), 1500);
+    return () => clearTimeout(t);
   }, []);
 
   useEffect(() => {
@@ -130,10 +146,25 @@ function Screens() {
     );
   }
   if (iso && !dared && pack && ready) {
-    if (route.endsWith('/play')) return <Play key={iso} daily={pack} practice={false} onRun={onPackRun} dare={dare?.pack && dare.country_iso === iso && dare.code !== code ? null : dare} onMet={settle} />;
+    if (route.endsWith('/play')) return <Play key={iso} daily={pack} practice={false} onRun={onPackRun} dare={dare?.pack && dare.country_iso === iso && dare.code !== code ? null : dare} onMet={settle} all={all} />;
     if (route.includes('/share') && pack.run?.finished) return <Share key={route} daily={pack} view={route.endsWith('/stamp') ? 'stamp' : 'postcard'} />;
   }
-  if (!daily || iso || dared) {
+  // Home and the country pages can start from what this device saw last
+  const now = daily ?? (/^\/(today.*|c\/.*)?$/.test(route) ? (kept?.daily ?? null) : null);
+  if (!now && !dared && !iso && /^\/(today|c\/\w\w)$/.test(route)) return <Outline iso={route.slice(3, 5).toUpperCase()} />;
+  if (!now && route === '/') {
+    return (
+      <Page tab="Home" className="front">
+        <section className="hero">
+          <div className="hero-words">
+            <h1>Where will you roam today?</h1>
+          </div>
+          <div role="status" aria-label="Finding today’s country" className="globe-waits" />
+        </section>
+      </Page>
+    );
+  }
+  if (!now || iso || dared) {
     return (
       <Page>
         <p role="status" className="m-auto text-[18px] text-navy-soft">
@@ -150,24 +181,25 @@ function Screens() {
     const board = (['friends', 'world', 'week'] as const).find((b) => b === route.split('/')[2]) ?? 'today';
     const game = GAMES.find((g) => g.id === route.split('/')[3])?.id ?? 'all';
     const at = playable.find((c) => c.iso === route.split('/')[4]?.toUpperCase())?.iso ?? null;
-    return <Ranking key={`${board}/${game}/${at}`} board={board} game={game} at={at} today={daily.country_iso} finished={!!daily.run?.finished} />;
+    return <Ranking key={`${board}/${game}/${at}`} board={board} game={game} at={at} today={now.country_iso} finished={!!now.run?.finished} />;
   }
-  if (route.startsWith('/share/last') || (route.startsWith('/share') && daily.run?.finished)) {
+  if (route.startsWith('/share/last') || (route.startsWith('/share') && now.run?.finished)) {
     const view = route.endsWith('/last') ? 'last' : route.endsWith('/stamp') ? 'stamp' : 'postcard';
-    return <Share key={view} daily={daily} view={view} />;
+    return <Share key={view} daily={now} view={view} />;
   }
   if (route.startsWith('/play')) {
-    const again = route.startsWith('/play/again') && !!daily.run?.finished;
-    return <Play key={again ? 'again' : 'today'} daily={daily} practice={again} onRun={onRun} dare={dare} onMet={settle} />;
+    const again = route.startsWith('/play/again') && !!now.run?.finished;
+    return <Play key={again ? 'again' : 'today'} daily={now} practice={again} onRun={onRun} dare={dare} onMet={settle} all={all} />;
   }
   if (route.startsWith('/today') || route.startsWith('/c/')) {
-    const where = route.startsWith('/c/') ? route.slice(3, 5).toUpperCase() : daily.country_iso;
+    const where = route.startsWith('/c/') ? route.slice(3, 5).toUpperCase() : now.country_iso;
     const game = GAMES.find((g) => g.id !== 'rare' && g.id === route.split('/')[3])?.id as Exclude<GameId, 'rare'> | undefined;
     if (all && land(all, where) && countryArt(where)) {
       if (game && open(land(all, where)!.games).some((g) => g.game === game)) return <Game key={route} iso={where} id={game} all={all} onDone={refresh} />;
       if (route.endsWith('/score') && land(all, where)!.games.some((g) => g.ever)) return <Score iso={where} all={all} />;
       return <Country iso={where} all={all} view={route.endsWith('/stamp') ? 'stamp' : undefined} />;
     }
+    if (!all && !unmapped && !game) return <Outline iso={where} />;
     return (
       <Page tab="Home">
         <div role="status" className="m-auto max-w-[340px] text-center text-[18px]">
@@ -183,5 +215,5 @@ function Screens() {
       </Page>
     );
   }
-  return <Home daily={daily} all={all} dare={dare} />;
+  return <Home daily={now} all={all} dare={dare} />;
 }

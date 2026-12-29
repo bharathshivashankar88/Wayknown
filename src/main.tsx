@@ -10,7 +10,7 @@ document.documentElement.style.setProperty('--world', `url(${import.meta.env.BAS
 
 // a short buzz with every icon that shakes, where the phone can (Android; iPhones don't offer it to websites)
 document.addEventListener('click', (e) => {
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && (e.target as Element).closest?.('.tabs a, .lands a, .five-game, .emblems label, .ask-mark, .ask-words, .earth li button')) navigator.vibrate?.(18)
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && (e.target as Element).closest?.('.tabs a, .atlas a, .five-game, .emblems label, .ask-mark, .ask-words, .earth li button')) navigator.vibrate?.(18)
 })
 
 createRoot(document.getElementById('root')!).render(

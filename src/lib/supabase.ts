@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 
 import { DEMO } from './brand';
+import { unkeep } from './kept';
 
 const URL_ = import.meta.env.VITE_SUPABASE_URL as string;
 const KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
@@ -50,6 +51,7 @@ export async function saveWithGoogle() {
 /** Opens a passport saved earlier. This device then shows that one. */
 export async function openWithGoogle() {
   if (DEMO) return; // the visitor's real player stays as it is
+  unkeep();
   const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: back() });
   if (error) throw error;
 }
@@ -57,5 +59,6 @@ export async function openWithGoogle() {
 /** Forgets the player on this device only. */
 export async function leave() {
   if (DEMO) return; // the visitor's real player stays as it is
+  unkeep();
   await supabase.auth.signOut({ scope: 'local' });
 }

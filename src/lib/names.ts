@@ -18,13 +18,14 @@ const flagged = (depth: number, rim: number) => {
 };
 
 /** Every name and flag on the globe. Names are all in one letter and one size, written over the globe, so they are sharp on any screen. The largest countries come first; a smaller one's name shows as soon as it has room. */
-export async function createNames(canvas: HTMLCanvasElement, /** the countries that can be played: always named */ open: string[]) {
+export async function createNames(canvas: HTMLCanvasElement, /** the countries that can be played: always named, the others paler */ open: string[]) {
   const base = `${import.meta.env.BASE_URL}art/earth`;
   const flags = new Image();
   flags.src = `${base}/flags.webp`;
   const [rows] = await Promise.all([fetch(`${base}/names.json`).then((r) => r.json() as Promise<Row[]>), flags.decode(), document.fonts.load("700 12px 'Source Serif 4 Variable'")]);
   const seas = rows.filter((r) => !r[0]).length;
   const pen = canvas.getContext('2d')!;
+  const played = new Set(open);
   let names: Name[] = [];
   let [size, dots, half] = [12, 1, 0];
 
@@ -90,7 +91,7 @@ export async function createNames(canvas: HTMLCanvasElement, /** the countries t
         if (on) taken.push(box);
         n.show += ((on ? 1 : 0) - n.show) * ease;
         if (n.show > 0.02) {
-          pen.globalAlpha = n.show * clamp((z - 0.24) / 0.25);
+          pen.globalAlpha = (!iso || played.has(iso) ? 1 : 0.6) * n.show * clamp((z - 0.24) / 0.25);
           pen.drawImage(n.pic, half + x - n.w / 2 + left, half + y - n.h / 2, n.w, n.h);
         }
         if (!waves) continue;
@@ -102,7 +103,7 @@ export async function createNames(canvas: HTMLCanvasElement, /** the countries t
         const flies = z > -0.42 && (pin || on ? on : free(tight));
         if (flies && !pin && !on) taken.push(tight);
         n.flag += ((flies ? 1 : 0) - n.flag) * ease;
-        const alpha = n.flag * (pin ? clamp((z - 0.24) / 0.25) : flagged(z, Math.hypot(fx, fy) / R - 1));
+        const alpha = (played.has(iso) ? 1 : 0.4) * n.flag * (pin ? clamp((z - 0.24) / 0.25) : flagged(z, Math.hypot(fx, fy) / R - 1));
         if (alpha < 0.02) continue;
         pen.globalAlpha = alpha;
         pen.fillStyle = 'rgb(8 30 44 / .45)';

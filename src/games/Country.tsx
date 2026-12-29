@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Back, ButtonLink, Page, TextLink } from '../components/ui';
 import { getToBeat, type Explore, type GameState, type ToBeat } from '../lib/api';
 import { Ask } from './Help';
+import { toGo } from './Rise';
 import { art, count, FULL, GAMES, homeOf, hrefOf, land, open, ready, roam, whole, wide } from './games';
 import './games.css';
 
@@ -21,7 +22,8 @@ export function Country({ iso, all, view }: { iso: string; all: Explore; view?: 
   }, [iso]);
   const today = iso === all.today;
   const there = open(games);
-  const next = games.find(ready);
+  // the one game that is offered in red: one begun already, or else the next in line
+  const next = there.find((g) => g.state === 'going') ?? there.find(ready);
   if (view === 'stamp' && whole(games)) return <Complete iso={iso} country={country} games={there} all={all} />;
   // the next country with something to play, for when this one is finished for the day
   const onward = all.countries.find((c) => c.country_iso !== iso && c.games.some(ready));
@@ -56,6 +58,7 @@ export function Country({ iso, all, view }: { iso: string; all: Explore; view?: 
         <a href={`${homeOf(iso, all)}/score`} className="five-mine">
           <span>
             Your Roam Score <b>{roam(games)}%</b>
+            <small>{toGo(games)}</small>
           </span>
           <i>Share</i>
         </a>
@@ -96,7 +99,7 @@ export function Country({ iso, all, view }: { iso: string; all: Explore; view?: 
           return (
             <li key={id}>
               {to ? (
-                <a href={to} className="five-game">
+                <a href={to} className={`five-game ${g === next ? 'next' : ''}`}>
                   {inside}
                 </a>
               ) : (

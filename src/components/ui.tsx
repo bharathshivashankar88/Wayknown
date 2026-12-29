@@ -76,19 +76,26 @@ const TABS: { href: string; name: Tab; icon: ReactNode }[] = [
 ];
 
 /** Header, content and, away from the game, the three tabs */
-export function Page({ tab, children, right, className = '' }: { tab?: Tab; children: ReactNode; right?: ReactNode; className?: string }) {
+export function Page({ tab, children, right, close, className = '' }: { tab?: Tab; children: ReactNode; right?: ReactNode; /** where the cross leads, in a game */ close?: string; className?: string }) {
   const crest = useCrest();
   return (
     <div className={`mx-auto flex min-h-dvh w-full max-w-[460px] flex-col px-5 min-[860px]:max-w-[1240px] min-[860px]:px-10 ${className}`}>
       <header className="flex h-[clamp(52px,8dvh,72px)] shrink-0 items-center justify-between">
         <Logo />
         {DEMO && (
-          <a href={LINK} title="Open the real game" className={`sample ${right && !tab ? 'max-[560px]:hidden' : ''} rounded-full bg-amber px-3 py-1 text-[13px] font-bold text-navy`}>
+          <a href={LINK} title="Open the real game" className={`sample ${(right || close) && !tab ? 'max-[560px]:hidden' : ''} rounded-full bg-amber px-3 py-1 text-[13px] font-bold text-navy`}>
             {tab && !right ? 'Sample data' : 'Sample'}
           </a>
         )}
         <div className="flex items-center gap-2">
           {right}
+          {close && (
+            <a href={close} aria-label="Leave the game" className="-mr-2.5 grid size-11 place-items-center rounded-full hover:bg-navy/5">
+              <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                <path d="M5.500 5.500l13 13M18.500 5.500l-13 13" />
+              </svg>
+            </a>
+          )}
           {tab && (
             <a href="#/profile" aria-label="Your profile" aria-current={tab === 'Profile' ? 'page' : undefined} className={`grid size-12 place-items-center rounded-full ${crest ? '' : 'border-2 border-navy'} hover:bg-navy/5 aria-[current]:ring-2 aria-[current]:ring-red`}>
               {crest ? <Emblem crest={crest} className="size-12" /> : <PersonIcon />}

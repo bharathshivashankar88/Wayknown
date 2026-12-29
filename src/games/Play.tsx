@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 
-import { Button, ButtonLink, Page, TextLink } from '../components/ui';
+import { Button, Page, TextLink } from '../components/ui';
 import { answerGame, openGame, type Explore, type GameId, type GameReply, type GameView } from '../lib/api';
 import { slice } from './Country';
 import { Ask, First } from './Help';
-import { art, count, FULL, homeOf, hrefOf, land, nameOf, open, ready, whole } from './games';
+import { art, count, FULL, homeOf, land, nameOf, open } from './games';
+import { Onward, Rise, stood, type Stood } from './Rise';
 import './games.css';
 
 type Id = Exclude<GameId, 'rare'>;
@@ -32,6 +33,7 @@ function Played({ iso, id, all, onDone }: Props) {
   const [failed, setFailed] = useState<'open' | 'say' | null>(null);
   const [busy, setBusy] = useState(false);
   const started = useRef(false);
+  const [was] = useState(() => stood(all, iso, id));
 
   const load = useCallback(async () => {
     setFailed(null);
@@ -72,12 +74,12 @@ function Played({ iso, id, all, onDone }: Props) {
   };
 
   const marks = reply?.game.marks ?? view?.marks ?? [];
-  if (view?.finished) return <Finished view={view} all={all} />;
+  if (view?.finished) return <Finished view={view} all={all} was={was} />;
   const Body = { pinpoint: Pinpoint, where: Where, table: LocalTable, time: TimeTraveller }[id];
   const points = reply?.points ?? 0;
   const over = reply?.game.finished;
   return (
-    <Page right={<Marks marks={marks} total={view?.parts ?? 5} />} className={`games game-${id}`}>
+    <Page right={<Marks marks={marks} total={view?.parts ?? 5} />} close={`#/c/${iso}`} className={`games game-${id}`}>
       <h1 className="game-name">
         <img src={art(id)} alt="" />
         {nameOf(id)}
@@ -135,23 +137,21 @@ function Outcome({ points, children, onward, last, busy }: { points: number; chi
         <span>{children}</span>
       </p>
       <Button ref={go} disabled={busy} onClick={onward}>
-        {last ? 'See your score' : 'Next'}
+        {last ? 'See your score' : busy ? 'Unpacking…' : 'Next'}
       </Button>
     </div>
   );
 }
 
-function Finished({ view, all }: { view: GameView; all: Explore }) {
+/** The end of a game is what people remember: how it went, what it did for the country, and one way on. */
+function Finished({ view, all, was }: { view: GameView; all: Explore; was: Stood | null }) {
   const { country_iso: iso, country, game } = view;
   const got = view.points ?? 0;
-  const games = land(all, iso)!.games;
-  const there = open(games);
+  const there = open(land(all, iso)!.games);
   const part = there.findIndex((g) => g.game === game);
-  const others = games.filter((g) => g.game !== game);
-  const next = others.find(ready);
-  const complete = whole(others); // this one has just been finished
+  const so = { iso, all, game, got, was };
   return (
-    <Page right={<Marks marks={view.marks} total={view.parts} />} className="games">
+    <Page right={<Marks marks={view.marks} total={view.parts} />} close={homeOf(iso, all)} className="games">
       <div className="game-end">
         <p className="ruled text-[17px]">
           {nameOf(game)}, {country}
@@ -159,17 +159,14 @@ function Finished({ view, all }: { view: GameView; all: Explore }) {
         <p className="reveal-score">
           <strong>{got}</strong> / {FULL} points
         </p>
-        <p className="font-serif text-[clamp(22px,6vw,30px)] leading-tight font-bold">{got >= 80 ? 'You’ve been here before, haven’t you?' : got >= 40 ? 'A good day’s travelling.' : 'Every traveller gets lost sometimes.'}</p>
+        <p className="font-serif text-[clamp(22px,6vw,30px)] leading-tight font-bold text-balance">{got >= 80 ? 'You’ve been here before, haven’t you?' : got >= 40 ? 'A good day’s travelling.' : 'Every traveller gets lost sometimes.'}</p>
         <div className="part-back" style={slice(iso, part, there.length)} role="img" aria-label="This part of the postcard is in colour" />
-        <p className="text-[17px]">
-          <b>{count(all.points)} points</b> saved so far
-        </p>
-        {complete ? (
-          <ButtonLink href={`${homeOf(iso, all)}/stamp`}>Reveal your Expedition stamp</ButtonLink>
-        ) : (
-          <ButtonLink href={next ? hrefOf(iso, next.game, all) : homeOf(iso, all)}>{next ? `Next: ${nameOf(next.game)}` : `Back to ${country}`}</ButtonLink>
-        )}
-        {(complete || next) && <TextLink href={homeOf(iso, all)}>Back to {country}</TextLink>}
+        <Rise {...so} />
+        <Onward {...so} />
+        <div className="end-links">
+          <TextLink href={`${homeOf(iso, all)}/score`}>Share</TextLink>
+          <TextLink href={homeOf(iso, all)}>Back to {country}</TextLink>
+        </div>
       </div>
     </Page>
   );
@@ -241,7 +238,7 @@ function Pinpoint({ view, reply, busy, say, map, children }: Part & { map: Map |
         <div className="outcome">
           <p className="hint">{pin ? 'Drag the pin until it feels right.' : 'Tap the map to drop your pin.'}</p>
           <Button disabled={!pin || busy} onClick={() => say([north - pin![1] / scale, west + pin![0] / scale / k])}>
-            Pin it here
+            {busy ? 'Measuring…' : 'Pin it here'}
           </Button>
         </div>
       )}
@@ -284,6 +281,7 @@ function Where({ view, reply, busy, say, children }: Part) {
                 key={o}
                 type="button"
                 disabled={busy || view.held.includes(i)}
+                data-sent={busy && picked === i}
                 onClick={() => {
                   setPicked(i);
                   say(i);
@@ -294,7 +292,7 @@ function Where({ view, reply, busy, say, children }: Part) {
             ))}
           </div>
           <p role="status" className="hint">
-            {view.tries ? 'Not that one. One more try, for half the points.' : 'The sooner you know, the more it’s worth.'}
+            {busy ? 'Looking through the mist…' : view.tries ? 'Not that one. One more try, for half the points.' : 'The sooner you know, the more it’s worth.'}
           </p>
         </div>
       )}
@@ -327,7 +325,7 @@ function LocalTable({ view, reply, busy, say, children }: Part) {
       ) : (
         <div className="outcome">
           <Button disabled={picked.length < 2 || busy} onClick={() => say(picked)}>
-            Serve it
+            {busy ? 'Tasting…' : 'Serve it'}
           </Button>
         </div>
       )}
@@ -379,7 +377,7 @@ function TimeTraveller({ view, reply, busy, say, children }: Part) {
             {view.tries ? (lost ? 'Second try. Set the whole line again.' : `${view.held.length} right. Place the others again, for half the points.`) : 'Tap a moment again to take it back.'}
           </p>
           <Button disabled={places.includes(null) || busy} onClick={() => say(places as number[])}>
-            Set the clock
+            {busy ? 'Checking…' : 'Set the clock'}
           </Button>
         </div>
       )}
