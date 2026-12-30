@@ -29,11 +29,11 @@ home = ROOT / 'public/art/home'
 
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'])
-    page = b.new_page(viewport={'width': 1000, 'height': 800}, device_scale_factor=2)
+    page = b.new_page(viewport={'width': 1000, 'height': 960}, device_scale_factor=2)
     page.goto(f'http://127.0.0.1:{server.server_port}/?demo#/')
     page.wait_for_timeout(4000)
     # only the globe, its flags and its shadow
-    page.add_style_tag(content='header, nav, .hero-words, .ticket, .chart { visibility: hidden !important } .hero, main, body { overflow: visible !important }')
+    page.add_style_tag(content='header, nav, .hero-words, .ticket, .strip, .chart { visibility: hidden !important } .hero, main, body { overflow: visible !important }')
     at = page.evaluate("(() => { const r = document.querySelector('.hero canvas').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, r.width] })()")
     print(at)
     page.wait_for_timeout(300)

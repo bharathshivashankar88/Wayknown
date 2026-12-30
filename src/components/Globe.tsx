@@ -25,21 +25,25 @@ const names = new Intl.DisplayNames(['en'], { type: 'region' });
 const nameOf = (iso: string) => (iso.length === 2 ? names.of(iso) : undefined);
 const ease = (dt: number, speed: number) => 1 - Math.exp(-dt * speed);
 
-/** The Earth. It turns by itself, follows a finger, and every country on it can be tapped. */
-export function Globe({ today, done, onPick }: { today: string; done: Set<string>; /** a country that can be played, or none */ onPick: (iso: string | null) => void }) {
+/** The countries that can be played, from west to east: the way the globe turns */
+export const EASTWARD = [...OPEN].sort((a, b) => PINS[a][0] - PINS[b][0]);
+
+/** The Earth. It turns by itself, follows a finger, and every country on it can be tapped. A red dot stands on each one that can be played. */
+export function Globe({ today, done, pick, onPick }: { today: string; done: Set<string>; /** the country in front, chosen here or in the row of stamps */ pick: string | null; onPick: (iso: string | null) => void }) {
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const words = useRef<HTMLCanvasElement>(null);
   const label = useRef<HTMLSpanElement>(null);
-  const [pick, setPick] = useState<string | null>(null);
   const [flat, setFlat] = useState(false);
   const first = useRef(today);
   const steer = useRef<(iso: string | null) => void>(() => {});
-  const choose = (iso: string | null) => {
-    setPick(iso);
-    onPick(iso && OPEN.includes(iso) ? iso : null);
-    steer.current(iso);
-  };
+  const choose = useRef(onPick);
+  const pickNow = useRef(pick);
+  useEffect(() => {
+    pickNow.current = pick;
+    choose.current = onPick;
+  });
+  useEffect(() => steer.current(pick), [pick]);
 
   useEffect(() => {
     const box = stage.current!;
@@ -49,7 +53,7 @@ export function Globe({ today, done, onPick }: { today: string; done: Set<string
     let earth: Earth | null = null;
     let names: Names | null = null;
     const spots = pins.map((p) => ({ iso: p.iso, x: 0, y: 0, z: 0, wide: PAINTED[p.iso]?.[2] ?? 0, tall: 0 }));
-    const landmarks = spots.filter((p) => p.iso in PAINTED); // only these take room from the names
+    let landmarks: typeof spots = []; // those large enough to be seen; the rest are a dot, and only these take room from the names
     let gone = false;
     let [lon, lat] = [((PINS[first.current] ?? [62])[0] - 14) * rad, TILT]; // today's country starts in front
     let [spin, nod] = [still ? 0 : -TURN, 0]; // radians a second
@@ -66,9 +70,10 @@ export function Globe({ today, done, onPick }: { today: string; done: Set<string
     steer.current = (iso) => {
       chosen = iso;
       const p = pins.find((q) => q.iso === iso);
-      // a little below the middle, so its stamp has room above
-      aim = p ? { lon: p.lon, lat: Math.max(-0.5, Math.min(0.95, p.lat + 0.2)) } : null;
+      aim = p ? { lon: p.lon, lat: Math.max(-0.5, Math.min(0.95, p.lat + 0.05)) } : null;
     };
+
+    if (pickNow.current) steer.current(pickNow.current);
 
     const step = (now: number) => {
       if (gone) return;
@@ -126,7 +131,7 @@ export function Globe({ today, done, onPick }: { today: string; done: Set<string
         s.pointerEvents = show < 0.6 ? 'none' : '';
         p.el.classList.toggle('near', p.iso === hover);
       }
-      if (earth) names?.draw(lon, lat, R, landmarks, dt);
+      if (earth) names?.draw(lon, lat, R, landmarks, dt, chosen);
     };
 
     /** The country under a point of the screen. */
@@ -165,7 +170,7 @@ export function Globe({ today, done, onPick }: { today: string; done: Set<string
         box.style.cursor = 'grabbing';
         if (label.current) label.current.textContent = '';
         hover = null;
-        if (chosen) choose(null);
+        if (chosen) choose.current(null);
       }
       const dt = Math.max(0.008, (e.timeStamp - drag.t) / 1000);
       lon -= dx / R;
@@ -183,7 +188,7 @@ export function Globe({ today, done, onPick }: { today: string; done: Set<string
         spin = Math.max(-7, Math.min(7, spin));
         nod = Math.max(-3, Math.min(3, nod));
         box.style.cursor = '';
-      } else if (e.type === 'pointerup' && !(e.target as Element).closest('a, button')) choose(under(e));
+      } else if (e.type === 'pointerup' && !(e.target as Element).closest('a, button')) choose.current(under(e));
     };
     const leave = () => {
       over = false;
@@ -215,6 +220,8 @@ export function Globe({ today, done, onPick }: { today: string; done: Set<string
       const w = (wide = node.clientWidth);
       R = (w / 2) * (box.classList.contains('flat') ? 1 : RADIUS);
       box.style.setProperty('--r', `${R}px`);
+      landmarks = spots.filter((p) => p.wide * R > 20);
+      for (const p of pins) p.el.toggleAttribute('data-small', !landmarks.some((l) => l.iso === p.iso));
       earth?.resize(w);
       names?.resize(w);
     };
@@ -268,10 +275,10 @@ export function Globe({ today, done, onPick }: { today: string; done: Set<string
       <div ref={stage} className={`earth ${flat ? 'flat' : ''}`}>
         <canvas ref={canvas} aria-hidden="true" />
         <canvas ref={words} aria-hidden="true" className="earth-words" />
-        <ul aria-label="Countries to explore">
+        <ul aria-hidden="true">
           {OPEN.map((iso) => (
-            <li key={iso} data-pin={iso} style={iso in PAINTED ? ({ '--w': PAINTED[iso][2] } as CSSProperties) : undefined} className={`${pick === iso ? 'chosen' : ''} ${iso in PAINTED ? '' : 'bare'}`}>
-              <button type="button" aria-pressed={pick === iso} aria-label={`${countryArt(iso)!.name}${iso === today ? ', today’s country' : ''}${done.has(iso) ? ', explored' : ''}`} onClick={() => (pick === iso ? (location.hash = hrefOf(iso)) : choose(iso))}>
+            <li key={iso} data-pin={iso} style={iso in PAINTED ? ({ '--w': PAINTED[iso][2] } as CSSProperties) : undefined} className={pick === iso ? 'chosen' : undefined}>
+              <button type="button" tabIndex={-1} onClick={() => (pick === iso ? (location.hash = hrefOf(iso)) : onPick(iso))}>
                 {iso in PAINTED && <img src={countryArt(iso)!.landmark} alt="" draggable={false} className="landmark" />}
                 {iso === today && <span className="pin-today">Today</span>}
                 {done.has(iso) && iso !== today && (
@@ -280,8 +287,8 @@ export function Globe({ today, done, onPick }: { today: string; done: Set<string
                     <path d="M5.800 10.300l3 3 5.400-6.200" />
                   </svg>
                 )}
-                {pick === iso && <img src={countryArt(iso)!.cover} alt="" draggable={false} className="pin-stamp" />}
               </button>
+              <i className="dot" />
             </li>
           ))}
         </ul>

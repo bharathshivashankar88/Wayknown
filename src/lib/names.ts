@@ -40,7 +40,7 @@ export async function createNames(canvas: HTMLCanvasElement, /** the countries t
   };
   return {
     resize(css: number) {
-      const to = css > 520 ? 13 : 11.5;
+      const to = css > 520 ? 13 : css > 380 ? 11.5 : 10;
       const at = Math.min(devicePixelRatio || 1, 2);
       canvas.width = canvas.height = Math.round(css * at);
       half = css / 2;
@@ -50,7 +50,7 @@ export async function createNames(canvas: HTMLCanvasElement, /** the countries t
       }
     },
     /** `R`: the ball's radius on screen. `pins`: the landmarks, which nothing is written over. */
-    draw(lon: number, lat: number, R: number, pins: Spot[], dt: number) {
+    draw(lon: number, lat: number, R: number, pins: Spot[], dt: number, chosen: string | null) {
       const [sl, cl] = [Math.sin(lat), Math.cos(lat)];
       const ease = 1 - Math.exp(-dt * 9);
       pen.setTransform(dots, 0, 0, dots, 0, 0);
@@ -62,7 +62,9 @@ export async function createNames(canvas: HTMLCanvasElement, /** the countries t
         const mark = (R * p.wide) / 2;
         if (p.z > 0.1) taken.push([p.x * R - mark, -p.y * R - R * p.tall * 0.9, p.x * R + mark, -p.y * R + R * 0.02]);
       }
-      for (const n of names) {
+      // the chosen country is always named, before any other takes its room
+      const mine = names.find((n) => chosen && n.row[0] === chosen);
+      for (const n of mine ? [mine, ...names.filter((q) => q !== mine)] : names) {
         const [iso, , l, a, wide] = n.row;
         const [sx, y1, z1] = [Math.cos(a * rad) * Math.sin(l * rad - lon), Math.sin(a * rad), Math.cos(a * rad) * Math.cos(l * rad - lon)];
         const [sy, z] = [y1 * cl - z1 * sl, y1 * sl + z1 * cl];
@@ -70,17 +72,19 @@ export async function createNames(canvas: HTMLCanvasElement, /** the countries t
         const gap = n.show > 0.5 ? 0 : 4; // a name on show keeps its place until something really needs it
         const near = z > (n.show > 0.5 ? 0.34 : 0.4);
         const fits = !iso || played.has(iso) || (!ISLANDS.includes(iso) && wide * rad * R * z > n.w * (n.show > 0.5 ? 0.36 : 0.42));
-        // at the foot of its landmark; else to its right or left. Without a landmark: on its country, or just beside it
+        // at the foot of its landmark; else to its right or left. Without a landmark: under its dot, or beside it
         const mark = pin ? (R * pin.wide) / 2 : 0;
         const [px, py] = pin ? [pin.x * R, -pin.y * R] : [sx * R, -sy * R];
-        const sides = !played.has(iso) ? [[0, 0]] : pin ? [[0, R * 0.035 + n.h / 2], [mark + 5 + n.w / 2, -R * pin.tall * 0.3], [-mark - 5 - n.w / 2, -R * pin.tall * 0.3]] : [[0, 0], [0, n.h * 0.8], [0, -n.h * 0.8]];
+        const sides = !played.has(iso) ? [[0, 0]] : pin ? [[0, Math.max(R * 0.05, 11) + n.h / 2], [mark + 5 + n.w / 2, -R * pin.tall * 0.3], [-mark - 5 - n.w / 2, -R * pin.tall * 0.3]] : [[0, 9 + n.h / 2], [10 + n.w / 2, 0], [-10 - n.w / 2, 0]];
         const boxAt = ([dx, dy]: number[], room = gap): Box => [px + dx - n.w / 2 - room, py + dy - n.h / 2 + 3 - room, px + dx + n.w / 2 + room, py + dy + n.h / 2 - 3 + room];
-        let on = near && fits && free(boxAt(sides[n.side]));
+        const fine = (b: Box) => free(b) && Math.hypot(Math.max(-b[0], b[2]), (b[1] + b[3]) / 2) < R * 1.06; // and none hangs off the globe
+        let on = near && fits && fine(boxAt(sides[n.side]));
         if (n.side && free(boxAt(sides[0], 9))) on = false; // back to its foot, by way of fading out
         if (!on && near && fits && n.show < 0.05) {
-          const side = sides.findIndex((s) => free(boxAt(s)));
+          const side = sides.findIndex((s) => fine(boxAt(s)));
           if (side >= 0) [n.side, on] = [side, true];
         }
+        if (n === mine && near) on = true;
         const box = boxAt(sides[n.side]);
         const [x, y] = [px + sides[n.side][0], py + sides[n.side][1]];
         if (on) taken.push(box);

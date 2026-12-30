@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import { Globe } from '../components/Globe';
+import { Strip } from '../components/Strip';
 import { ButtonLink, Page } from '../components/ui';
 import { homeOf, land, open, ready, whole } from '../games/games';
 import { getCircle, getDayResult, type Circle, type Daily, type Dare, type DayResult, type Explore } from '../lib/api';
@@ -23,6 +24,10 @@ export function Home({ daily, all, dare }: { daily: Daily; all: Explore | null; 
   const done = useMemo(() => new Set(all?.countries.filter((c) => whole(c.games)).map((c) => c.country_iso)), [all]);
   const news = newsOf(dare && dare.open && !(dare.pack ? dare.played : daily.run?.finished) ? dare : null, circle, last);
 
+  // the country in front: the one chosen on the globe or in the row, or today's, or once that is finished the next one waiting
+  const onward = left(all, daily.country_iso) === 0 ? all!.countries.find((c) => c.country_iso !== daily.country_iso && countryArt(c.country_iso) && c.games.some(ready)) : undefined;
+  const at = (pick && countryArt(pick) ? pick : null) ?? onward?.country_iso ?? daily.country_iso;
+
   return (
     <Page tab="Home" className="front" right={<Find />}>
       <section className={`hero ${news ? 'has-news' : ''}`}>
@@ -38,8 +43,9 @@ export function Home({ daily, all, dare }: { daily: Daily; all: Explore | null; 
             </a>
           )}
         </div>
-        <Globe today={daily.country_iso} done={done} onPick={setPick} />
-        <Ticket daily={daily} all={all} pick={pick} />
+        <Globe today={daily.country_iso} done={done} pick={pick} onPick={setPick} />
+        <Strip today={daily.country_iso} at={at} done={done} onPick={setPick} />
+        <Ticket daily={daily} all={all} iso={at} picked={!!pick} />
       </section>
     </Page>
   );
@@ -65,23 +71,23 @@ function newsOf(dare: Dare | null, circle: Circle | null, last: DayResult | null
   return null;
 }
 
-/** The next country to play as a travel ticket: the one chosen on the globe, or today's, or once that is finished the next one waiting. */
-function Ticket({ daily, all, pick }: { daily: Daily; all: Explore | null; pick: string | null }) {
-  const left = (iso: string) => {
-    const l = all && land(all, iso);
-    return l ? open(l.games).filter(ready).length : null;
-  };
-  const onward = left(daily.country_iso) === 0 ? all!.countries.find((c) => c.country_iso !== daily.country_iso && countryArt(c.country_iso) && c.games.some(ready)) : undefined;
-  const iso = pick ?? onward?.country_iso ?? daily.country_iso;
+/** How many games are still waiting in a country */
+function left(all: Explore | null, iso: string) {
+  const l = all && land(all, iso);
+  return l ? open(l.games).filter(ready).length : null;
+}
+
+/** The next country to play as a travel ticket */
+function Ticket({ daily, all, iso, picked }: { daily: Daily; all: Explore | null; iso: string; picked: boolean }) {
   const art = countryArt(iso)!;
-  const n = left(iso);
+  const n = left(all, iso);
   const begun = !!all && !!land(all, iso)?.games.some((g) => g.state === 'done' || g.state === 'going');
   return (
     <section aria-label="Next country" aria-live="polite" className="ticket next-stop">
       <img key={iso} src={art.cover} alt="" />
       <div className="min-w-0">
-        <p>{n === 0 ? 'All played today' : iso === daily.country_iso ? 'Today’s country' : pick ? 'Your pick' : 'Next stop'}</p>
-        <h2>{art.name}</h2>
+        <p>{n === 0 ? 'All played today' : iso === daily.country_iso ? 'Today’s country' : picked ? 'Your pick' : 'Next stop'}</p>
+        <h2 className={art.name.length > 10 ? 'long' : undefined}>{art.name}</h2>
       </div>
       <ButtonLink href={all ? homeOf(iso, all) : '#/today'}>{n === 0 ? 'Open' : begun ? 'Carry on' : 'Explore'}</ButtonLink>
     </section>
