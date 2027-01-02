@@ -279,6 +279,24 @@
 .find svg {
   width: 27px;
 }
+/* what the game is, in one line */
+.aim {
+  font-size: clamp(14px, 4vw, 18px);
+  line-height: 1.35;
+  color: var(--color-navy-soft);
+}
+.coach {
+  font-size: 16px;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+}
+.coach b {
+  display: block;
+}
+.country-title + button {
+  margin-left: auto;
+}
 /* one line of news under the question */
 .news {
   display: flex;
@@ -307,13 +325,20 @@
   z-index: 2;
   grid-row: 4;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
   width: 100%;
   max-width: 470px;
   border-width: 11px 14px;
   filter: drop-shadow(0 8px 18px rgb(16 43 64 / 0.35));
+}
+.next-land {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
 }
 .next-stop img {
   width: 58px;
@@ -332,14 +357,14 @@
 .next-stop h2.long {
   font-size: 18px;
 }
-.next-stop > a {
+.next-stop > a:last-child {
   width: auto;
   min-height: 48px;
   padding-inline: 18px;
   font-size: 19px;
 }
 .has-news {
-  --rest: 88px;
+  --rest: 110px;
 }
 /* Every open country as a stamp, to swipe through under the globe */
 .strip {
@@ -466,7 +491,7 @@
 /* The Earth in the middle, painted by the graphics chip, with a red dot on every open country */
 .world {
   /* the whole globe in view, with air around it; what it may take is what the words, the row of stamps and the ticket leave */
-  --d: min(100dvh - 66px - var(--bar) - var(--rest, 50px) - var(--foot, 230px), 90vw, 620px);
+  --d: min(100dvh - 66px - var(--bar) - var(--rest, 70px) - var(--foot, 230px), 90vw, 620px);
   --s: calc(var(--d) / 0.8);
   grid-row: 2;
   grid-column: 1;
@@ -818,6 +843,11 @@ canvas.earth-words {
   stroke-width: 5;
 }
 @media (min-width: 860px) {
+  /* clear of the corner where the stamp goes */
+  .coach {
+    padding-right: 76px;
+    text-align: left;
+  }
   .hero {
     padding-inline: 40px;
   }
@@ -848,10 +878,10 @@ canvas.earth-words {
     mask: linear-gradient(90deg, #0000, #000 14% 86%, #0000);
   }
   .hero:not(.has-news) {
-    --rest: 78px;
+    --rest: 104px;
   }
   .has-news {
-    --rest: 122px;
+    --rest: 148px;
   }
   .how {
     padding-top: 60px;

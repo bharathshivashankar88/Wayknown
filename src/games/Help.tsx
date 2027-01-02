@@ -170,11 +170,19 @@ export function Ask({ id, iso }: { id: GameId; iso: string }) {
 }
 
 const key = (id: GameId) => `wayknown:knows:${id}`;
-const knows = (id: GameId) => {
+export const knows = (id: GameId) => {
   try {
     return localStorage.getItem(key(id)) === '1';
   } catch {
     return false;
+  }
+};
+
+export const learned = (id: GameId) => {
+  try {
+    localStorage.setItem(key(id), '1');
+  } catch {
+    // a private window: they see it again next time
   }
 };
 
@@ -183,11 +191,7 @@ export function First({ id, iso, skip, children }: { id: GameId; iso: string; /*
   const [ready, setReady] = useState(() => skip || knows(id));
   if (ready) return children;
   const go = () => {
-    try {
-      localStorage.setItem(key(id), '1');
-    } catch {
-      // a private window: they see it again next time
-    }
+    learned(id);
     window.scrollTo(0, 0);
     setReady(true);
   };

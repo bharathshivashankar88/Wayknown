@@ -10,7 +10,7 @@ const KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
 export const supabase = createClient(URL_, KEY, { auth: { flowType: 'pkce' } });
 
 /**
- * Every visitor plays as their own anonymous traveller, so today's board ranks real people.
+ * Everyone who plays does so as their own anonymous traveller, so today's board ranks real people.
  * The session is kept in this browser, so the same phone or laptop stays the same player
  * until they save their passport with Google.
  */
@@ -23,11 +23,15 @@ export function ensureSession(): Promise<void> {
   return ready;
 }
 
-async function signIn() {
+/** Already a traveller of their own. Browsers still holding the old shared preview login are not. */
+export async function known(): Promise<boolean> {
   const { data } = await supabase.auth.getSession();
   const user = data.session?.user;
-  // Already a traveller of their own. Browsers still holding the old shared preview login get a new one.
-  if (user && (user.is_anonymous || user.app_metadata.providers?.includes('google'))) return;
+  return !!user && (!!user.is_anonymous || !!user.app_metadata.providers?.includes('google'));
+}
+
+async function signIn() {
+  if (await known()) return;
   const { error } = await supabase.auth.signInAnonymously();
   if (error) throw error;
 }

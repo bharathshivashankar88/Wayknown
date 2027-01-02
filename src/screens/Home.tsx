@@ -37,6 +37,7 @@ export function Home({ daily, all, dare }: { daily: Daily; all: Explore | null; 
           <h1>
             Know your <span className="text-red">way</span> around the world
           </h1>
+          <p className="aim">A new country daily. Name what others won’t.</p>
           {news && (
             <a href={news.href} className="news">
               <span>{news.text}</span>
@@ -81,15 +82,20 @@ function left(all: Explore | null, iso: string) {
 function Ticket({ daily, all, iso, picked }: { daily: Daily; all: Explore | null; iso: string; picked: boolean }) {
   const art = countryArt(iso)!;
   const n = left(all, iso);
+  // today's five questions come first, one tap away; the country and its other games are behind the picture and the name
+  const five = iso === daily.country_iso && (!all || land(all, iso)?.games.some((g) => g.game === 'rare' && g.state === 'new'));
+  const home = all ? homeOf(iso, all) : '#/today';
   const begun = !!all && !!land(all, iso)?.games.some((g) => g.state === 'done' || g.state === 'going');
   return (
     <section aria-label="Next country" aria-live="polite" className="ticket next-stop">
+      <a href={home} aria-label={`${art.name} and its games`} className="next-land">
       <img key={iso} src={art.cover} alt="" />
       <div className="min-w-0">
-        <p>{n === 0 ? 'All played today' : iso === daily.country_iso ? 'Today’s country' : picked ? 'Your pick' : 'Next stop'}</p>
+        <p>{five ? 'Today’s questions' : n === 0 ? 'All played today' : iso === daily.country_iso ? 'Today’s country' : picked ? 'Your pick' : 'Next stop'}</p>
         <h2 className={art.name.length > 10 ? 'long' : undefined}>{art.name}</h2>
       </div>
-      <ButtonLink href={all ? homeOf(iso, all) : '#/today'}>{n === 0 ? 'Open' : begun ? 'Carry on' : 'Explore'}</ButtonLink>
+      </a>
+      <ButtonLink href={five ? '#/play' : home}>{five ? 'Play' : n === 0 ? 'Open' : begun ? 'Carry on' : 'Explore'}</ButtonLink>
     </section>
   );
 }

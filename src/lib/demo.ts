@@ -139,7 +139,8 @@ export function answer(fn: string, args: Record<string, unknown> = {}): unknown 
         opened = Date.now();
       }
       const out = copy(live);
-      for (const x of out.questions) if (x.question && !x.done) x.seconds_left = Math.max(0, 20 - (Date.now() - opened) / 1000);
+      for (const x of out.questions) if (x.question && !x.done && x.round === 1 && !live.practice) x.untimed = true;
+      else if (x.question && !x.done) x.seconds_left = Math.max(0, 20 - (Date.now() - opened) / 1000);
       return out;
     }
     case 'answer_daily':

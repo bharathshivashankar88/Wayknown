@@ -11,10 +11,11 @@ import { Stars } from '../components/Stars';
 import { countryArt, INKS, LEVELS, type CountryArt } from '../lib/countries';
 import { LINK } from '../lib/brand';
 import { dareLink, dareText, outOf } from '../lib/dare';
-import { First } from '../games/Help';
+import { Ask, knows, learned } from '../games/Help';
 import { Onward, Rise, stood, type Stood } from '../games/Rise';
 import { land } from '../games/games';
 import { flyTo } from '../lib/fly';
+import { count } from '../lib/steps';
 import { useInstall } from '../lib/install';
 import { wonBy } from '../lib/perks';
 import { calm } from '../lib/seen';
@@ -22,17 +23,10 @@ import { calm } from '../lib/seen';
 /** `dare`: a friend's score waiting to be met; `onMet` once this player has finished a game. */
 type Props = { daily: Daily; practice: boolean; onRun: (run: Run) => void; dare?: Dare | null; onMet: () => void; all: Explore | null };
 
-export function Play(p: Props) {
-  return (
-    <First id="rare" iso={p.daily.country_iso} skip={!!p.daily.run || p.practice}>
-      <Played {...p} />
-    </First>
-  );
-}
-
-function Played({ daily, practice, onRun, dare, onMet, all }: Props) {
+export function Play({ daily, practice, onRun, dare, onMet, all }: Props) {
   const [was, setWas] = useState(() => stood(all, daily.country_iso, 'rare'));
   if (!was && all) setWas(stood(all, daily.country_iso, 'rare') ?? { score: 0, ever: false });
+  const [learning] = useState(() => !practice && !knows('rare')); // the first question explains the game
   const [run, setRun] = useState<Run | null>(practice ? null : daily.run);
   const [reply, setReply] = useState<Reply | null>(null);
   const [guess, setGuess] = useState('');
@@ -75,6 +69,10 @@ function Played({ daily, practice, onRun, dare, onMet, all }: Props) {
   const question = run?.questions[round - 1];
   const finished = !!run?.finished && !settled;
   const words = question?.question ?? null;
+  const coached = learning && round === 1;
+  useEffect(() => {
+    if (coached && settled) learned('rare');
+  }, [coached, settled]);
 
   useEffect(() => {
     if (settled) next.current?.focus({ preventScroll: true });
@@ -123,9 +121,12 @@ function Played({ daily, practice, onRun, dare, onMet, all }: Props) {
   return (
     <Page right={<Route run={run} round={round} total={daily.questions} />} close={`#/c/${daily.country_iso}`}>
       {/* --rest: how much height everything but the map needs, so the map takes what is left */}
-      <div className="screen playing" style={{ ['--rest' as string]: '466px' }}>
+      <div className="screen playing" style={{ ['--rest' as string]: coached ? '520px' : '466px' }}>
         <div>
-          <h1 className="country-title font-serif text-[34px] leading-none font-bold">{daily.country}</h1>
+          <div className="flex items-center justify-between">
+            <h1 className="country-title font-serif text-[34px] leading-none font-bold">{daily.country}</h1>
+            <Ask id="rare" iso={daily.country_iso} />
+          </div>
           <div className="map-box">
             <MapGrid art={art} explored={exploredBy(run)} next={words && !settled ? round : undefined} missed={reply?.status === 'missed' ? round : undefined} />
           </div>
@@ -145,13 +146,19 @@ function Played({ daily, practice, onRun, dare, onMet, all }: Props) {
             </div>
           ) : settled ? (
             <Result reply={reply!} art={art}>
+              {coached && <p className="mb-3 text-center text-[16px] font-semibold text-balance">Now the clock starts: answer within 20 seconds to win the rare stamps.</p>}
               <Button ref={next} onClick={carryOn}>
                 Continue
               </Button>
             </Result>
           ) : (
             <form onSubmit={submit} className="on-card arrives flex flex-col gap-[clamp(8px,1.5dvh,16px)]">
-              <Clock key={`${round}-${!!words}`} from={words ? (question!.seconds_left ?? 0) : null} onOver={() => setSlow(round)} />
+              {coached && (
+                <p className="coach">
+                  <b>The rarer your answer, the better.</b> Cities in Norway? Oslo is common, Hammerfest is legendary.{question?.untimed ? ' No clock yet, so take your time.' : ''}
+                </p>
+              )}
+              {!(coached && (question?.untimed || !words)) && !question?.untimed && <Clock key={`${round}-${!!words}`} from={words ? (question!.seconds_left ?? 0) : null} onOver={() => setSlow(round)} />}
               <label htmlFor="answer" className="min-h-[29px] font-serif text-[clamp(22px,6.4vw,27px)] leading-[1.15] font-bold text-balance">
                 <span key={words ?? round} className="turns block">
                   {words ?? <span className="text-navy-soft">Next stop…</span>}
@@ -336,6 +343,7 @@ function Finished({ daily, run, dare, onMet, all, was }: { daily: Daily; run: Ru
       .catch(() => {});
   }, [run.id, run.practice]);
   async function challenge() {
+    count('share');
     const text = dareText(daily, run, link);
     try {
       if (matchMedia('(pointer: coarse)').matches && navigator.share) await navigator.share({ text });

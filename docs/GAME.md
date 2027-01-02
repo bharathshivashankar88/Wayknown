@@ -96,3 +96,11 @@ Every country page (`#/c/IN`, or `#/today` for today's) opens the same five game
 ## The Way Score
 
 A country's Way Score is the player's best go at each of its open games, averaged, out of 100 with at most one decimal; a game not played yet counts as nothing, so every game can only lift it. It stands on the country page with a Share button (`#/c/IN/score`), which draws the picture for WhatsApp and Instagram (`src/lib/scorecard.ts`, 1080 by 1350): the painting as a big stamp, the score over the country's outline, and one small stamp for each game. `FOCUS` there says where each painting is cut. The server's own sum is in `ranking_in` (migration `out_of_100`), which also turned every earlier point into two fifths of itself; nothing was rounded.
+
+## The first game (2 January 2027)
+
+Home leads straight into today's five questions. There is no help page before Rare Finds: the first question explains it in two lines, and a traveller's very first question has no clock (`dig_plays.untimed`, set by the server). The clock is announced with the first result. The "?" beside the country opens the full guide at any time. The other four games still explain themselves first.
+
+The calendar (`dig_schedule`) runs to 30 April 2027 through all 52 countries; a set returns after 60 days at the soonest. A set closes in its country for the week before its day.
+
+Daily totals: `select * from private.steps order by day desc, step`. `fresh` is a device's first day. Opening `#team` once on a device keeps its visits out of the count.

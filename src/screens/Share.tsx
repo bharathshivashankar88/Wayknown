@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { Squares } from '../components/Squares';
 import { Page } from '../components/ui';
+import { count } from '../lib/steps';
 import { at, exploredBy, getDayResult, getPackResult, makeDare, stampsInOrder, stampsOf, type Daily, type DayResult } from '../lib/api';
 import { DEMO, LINK } from '../lib/brand';
 import { countryArt, LEVELS } from '../lib/countries';
@@ -66,10 +67,12 @@ export function Share({ daily, view }: { daily: Daily; view: ShareView }) {
 
   async function share() {
     if (!card) return;
+    count('share');
     setNote(await sendPicture(card, `${art.name} ${view === 'postcard' ? 'postcard' : 'stamp'}`, text));
   }
 
   async function copy() {
+    count('share');
     try {
       await navigator.clipboard.writeText(text);
       setNote('Copied. Paste it in any chat.');

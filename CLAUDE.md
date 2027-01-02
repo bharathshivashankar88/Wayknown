@@ -52,7 +52,7 @@ docs/                DESIGN, GAME, CONTENT, ROADMAP, PRODUCTION (path to a publi
 
 1. **The server owns the game.** Timing, matching, scoring and the answer lists live in Postgres RPCs. Never send answer lists to the client, never score on the client. The client shows what the server returns.
 2. **Every database change is a migration file** in `supabase/migrations/` named `YYYYMMDDHHMMSS_name.sql`, applied with the Supabase MCP `apply_migration` (or `supabase db push`). Never change the database by hand without a matching file.
-3. **RLS on every table.** Helpers go in the `private` schema; public RPCs are `security definer`, `set search_path = ''`, and granted to `authenticated` only.
+3. **RLS on every table.** Helpers go in the `private` schema; public RPCs are `security definer`, `set search_path = ''`, and granted to `authenticated` only. Two exceptions anyone may call: `welcome()` (what a visitor sees before playing; no question, nobody's data) and `count_step()` (daily totals in `private.steps`, nothing about who). A player is made at their first game, not on arrival (`VISITOR` in `src/lib/api.ts`).
 4. **Design tokens only.** Colours, fonts and easing come from `@theme` in `src/index.css`. No raw hex values in components.
 5. **One screen at a time.** Build a screen, check it at 390×844, 375×667 and 360×740, check keyboard focus and reduced motion, then move on.
 6. **Accessibility is part of done:** visible focus, labels on every control, text contrast ≥ 4.5, `prefers-reduced-motion` respected (including SMIL in SVG, gate it in JS).

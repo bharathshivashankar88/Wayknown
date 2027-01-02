@@ -1,5 +1,6 @@
 import { DEMO } from './brand';
 import { rememberCrest } from './identity';
+import { count, type Step } from './steps';
 
 /** Server calls. The server owns the questions, the clock, the matching, the points and the stamps. */
 export type Question = {
@@ -13,6 +14,8 @@ export type Question = {
   stamp: number | null;
   seconds_left: number | null;
   answer: string | null;
+  /** The very first question a traveller gets: no clock runs. */
+  untimed?: boolean;
 };
 export type Run = { id: number; practice: boolean; finished: boolean; score: number; points: number; questions: Question[] };
 /** `pack`: an open country beside today's, with a new set of questions each day. `left`: its sets still to come. `dare`: the friend's dare whose questions these are. */
@@ -111,12 +114,46 @@ export type Account = {
 
 async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
   if (DEMO) return (await import('./demo')).answer(fn, args) as T;
-  const { ensureSession, supabase } = await import('./supabase');
-  await ensureSession();
+  const { ensureSession, known, supabase } = await import('./supabase');
+  if (!(await known())) {
+    if (fn in VISITOR) return (await VISITOR[fn]()) as T;
+    await ensureSession();
+    void getAccount().catch(() => {}); // the animal in the corner, now that there is one
+  }
   const { data, error } = await supabase.rpc(fn, args);
   if (error) throw error;
+  if (STEPS[fn]) count(STEPS[fn]);
+  if ((data as Reply)?.run?.finished || (data as GameReply)?.game?.finished) count('finish');
   return data as T;
 }
+const STEPS: Record<string, Step> = { start_daily: 'start', start_pack: 'start', open_game: 'start', answer_daily: 'answer', answer_game: 'answer' };
+
+/** Someone who only looks around is nobody yet. Their player is made when they first play, or open a page about themself. */
+let welcome: Promise<{ daily: Daily; all: Explore }> | null = null;
+const greet = () =>
+  (welcome ??= import('./supabase')
+    .then(({ supabase }) => supabase.rpc('welcome'))
+    .then(({ data, error }) => {
+      if (error) throw error;
+      return data as { daily: Daily; all: Explore };
+    })
+    .catch((e) => {
+      welcome = null; // so "Try again" can
+      throw e;
+    }));
+const VISITOR: Record<string, () => unknown> = {
+  daily: () => greet().then((w) => w.daily),
+  explore: () => greet().then((w) => w.all),
+  passport: () => [],
+  circle: () => ({ friends: [], asks: [], challenges: [] }) satisfies Circle,
+  day_result: () => null,
+  to_beat: () => Promise.reject(new Error('visitor')),
+};
+/** The player's animal, if this device has a player */
+export const getCorner = async () => {
+  if (!DEMO && !(await (await import('./supabase')).known())) return;
+  await getAccount();
+};
 
 export const getDaily = () => rpc<Daily>('daily');
 export const startDaily = (practice = false) => rpc<Run>('start_daily', { p_practice: practice });

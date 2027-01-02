@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import { Button, ButtonLink, Page } from './components/ui';
-import { getAccount, getDaily, getExplore, getPack, getPassport, type Daily, type Explore, type GameId, type PassportCountry, type Run } from './lib/api';
+import { getCorner, getDaily, getExplore, getPack, getPassport, type Daily, type Explore, type GameId, type PassportCountry, type Run } from './lib/api';
 import { countryArt, playable } from './lib/countries';
 import { useDare } from './lib/dare';
 import { PERKS } from './lib/perks';
@@ -68,7 +68,7 @@ function Screens() {
   useEffect(() => {
     getDaily().then(setDaily).catch(() => setFailed(true));
     getPassport().then(setPassport).catch(() => {});
-    getAccount().catch(() => {}); // for the animal in the corner of every page
+    getCorner().catch(() => {}); // for the animal in the corner of every page
   }, []);
 
   useEffect(() => {
@@ -158,8 +158,9 @@ function Screens() {
         <section className="hero">
           <div className="hero-words">
             <h1>
-            Know your <span className="text-red">way</span> around the world
-          </h1>
+              Know your <span className="text-red">way</span> around the world
+            </h1>
+            <p className="aim">A new country daily. Name what others won’t.</p>
           </div>
           <div role="status" aria-label="Finding today’s country" className="globe-waits" />
         </section>
